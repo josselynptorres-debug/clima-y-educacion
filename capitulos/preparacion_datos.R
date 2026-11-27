@@ -1,8 +1,10 @@
+# Cargar la librería necesaria para manipulación de datos
 library(tidyverse)
 
+# Función para verificar que las columnas requeridas existan en el conjunto de datos
 validar_columnas <- function(datos, requeridas, archivo) {
   faltantes <- setdiff(requeridas, names(datos))
-
+  
   if (length(faltantes) > 0) {
     stop(
       sprintf(
@@ -15,6 +17,7 @@ validar_columnas <- function(datos, requeridas, archivo) {
   }
 }
 
+# Leer el archivo de datos de INEVAL
 # INEVAL usa punto y coma como separador y coma como separador decimal.
 ineval <- read_delim(
   "ineval_serestudiante2024_2025_2025diciembre.csv",
@@ -24,27 +27,33 @@ ineval <- read_delim(
   show_col_types = FALSE
 )
 
+# Validar que el archivo INEVAL contenga las columnas esenciales
 validar_columnas(
   ineval,
   c("inev", "imat", "id_prov", "nm_regi", "grado"),
   "ineval_serestudiante2024_2025_2025diciembre.csv"
 )
 
+# Filtrar únicamente a los estudiantes de Nivel Bachillerato
 # En el diccionario INEVAL, grado == "3" corresponde al Nivel Bachillerato.
 # Aplicar este filtro antes de cualquier cruce con los datos climáticos.
 ineval <- ineval %>%
   filter(grado == "3")
 
+# Identificar cuáles variables de control están presentes en los datos
 variables_control <- intersect(
   c("tp_sexo", "tp_area", "sostenimiento", "tp_sostenimiento"),
   names(ineval)
 )
 
+# Limpieza y transformación de los datos de INEVAL
 ineval <- ineval %>%
+  # Reemplazar códigos de valores faltantes (999999 y 999998) por NA
   mutate(across(
     everything(),
     ~ replace(.x, .x %in% c("999999", "999998"), NA_character_)
   )) %>%
+  # Convertir tipos de datos numéricos y crear variables para fechas y régimen académico
   mutate(
     id_prov = parse_integer(id_prov),
     inev = parse_number(inev, locale = locale(decimal_mark = ",")),
@@ -65,8 +74,10 @@ ineval <- ineval %>%
       TRUE ~ NA_character_
     )
   ) %>%
+  # Filtrar registros válidos y puntajes atípicos (mayores a 1000)
   filter(!is.na(mes_evaluacion)) %>%
   filter(!is.na(inev), !is.na(imat), inev <= 1000, imat <= 1000) %>%
+  # Seleccionar únicamente las columnas relevantes para el análisis
   select(
     id_prov,
     inev,
@@ -76,6 +87,7 @@ ineval <- ineval %>%
     anio_evaluacion,
     all_of(variables_control)
   ) %>%
+  # Convertir a factor y asignar etiquetas descriptivas a las variables categóricas
   # Etiquetas según el diccionario INEVAL incluido con los datos.
   mutate(
     across(
@@ -96,6 +108,7 @@ ineval <- ineval %>%
     )
   )
 
+# Definir las coordenadas geográficas de las 24 provincias del Ecuador
 # Coordenadas aproximadas de referencia para ubicar cada provincia en la
 # cuadrícula climática. Las coordenadas están en grados decimales.
 centroides_provincias <- tribble(
@@ -126,23 +139,28 @@ centroides_provincias <- tribble(
   24L, "Santa Elena", -2.2267, -80.8587
 )
 
+# Validar que existan exactamente las 24 provincias sin identificadores duplicados
 if (anyDuplicated(centroides_provincias$id_prov) ||
     !setequal(centroides_provincias$id_prov, 1:24)) {
   stop("La tabla debe contener exactamente una fila para cada id_prov del 1 al 24.", call. = FALSE)
 }
 
+# Exportar las coordenadas de las provincias a un archivo CSV
 write_csv(centroides_provincias, "centroides_provincias.csv")
 
+# Detectar y listar los archivos CSV de clima de NASA POWER en la carpeta actual
 archivos_climaticos <- list.files(
   path = ".",
   pattern = "^POWER_Regional_Daily_[0-9]{8}_[0-9]{8}\\.csv$",
   full.names = TRUE
 )
 
+# Detener la ejecución si no hay archivos climáticos disponibles
 if (length(archivos_climaticos) == 0) {
   stop("No se encontraron archivos diarios POWER con el patrón esperado.", call. = FALSE)
 }
 
+# Función para extraer y validar datos de un solo archivo climático
 leer_power_diario <- function(archivo) {
   # El encabezado está en la línea 10; se declaran los nombres al omitirla.
   clima <- read_csv(
@@ -158,28 +176,32 @@ leer_power_diario <- function(archivo) {
     ),
     show_col_types = FALSE
   )
-
+  
   validar_columnas(
     clima,
     c("LAT", "LON", "YEAR", "DOY", "T2M_MAX"),
     basename(archivo)
   )
-
+  
   clima
 }
 
+# Leer iterativamente y consolidar todos los archivos climáticos encontrados
 clima_diario <- archivos_climaticos %>%
   map(leer_power_diario) %>%
   bind_rows()
 
+# Verificar que los datos consolidados no presenten duplicados de fecha/ubicación
 if (anyDuplicated(clima_diario[c("LAT", "LON", "YEAR", "DOY")])) {
   stop("Los archivos diarios POWER contienen observaciones duplicadas por ubicación y día.", call. = FALSE)
 }
 
+# Extraer el listado único de puntos de medición (coordenadas) presentes en NASA POWER
 ubicaciones_power <- clima_diario %>%
   distinct(LAT, LON) %>%
   rename(lat_power = LAT, lon_power = LON)
 
+# Encontrar la coordenada climática más cercana para cada provincia usando la fórmula de Haversine
 # Asigna a cada provincia la celda NASA POWER geográficamente más cercana.
 ubicacion_provincial <- crossing(
   centroides_provincias %>%
@@ -191,7 +213,7 @@ ubicacion_provincial <- crossing(
     delta_lon = (lon_power - lon_provincia) * pi / 180,
     haversine = sin(delta_lat / 2)^2 +
       cos(lat_provincia * pi / 180) * cos(lat_power * pi / 180) *
-        sin(delta_lon / 2)^2,
+      sin(delta_lon / 2)^2,
     distancia_km = 6371 * 2 * atan2(
       sqrt(haversine),
       sqrt(pmax(0, 1 - haversine))
@@ -202,6 +224,7 @@ ubicacion_provincial <- crossing(
   ungroup() %>%
   select(id_prov, lat_provincia, lon_provincia, lat_power, lon_power)
 
+# Procesar fechas y calcular los días de calor extremo para las ventanas Costa/Sierra
 # Convierte el año y el día del año de NASA POWER en una fecha calendario,
 # y conserva exclusivamente las dos ventanas solicitadas (ambas inclusivas).
 clima_provincial <- clima_diario %>%
@@ -225,8 +248,10 @@ clima_provincial <- clima_diario %>%
     .groups = "drop"
   )
 
+# Unir la base educativa, el mapeo de ubicación y la variable climática calculada
 data <- ineval %>%
   left_join(ubicacion_provincial, by = "id_prov") %>%
   left_join(clima_provincial, by = c("id_prov", "regimen"))
 
+# Guardar el conjunto final en formato RDS (formato nativo de R)
 saveRDS(data, "base_ce_corregida.rds")
