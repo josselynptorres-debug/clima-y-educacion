@@ -1,0 +1,106 @@
+---
+title: "Discusión y conclusiones"
+---
+
+```{r setup, include=FALSE}
+archivo_resumen <- file.path("resultados", "resumen_manuscrito.rds")
+if (!file.exists(archivo_resumen)) {
+  stop(
+    "No se encontró el resumen del manuscrito. Ejecute ",
+    "scripts/05_resultados_manuscrito.R.",
+    call. = FALSE
+  )
+}
+resumen_manuscrito <- readRDS(archivo_resumen)
+modelos <- as.data.frame(resumen_manuscrito$modelos_principales)
+modelo_anom_m4 <- modelos[modelos$model_id == "A_anom_tmax_M4", ]
+modelo_anom_m5 <- modelos[modelos$model_id == "A_anom_tmax_M5_ponderado", ]
+modelo_p90_m4 <- modelos[modelos$model_id == "A_dias_p90_M4", ]
+modelo_p90_m5 <- modelos[modelos$model_id == "A_dias_p90_M5_ponderado", ]
+if (any(vapply(
+  list(modelo_anom_m4, modelo_anom_m5, modelo_p90_m4, modelo_p90_m5),
+  nrow,
+  integer(1)
+) != 1L)) {
+  stop("Faltan estimaciones principales en resumen_manuscrito.rds.")
+}
+formatear_numero <- function(x, decimales = 3) {
+  formatC(x, format = "f", digits = decimales, decimal.mark = ",")
+}
+formatear_p <- function(x) {
+  if (x < 0.001) {
+    "< 0,001"
+  } else {
+    formatC(x, format = "f", digits = 3, decimal.mark = ",")
+  }
+}
+disponibilidad <- as.data.frame(resumen_manuscrito$disponibilidad_puntajes)
+n_ciencias <- disponibilidad$n_observado[disponibilidad$variable == "icn"]
+n_sociales <- disponibilidad$n_observado[disponibilidad$variable == "ies"]
+```
+
+## Discusión
+
+En M4, el coeficiente de la anomalía de temperatura máxima es
+`r formatear_numero(modelo_anom_m4$estimate)` (EE =
+`r formatear_numero(modelo_anom_m4$std.error)`; p =
+`r formatear_p(modelo_anom_m4$p.value)`), por lo que
+`r if (modelo_anom_m4$p.value < 0.05) "se distingue estadísticamente de cero al nivel del 5%" else "no se distingue estadísticamente de cero al nivel del 5%"`.
+En M5, la estimación es
+`r formatear_numero(modelo_anom_m5$estimate)` (EE =
+`r formatear_numero(modelo_anom_m5$std.error)`; p =
+`r formatear_p(modelo_anom_m5$p.value)`), y
+`r if (modelo_anom_m5$p.value < 0.05) "se distingue estadísticamente de cero al nivel del 5%" else "no se distingue estadísticamente de cero al nivel del 5%"`.
+La anomalía se mide en grados Celsius y el resultado en desviaciones estándar
+dentro del ciclo. El patrón es
+`r if (modelo_anom_m4$p.value >= 0.05 && modelo_anom_m5$p.value < 0.05) "sensible a la ponderación: solo la estimación ponderada se distingue estadísticamente de cero" else if (modelo_anom_m4$p.value < 0.05 && modelo_anom_m5$p.value >= 0.05) "sensible a la ponderación: solo la estimación sin ponderar se distingue estadísticamente de cero" else if (modelo_anom_m4$p.value < 0.05 && modelo_anom_m5$p.value < 0.05) "estadísticamente distinguible de cero en ambas estimaciones" else "no distinguible de cero en ninguna de las dos estimaciones"`.
+Por ello, los datos no sustentan una penalización robusta del puntaje por
+temperatura; la diferencia entre estimaciones ponderadas y no ponderadas debe
+tratarse como sensibilidad sustantiva, no como una conclusión estable.
+
+Para los días sobre el percentil 90, M4 estima
+`r formatear_numero(modelo_p90_m4$estimate)` (p =
+`r formatear_p(modelo_p90_m4$p.value)`) y M5 estima
+`r formatear_numero(modelo_p90_m5$estimate)` (p =
+`r formatear_p(modelo_p90_m5$p.value)`). Ambos coeficientes representan una
+diferencia asociada con diez días adicionales sobre el percentil 90 local.
+`r if (modelo_p90_m4$p.value >= 0.05 && modelo_p90_m5$p.value >= 0.05) "Ninguna de las dos estimaciones se distingue estadísticamente de cero al nivel del 5%" else "Al menos una estimación se distingue estadísticamente de cero al nivel del 5%"`.
+
+La exposición se asigna con una grilla climática de resolución limitada a
+partir de coordenadas escolares. Además, los errores se agrupan por celda y
+el análisis incluye `r resumen_manuscrito$metadatos$n_celdas` celdas climáticas
+(`r modelo_anom_m4$n_clusters` clústeres en M4). La cantidad de estudiantes no
+equivale al número de unidades independientes de variación climática. Estas
+características limitan la precisión y el alcance de la inferencia.
+
+La referencia climatológica de
+`r substr(resumen_manuscrito$metadatos$fecha_clima_inicio, 1, 4)` a
+`r substr(resumen_manuscrito$metadatos$fecha_clima_fin, 1, 4)` incluye años del
+periodo escolar analizado. Por ello, las anomalías y percentiles son
+comparaciones con una distribución histórica local que se solapa parcialmente
+con la muestra, y no una medida construida solo con años previos. Una
+comprobación con una línea base preperiodo o con referencias que excluyan el
+ciclo evaluado es prioritaria.
+
+La base contiene `r n_ciencias` puntajes observados de Ciencias Naturales y
+`r n_sociales` de Estudios Sociales. La interpretación por dominio se limita a
+las áreas con resultados disponibles y a la población y ciclos analizados.
+
+## Conclusiones
+
+Este estudio integra microdatos educativos con series diarias de NASA POWER y
+construye indicadores de exposición térmica por escuela, ciclo y régimen. La
+batería estimada ofrece comparaciones por ventana, régimen, materia y
+ponderación. En esta ejecución, la anomalía de temperatura máxima
+`r if (modelo_anom_m4$p.value >= 0.05 && modelo_anom_m5$p.value < 0.05) "solo se distingue de cero en M5 ponderado" else if (modelo_anom_m4$p.value < 0.05 && modelo_anom_m5$p.value >= 0.05) "solo se distingue de cero en M4 sin ponderar" else if (modelo_anom_m4$p.value < 0.05 && modelo_anom_m5$p.value < 0.05) "se distingue de cero en ambas estimaciones principales" else "no se distingue de cero en ninguna estimación principal"`;
+los días sobre el percentil 90
+`r if (modelo_p90_m4$p.value >= 0.05 && modelo_p90_m5$p.value >= 0.05) "no se distinguen de cero en ninguna de las dos estimaciones principales" else if (modelo_p90_m4$p.value < 0.05 && modelo_p90_m5$p.value < 0.05) "se distinguen de cero en ambas estimaciones principales" else "se distinguen de cero en solo una de las dos estimaciones principales"`.
+En conjunto, la sensibilidad a la ponderación y el diseño observacional no
+sustentan una conclusión causal ni una penalización general del calor sobre el
+aprendizaje.
+
+Una extensión prioritaria es validar la cobertura de puntajes por asignatura,
+incorporar mediciones de condiciones térmicas dentro de las aulas y ampliar la
+variación espacial o temporal disponible para la inferencia. Las estimaciones
+deben actualizarse cuando se disponga de esos datos y reportarse junto con sus
+incertidumbres y limitaciones.

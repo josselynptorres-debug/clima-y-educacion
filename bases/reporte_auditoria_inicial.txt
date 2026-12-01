@@ -1,0 +1,447 @@
+AUDITORÍA INICIAL DE BASES: CLIMA Y EDUCACIÓN EN ECUADOR
+Fecha de ejecución: 2026-11-30 16:39:50
+Carpeta auditada: C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases
+
+==============================================================================
+1. ESTABLECIMIENTOS EDUCATIVOS
+==============================================================================
+CRS declarado en establecimientos_educativos.prj:
+PROJCS["WGS 84 / Pseudo-Mercator",GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4326"]],PROJECTION["Mercator_1SP"],PARAMETER["central_meridian",0],PARAMETER["scale_factor",1],PARAMETER["false_easting",0],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH],EXTENSION["PROJ4","+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs"],AUTHORITY["EPSG","3857"]]
+ 
+
+Columnas (20):
+X, Y, FID, AMIE, NOMBRE, ESTADO, GRID, NUM, GEOCOD, ZONA, DES_CIRC, COD_CIRC_1, DPA_PARROQ, DPA_DESPAR, DPA_CANTON, DPA_DESCAN, DPA_PROVIN, DPA_DESPRO, DISTRITO, x 
+
+Primeras 5 filas:
+         X         Y FID     AMIE
+1 -8897630 -239627.1   1 09H01251
+2 -8896863 -239615.1   2 09H01106
+3 -8895970 -239495.8   3 09H00843
+4 -8897864 -239311.6   4 09H01265
+5 -8897228 -239244.2   5 09H00752
+                                                            NOMBRE
+1               CENTRO DE EDUCACION INICIAL AURORA VALLEJO ARRIETA
+2       ESCUELA DE EDUCACION BASICA FISCAL ENRIQUE VALLEJO VIVANCO
+3                                          FRANCISCO HUERTA RENDON
+4 ESCUELA DE EDUCACION BASICA FISCAL Dr MANUEL IGNACIO GOMEZ LINCE
+5       ESCUELA DE EDUCACION BASICA FISCAL RODRIGO CHAVEZ GONZALEZ
+              ESTADO GRID  NUM GEOCOD ZONA                DES_CIRC
+1 ACTIVAS ORDINARIAS   2E 4892 2E4892    8 BELLAVISTA - MAPASINGUE
+2 ACTIVAS ORDINARIAS   2E 4893 2E4893    8 BELLAVISTA - MAPASINGUE
+3 ACTIVAS ORDINARIAS   2E 4902 2E4902    8 BELLAVISTA - MAPASINGUE
+4 ACTIVAS ORDINARIAS   2E 4910 2E4910    8 BELLAVISTA - MAPASINGUE
+5 ACTIVAS ORDINARIAS   2E 4911 2E4911    8 BELLAVISTA - MAPASINGUE
+   COD_CIRC_1 DPA_PARROQ DPA_DESPAR DPA_CANTON DPA_DESCAN DPA_PROVIN
+1 09D06C01_02      90150  GUAYAQUIL        901  GUAYAQUIL          9
+2 09D06C01_02      90150  GUAYAQUIL        901  GUAYAQUIL          9
+3 09D06C01_02      90150  GUAYAQUIL        901  GUAYAQUIL          9
+4 09D06C01_02      90150  GUAYAQUIL        901  GUAYAQUIL          9
+5 09D06C01_02      90150  GUAYAQUIL        901  GUAYAQUIL          9
+  DPA_DESPRO DISTRITO x
+1     GUAYAS    09D06 0
+2     GUAYAS    09D06 0
+3     GUAYAS    09D06 0
+4     GUAYAS    09D06 0
+5     GUAYAS    09D06 0
+
+Rangos de columnas numéricas de coordenadas:
+  X: min = -10132912; max = -8384519
+  Y: min = -554387.1; max = 160864.5
+
+==============================================================================
+2–3. ARCHIVOS INEVAL: ESTRUCTURA, COLUMNAS Y FRECUENCIAS
+==============================================================================
+
+--- SEST22_Micro_24795_20240220_CSV.csv ---
+Separador detectado: ';' | Filas: 24795 | Columnas: 53
+  fecha: (ninguna)
+  anio: na_eano
+  periodo: (ninguna)
+  regimen: nm_regi
+  ciclo: ciclo
+  grado_nivel: grado
+  amie_institucion: amie, financiamiento
+  provincia: id_prov
+  canton: id_cant
+  parroquia: id_parr
+  zona: id_zona
+  puntajes: fex_inev, inev, fex_imat, imat, nl_imat
+  sexo_genero: tp_sexo
+  isec_socio: isec
+
+Frecuencias de régimen:
+  nm_regi:
+
+    1     2     3     4    90 
+ 9993 12586  1975   171    70 
+
+Frecuencias de grado/nivel:
+  grado:
+
+   3    4    7   10 
+6181 6098 6174 6342 
+
+Frecuencias de periodo/año:
+  na_eano:
+
+2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 
+  13   35  190  569 3004 2497 1152 4492  764 1084 4889  134 1212 4733   27 
+
+No se detectaron columnas de fecha.
+
+--- SEST23_Micro_39339_20231214_CSV.csv ---
+Separador detectado: ';' | Filas: 39339 | Columnas: 58
+  fecha: (ninguna)
+  anio: na_eano
+  periodo: (ninguna)
+  regimen: nm_regi
+  ciclo: ciclo
+  grado_nivel: grado
+  amie_institucion: amie, financiamiento
+  provincia: id_prov
+  canton: id_cant
+  parroquia: id_parr
+  zona: id_zona
+  puntajes: fex_inev, inev, fex_imat, imat, nl_imat
+  sexo_genero: tp_sexo
+  isec_socio: isec
+
+Frecuencias de régimen:
+  nm_regi:
+
+    1     2     3     4 
+15254 20574  3094   417 
+
+Frecuencias de grado/nivel:
+  grado:
+
+   3    4    7   10 
+9817 9747 9911 9864 
+
+Frecuencias de periodo/año:
+  na_eano:
+
+2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 
+   9   18   92  325 1629 6579 1450 1472 7359  963 1858 7814  245 1965 7504 
+2015 2016 
+  56    1 
+
+No se detectaron columnas de fecha.
+
+--- SEST24_Micro_50545_20241216_CSV.csv ---
+Separador detectado: ',' | Filas: 50545 | Columnas: 76
+  fecha: (ninguna)
+  anio: na_eano
+  periodo: (ninguna)
+  regimen: nm_regi
+  ciclo: ciclo
+  grado_nivel: grado
+  amie_institucion: amie, financiamiento
+  provincia: id_prov
+  canton: id_cant
+  parroquia: id_parr
+  zona: id_zona
+  puntajes: fex_inev, inev, fex_imat, imat, nl_imat
+  sexo_genero: tp_sexo
+  isec_socio: (ninguna)
+
+Frecuencias de régimen:
+  nm_regi:
+
+                 1                  2                  3                  4 
+             22039              25073               3044                214 
+ZONA NO DELIMITADA 
+               175 
+
+Frecuencias de grado/nivel:
+  grado:
+
+    3     4     7    10 
+12112 12809 12928 12696 
+
+Frecuencias de periodo/año:
+  na_eano:
+
+ 2000  2002  2003  2004  2005  2006  2007  2008  2009  2010  2011  2012 
+    1    23    79   347  1861  8498  1724  2087 10104   390  2959  9710 
+ 2013  2014  2015  2016 
+  284  2911  9530    37 
+
+No se detectaron columnas de fecha.
+
+--- SEST25_micro_50578_20251215_CSV.csv ---
+Separador detectado: ';' | Filas: 50578 | Columnas: 76
+  fecha: (ninguna)
+  anio: na_eano
+  periodo: (ninguna)
+  regimen: nm_regi
+  ciclo: ciclo
+  grado_nivel: grado
+  amie_institucion: amie, financiamiento
+  provincia: id_prov
+  canton: id_cant
+  parroquia: id_parr
+  zona: id_zona
+  puntajes: fex_inev, inev, fex_imat, imat, nl_imat
+  sexo_genero: tp_sexo
+  isec_socio: (ninguna)
+
+Frecuencias de régimen:
+  nm_regi:
+
+    1     2     3     4    90 
+22030 25107  3077   251   113 
+
+Frecuencias de grado/nivel:
+  grado:
+
+    3     4     7    10 
+12149 12777 12787 12865 
+
+Frecuencias de periodo/año:
+  na_eano:
+
+2000 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 2015 
+   2    4   11   70  289 1862 8757 1596 2473 9980  357 3100 9341  270 2809 
+2016 2017 
+9625   32 
+
+No se detectaron columnas de fecha.
+
+==============================================================================
+4. DICCIONARIOS INEVAL: LLAVES Y CAMPOS
+==============================================================================
+
+--- SEST22_diccionariomicro_20221215_DIC.xlsx ---
+-/                                                                           /                                                                           -                                                                           Hoja 'Diccionario': 6 filas relevantes.
+     Código...1                                             Ítem
+           amie                         Código de la institución
+      es_regeva                            Régimen de evaluación
+        id_prov                                 Código provincia
+        id_cant                                    Código cantón
+ financiamiento      Tipo de financiamiento usado por la muestra
+        tp_area Área de asentamiento de la institución educativa
+                              Código...3                     Etiqueta
+ Revisar hoja "Instituciones Educativas"                         <NA>
+                                       1            Costa - Galápagos
+                Revisar hoja "Provincia"                         <NA>
+                   Revisar hoja "Cantón"                         <NA>
+                                       1 Público (Fiscal y Municipal)
+                                       1                        Rural
+-/                                                                           /                                                                           -                                                                           Hoja 'Instituciones Educativas': 6 filas relevantes.
+ Código de Institución               Nombre de la Institución ...3 ...4 ...5
+              08H01131                Provincia de Esmeraldas <NA> <NA> <NA>
+              09H00087                          Cantón Chilla <NA> <NA> <NA>
+              09H01752 Colegio Fiscal Provincia de Tungurahua <NA> <NA> <NA>
+              10H00527                 Provincia de Los Lagos <NA> <NA> <NA>
+              14H00137                 Provincia de Pichincha <NA> <NA> <NA>
+              21H00184                 Provincia de Sucumbíos <NA> <NA> <NA>
+ ...6 ...7 ...8
+ <NA> <NA> <NA>
+ <NA> <NA> <NA>
+ <NA> <NA> <NA>
+ <NA> <NA> <NA>
+ <NA> <NA> <NA>
+ <NA> <NA> <NA>
+-/                                                                           /                                                                           -                                                                           Hoja 'Distrito': 0 filas relevantes.
+-/                                                                           /                                                                           -                                                                           Hoja 'Circuito': 0 filas relevantes.
+-/                                                                           /                                                                           -                                                                           Hoja 'Provincia': 0 filas relevantes.
+-/                                                                           /                                                                           -                                                                           Hoja 'Cantón': 0 filas relevantes.
+-/                                                                           /                                                                           -                                                                           Hoja 'Parroquia': 0 filas relevantes.
+
+--- SEST23_diccionariomicro_150_20231214_DIC.xlsx ---
+-/                                                                           /                                                                           -                                                                           Hoja 'Diccionario': 14 filas relevantes.
+     Código...1                                               Ítem
+           amie                           Código de la institución
+      es_regeva                              Régimen de evaluación
+      es_regeva                              Régimen de evaluación
+        id_prov                                   Código provincia
+        id_cant                                      Código cantón
+ financiamiento Tipo de financiamiento de la institución educativa
+ financiamiento Tipo de financiamiento de la institución educativa
+ financiamiento Tipo de financiamiento de la institución educativa
+        tp_area   Área de asentamiento de la institución educativa
+        tp_area   Área de asentamiento de la institución educativa
+          ind_1                Indicador 1 - evaluación de rúbrica
+          ind_2                Indicador 2 - evaluación de rúbrica
+          ind_3                Indicador 3 - evaluación de rúbrica
+          ind_4                Indicador 4 - evaluación de rúbrica
+ Código...3
+       <NA>
+          1
+          2
+       <NA>
+       <NA>
+          1
+          2
+          3
+          1
+          2
+         96
+         96
+         96
+         96
+                                                                                                                                                                             Etiqueta
+                                                                                                                                              Revisar hoja "Instituciones Educativas"
+                                                                                                                                                                    Costa - Galápagos
+                                                                                                                                                                    Sierra - Amazonía
+                                                                                                                                                             Revisar hoja "Provincia"
+                                                                                                                                                                Revisar hoja "Cantón"
+                                                                                                                                                         Público (Fiscal y Municipal)
+                                                                                                                                                                 Privado (Particular)
+                                                                                                                                                                Mixta (Fiscomisional)
+                                                                                                                                                                                Rural
+                                                                                                                                                                               Urbana
+ Respuestas con plagio detectado igual o superior al 80 % (Bachillerato); Respuestas con plagio detectado visualmente al revisar textos producidos pertenecientes al mismo AMIE (EGB)
+ Respuestas con plagio detectado igual o superior al 80 % (Bachillerato); Respuestas con plagio detectado visualmente al revisar textos producidos pertenecientes al mismo AMIE (EGB)
+ Respuestas con plagio detectado igual o superior al 80 % (Bachillerato); Respuestas con plagio detectado visualmente al revisar textos producidos pertenecientes al mismo AMIE (EGB)
+ Respuestas con plagio detectado igual o superior al 80 % (Bachillerato); Respuestas con plagio detectado visualmente al revisar textos producidos pertenecientes al mismo AMIE (EGB)
+-/                                                                           /                                                                           -                                                                           Hoja 'Instituciones Educativas': 6 filas relevantes.
+ Código de Institución                      Nombre de la Institución ...3
+              09H00581   ESCUELA PARTICULAR PROVINCIA DEL GUAYAS 623 <NA>
+              09H00765           COLEGIO FISCAL PROVINCIA DEL CARCHI <NA>
+              09H03969 ESCUELA DE EDUCACION BASICA PROVINCIAS UNIDAS <NA>
+              17H01128               CONSEJO PROVINCIAL DE PICHINCHA <NA>
+              17H03641      UNIDAD EDUCATIVA C.D.I. DEL CANTON MEJIA <NA>
+              21H00132                    CONSEJO PROVINCIAL DE NAPO <NA>
+ ...4 ...5 ...6 ...7
+ <NA> <NA> <NA> <NA>
+ <NA> <NA> <NA> <NA>
+ <NA> <NA> <NA> <NA>
+ <NA> <NA> <NA> <NA>
+ <NA> <NA> <NA> <NA>
+ <NA> <NA> <NA> <NA>
+-/                                                                           /                                                                           -                                                                           Hoja 'Distrito': 0 filas relevantes.
+-/                                                                           /                                                                           -                                                                           Hoja 'Provincia': 0 filas relevantes.
+-/                                                                           /                                                                           -                                                                           Hoja 'Cantón': 0 filas relevantes.
+-/                                                                           /                                                                           -                                                                           Hoja 'Parroquia': 0 filas relevantes.
+
+--- SEST24_diccionariomicro_228_20241216_DIC.xlsx ---
+-/                                                                           /                                                                           -                                                                           Hoja 'Diccionario': 10 filas relevantes.
+     Código...1                                               Ítem
+           amie                           Código de la institución
+      es_regeva                              Régimen de evaluación
+      es_regeva                              Régimen de evaluación
+        id_prov                                   Código provincia
+        id_cant                                      Código cantón
+ financiamiento Tipo de financiamiento de la institución educativa
+ financiamiento Tipo de financiamiento de la institución educativa
+ financiamiento Tipo de financiamiento de la institución educativa
+        tp_area   Área de asentamiento de la institución educativa
+        tp_area   Área de asentamiento de la institución educativa
+ Código...3                                Etiqueta
+       <NA> Revisar hoja "Instituciones Educativas"
+          1                       Costa - Galápagos
+          2                       Sierra - Amazonía
+       <NA>                Revisar hoja "Provincia"
+       <NA>                   Revisar hoja "Cantón"
+          1            Público (Fiscal y Municipal)
+          2                    Privado (Particular)
+          3                   Mixta (Fiscomisional)
+          1                                   Rural
+          2                                  Urbana
+-/                                                                           /                                                                           -                                                                           Hoja 'Rúbrica_códigos': 4 filas relevantes.
+ Grado Niveles rúbrica y códigos especiales   ...3
+  <NA>                                   96 Plagio
+  <NA>                                   96 Plagio
+  <NA>                                   96 Plagio
+  <NA>                                   96 Plagio
+                                                                                                                                                                                                                                                 ...4
+ Respuestas con:\r\n- Plagio visual detectado en el mismo AMIE (entre pares)\r\n- Plagio web identificado visualmente\r\n- Ayuda de terceros \r\n- Porcentaje igual o mayor al 60% de deshonestidad académica (software de verificación de similitud)
+ Respuestas con:\r\n- Plagio visual detectado en el mismo AMIE (entre pares)\r\n- Plagio web identificado visualmente\r\n- Ayuda de terceros \r\n- Porcentaje igual o mayor al 60% de deshonestidad académica (software de verificación de similitud)
+                                                                                                          Respuestas con:\r\n- Plagio visual detectado en el mismo AMIE (entre pares)\r\n- Plagio web identificado visualmente\r\n- Ayuda de terceros
+                                                                                                          Respuestas con:\r\n- Plagio visual detectado en el mismo AMIE (entre pares)\r\n- Plagio web identificado visualmente\r\n- Ayuda de terceros
+-/                                                                           /                                                                           -                                                                           Hoja 'Rúbrica_Ítems': 0 filas relevantes.
+-/                                                                           /                                                                           -                                                                           Hoja 'Lista de cotejo': 0 filas relevantes.
+-/                                                                           /                                                                           -                                                                           Hoja 'Instituciones Educativas': 6 filas relevantes.
+ Código de Institución                      Nombre de la Institución ...3
+              07H00635                         PROVINCIA DE LOS RIOS <NA>
+              08H01131                       PROVINCIA DE ESMERALDAS <NA>
+              09H01372                  COLEGIO PROVINCIA DE BOLIVAR <NA>
+              09H03489 COLEGIO DE BACHILLERATO PROVINCIA DE IMBABURA <NA>
+              17H01128               CONSEJO PROVINCIAL DE PICHINCHA <NA>
+              17H03641      UNIDAD EDUCATIVA C.D.I. DEL CANTON MEJIA <NA>
+ ...4 ...5 ...6 ...7
+ <NA> <NA> <NA> <NA>
+ <NA> <NA> <NA> <NA>
+ <NA> <NA> <NA> <NA>
+ <NA> <NA> <NA> <NA>
+ <NA> <NA> <NA> <NA>
+ <NA> <NA> <NA> <NA>
+-/                                                                           /                                                                           -                                                                           Hoja 'Distrito': 0 filas relevantes.
+-/                                                                           /                                                                           -                                                                           Hoja 'Provincia': 0 filas relevantes.
+-/                                                                           /                                                                           -                                                                           Hoja 'Cantón': 0 filas relevantes.
+-/                                                                           /                                                                           -                                                                           Hoja 'Parroquia': 0 filas relevantes.
+
+--- SEST25_diccionariomicro_20260410_DIC.xlsx ---
+-/                                                                           /                                                                           -                                                                           Hoja 'Diccionario': 10 filas relevantes.
+     Código...1                                               Ítem
+           amie                           Código de la institución
+      es_regeva                              Régimen de evaluación
+      es_regeva                              Régimen de evaluación
+        id_prov                                   Código provincia
+        id_cant                                      Código cantón
+ financiamiento Tipo de financiamiento de la institución educativa
+ financiamiento Tipo de financiamiento de la institución educativa
+ financiamiento Tipo de financiamiento de la institución educativa
+        tp_area   Área de asentamiento de la institución educativa
+        tp_area   Área de asentamiento de la institución educativa
+ Código...3                                Etiqueta
+       <NA> Revisar hoja "Instituciones Educativas"
+          1                       Costa - Galápagos
+          2                       Sierra - Amazonía
+       <NA>                Revisar hoja "Provincia"
+       <NA>                   Revisar hoja "Cantón"
+          1            Público (Fiscal y Municipal)
+          2                    Privado (Particular)
+          3                   Mixta (Fiscomisional)
+          1                                   Rural
+          2                                  Urbana
+-/                                                                           /                                                                           -                                                                           Hoja 'Rúbrica_códigos': 4 filas relevantes.
+ Grado Niveles rúbrica y códigos especiales   ...3
+  <NA>                                   96 Plagio
+  <NA>                                   96 Plagio
+  <NA>                                   96 Plagio
+  <NA>                                   96 Plagio
+                                                                                                                                                                                                                                                 ...4
+ Respuestas con:\r\n- Plagio visual detectado en el mismo AMIE (entre pares)\r\n- Plagio web identificado visualmente\r\n- Ayuda de terceros \r\n- Porcentaje igual o mayor al 60% de deshonestidad académica (software de verificación de similitud)
+ Respuestas con:\r\n- Plagio visual detectado en el mismo AMIE (entre pares)\r\n- Plagio web identificado visualmente\r\n- Ayuda de terceros \r\n- Porcentaje igual o mayor al 60% de deshonestidad académica (software de verificación de similitud)
+                                                                                                          Respuestas con:\r\n- Plagio visual detectado en el mismo AMIE (entre pares)\r\n- Plagio web identificado visualmente\r\n- Ayuda de terceros
+                                                                                                          Respuestas con:\r\n- Plagio visual detectado en el mismo AMIE (entre pares)\r\n- Plagio web identificado visualmente\r\n- Ayuda de terceros
+-/                                                                           /                                                                           -                                                                           Hoja 'Rúbrica_Ítems': 0 filas relevantes.
+-/                                                                           /                                                                           -                                                                           Hoja 'Lista de cotejo': 0 filas relevantes.
+-/                                                                           /                                                                           -                                                                           Hoja 'Instituciones Educativas': 5 filas relevantes.
+ Código de Institución                      Nombre de la Institución ...3
+              07H00635                         PROVINCIA DE LOS RIOS <NA>
+              08H00989                   EGB PROVINCIA DE ESMERALDAS <NA>
+              09H01752        COLEGIO FISCAL PROVINCIA DE TUNGURAHUA <NA>
+              09H02259                           PROVINCIA DE MANABI <NA>
+              09H03489 COLEGIO DE BACHILLERATO PROVINCIA DE IMBABURA <NA>
+ ...4 ...5 ...6 ...7
+ <NA> <NA> <NA> <NA>
+ <NA> <NA> <NA> <NA>
+ <NA> <NA> <NA> <NA>
+ <NA> <NA> <NA> <NA>
+ <NA> <NA> <NA> <NA>
+-/                                                                           /                                                                           -                                                                           Hoja 'Distrito': 0 filas relevantes.
+-/                                                                           /                                                                           -                                                                           Hoja 'Provincia': 0 filas relevantes.
+-                                                                           /                                                                           -                                                                           Hoja 'Cantón': 0 filas relevantes.
+-/                                                                           /                                                                           -                                                                           Hoja 'Parroquia': 1 filas relevantes.
+ Código de Parroquia          Nombre de la Parroquia
+              080850 LA CONCORDIA, CABECERA CANTONAL
+
+==============================================================================
+5. RESUMEN DE preparacion_datos.R Y VARIABLES PARA CAPITULOS
+==============================================================================
+Archivo revisado: preparacion_datos.R
+Llamadas de salida encontradas:
+  write_csv(centroides_provincias, "centroides_provincias.csv")
+  saveRDS(data, "base_ce_corregida.rds") 
+
+La base que consumen los capítulos es base_ce_corregida.rds. El objeto guardado, data, contiene id_prov, inev, imat, regimen, mes_evaluacion, anio_evaluacion y las variables de control disponibles (tp_sexo, tp_area, sostenimiento o tp_sostenimiento); añade lat_provincia, lon_provincia, lat_power, lon_power y dias_calor_extremo mediante los cruces geográficos y climáticos.
+También genera centroides_provincias.csv. Los resultados consultados en capitulos/ usan principalmente inev, imat, regimen, tp_sexo, tp_area, sostenimiento y dias_calor_extremo.
+
+==============================================================================
+FIN DE LA AUDITORÍA
+==============================================================================
+Reporte guardado en: C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/reporte_auditoria_inicial.txt

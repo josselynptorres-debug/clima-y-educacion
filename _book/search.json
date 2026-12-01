@@ -2,21 +2,221 @@
   {
     "objectID": "index.html",
     "href": "index.html",
-    "title": "clima y educacion",
+    "title": "Calor y desempeño educativo en Ecuador",
     "section": "",
-    "text": "Preface\nThis is a Quarto book.\nTo learn more about Quarto books visit https://quarto.org/docs/books.\n\n1 + 1\n\n[1] 2",
+    "text": "Presentación\nEste libro documenta el análisis de la relación entre exposición a temperaturas extremas y desempeño educativo en Ecuador. Integra microdatos de estudiantes de tercero de Bachillerato con información diaria de NASA POWER vinculada a la ubicación de los establecimientos.\nEl análisis es reproducible a partir de los scripts y los insumos descritos en la sección de metodología. Las estimaciones se interpretan con cautela: las medidas climáticas son exposiciones territoriales aproximadas y no mediciones individuales de las condiciones dentro de las aulas.",
     "crumbs": [
-      "Preface"
+      "Presentación"
     ]
   },
   {
     "objectID": "capitulos/introduccion.html",
     "href": "capitulos/introduccion.html",
-    "title": "1  introduccion",
+    "title": "1  Introducción",
     "section": "",
-    "text": "1.1 Mi primer proyecto",
+    "text": "1.1 Evidencia internacional y latinoamericana\nLa investigación internacional ha estudiado la relación entre estrés térmico, desempeño cognitivo y resultados de pruebas escolares. Los estudios citados analizan contextos, poblaciones y medidas distintas: desde desempeño cognitivo y condiciones térmicas específicas hasta exposición al calor durante el año escolar y evaluaciones de alto impacto (Hancock y Vasmatzidis 2003; Lan et al. 2022; Park et al. 2020; Park 2022). La evidencia sobre temperatura y capital humano también proviene de contextos como India (Garg et al. 2020). Estos hallazgos motivan la pregunta, pero no permiten trasladar directamente sus magnitudes al sistema educativo ecuatoriano.",
     "crumbs": [
-      "<span class='chapter-number'>1</span>  <span class='chapter-title'>introduccion</span>"
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Introducción</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/introduccion.html#brecha-de-conocimiento",
+    "href": "capitulos/introduccion.html#brecha-de-conocimiento",
+    "title": "1  Introducción",
+    "section": "1.2 Brecha de conocimiento",
+    "text": "1.2 Brecha de conocimiento\nEn las fuentes latinoamericanas incluidas en esta revisión, la evidencia sobre temperatura y puntajes de pruebas está representada por un estudio de Colombia (Hoffmann et al. 2023). No se identifica en este conjunto una estimación para Ecuador que vincule microdatos individuales de una evaluación nacional con exposición meteorológica diaria asignada al calendario escolar. La brecha que aborda este trabajo es, por tanto, contextual y de medición; no supone que la literatura internacional sobre clima y aprendizaje sea inexistente.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Introducción</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/introduccion.html#objetivos",
+    "href": "capitulos/introduccion.html#objetivos",
+    "title": "1  Introducción",
+    "section": "1.3 Objetivos",
+    "text": "1.3 Objetivos\nEl objetivo principal es estimar la asociación entre exposición térmica durante el ciclo lectivo y el puntaje global de Ser Estudiante en tercero de Bachillerato. La exposición se mide con dos indicadores derivados de observaciones diarias de NASA POWER: la anomalía de la temperatura máxima media de la ventana lectiva respecto de una referencia histórica local, y el número de días de la ventana con temperatura máxima superior al percentil 90 local, escalado por diez días. El resultado educativo se estandariza dentro de cada ciclo.\nComo objetivos complementarios, se examina si las asociaciones varían por régimen, área, sexo y sostenimiento; se estiman resultados por asignatura cuando hay puntajes observados; y se comparan ventanas escolares, modelos ponderados, especificaciones alternativas y un placebo posterior al cierre. Estos análisis describen asociaciones y no identifican por sí solos efectos causales.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Introducción</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/introduccion.html#contribución",
+    "href": "capitulos/introduccion.html#contribución",
+    "title": "1  Introducción",
+    "section": "1.4 Contribución",
+    "text": "1.4 Contribución\nEl aporte específico es construir una medida territorial diaria de exposición que respeta los calendarios de los regímenes Costa-Galápagos y Sierra-Amazonía, vincularla con microdatos de estudiantes y evaluar resultados de la educación media ecuatoriana. Las series de NASA POWER se asignan a celdas de grilla cercanas a los establecimientos y se agregan en ventanas del ciclo; no son registros mensuales ni mediciones dentro del aula. La contribución es una estimación contextual y reproducible de asociaciones, no una afirmación de que el calor cause cambios en el aprendizaje.\n\n\n\n\nGarg, Teevrat, Maulik Jagnani, y Vis Taraz. 2020. «Temperature and human capital in India». Journal of the Association of Environmental and Resource Economists 7 (6): 1113-50. https://doi.org/10.1086/710066.\n\n\nHancock, P., y I. Vasmatzidis. 2003. «Effects of heat stress on cognitive performance: The current state of knowledge». International Journal of Hyperthermia 19 (3): 355-72. https://doi.org/10.1080/0265673021000054630.\n\n\nHoffmann, B., X. Pulido, y D. A. Vera-Cossio. 2023. The unequal effect of temperature on test scores: Evidence from Colombia. https://doi.org/10.18235/0004832.\n\n\nLan, L., J. Tang, P. Wargocki, D. Wyon, y Z. Lian. 2022. «Cognitive performance was reduced by higher air temperature even when thermal comfort was maintained over the 24–28°C range». Indoor Air 32 (1): e12916. https://doi.org/10.1111/ina.12916.\n\n\nPark, R. Jisung. 2022. «Hot temperature and high-stakes performance». Journal of Human Resources 57 (2): 400-434. https://doi.org/10.3368/jhr.57.2.0618-9535R3.\n\n\nPark, R. Jisung, Joshua Goodman, Michael Hurwitz, y Jonathan Smith. 2020. «Heat and learning». American Economic Journal: Economic Policy 12 (2): 306-39. https://doi.org/10.1257/pol.20180612.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Introducción</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/revision_literatura.html",
+    "href": "capitulos/revision_literatura.html",
+    "title": "2  Revisión de la literatura",
+    "section": "",
+    "text": "2.1 Temperatura, cognición y resultados escolares\nLa revisión de Hancock y Vasmatzidis sintetiza la investigación sobre estrés térmico y desempeño cognitivo (Hancock y Vasmatzidis 2003). En condiciones experimentales específicas, Lan et al. reportan una reducción del desempeño cognitivo cuando aumentaba la temperatura del aire, incluso dentro del rango de confort térmico que estudiaron (Lan et al. 2022). Estos resultados ayudan a motivar mecanismos posibles, pero no miden directamente puntajes escolares.\nEn el ámbito escolar, Park et al. relacionan días escolares calurosos con resultados de pruebas y reportan que el aire acondicionado puede mitigar ese patrón (Park et al. 2020). Park también estudia temperatura y desempeño en pruebas de alto impacto (Park 2022). Para resultados académicos, Cho analiza calor estival y logro mediante un análisis de cohortes (Cho 2017). La evidencia de temperatura y capital humano incluye estudios en otros contextos, como el análisis de India de Garg et al. (Garg et al. 2020) y el trabajo de Graff Zivin et al. sobre efectos en el corto y largo plazo (Graff Zivin et al. 2018). En conjunto, estos trabajos confirman que la pregunta tiene antecedentes internacionales, pero difieren en resultados, poblaciones y medición de exposición.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Revisión de la literatura</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/revision_literatura.html#evidencia-latinoamericana-y-brecha",
+    "href": "capitulos/revision_literatura.html#evidencia-latinoamericana-y-brecha",
+    "title": "2  Revisión de la literatura",
+    "section": "2.2 Evidencia latinoamericana y brecha",
+    "text": "2.2 Evidencia latinoamericana y brecha\nLa referencia latinoamericana incluida aquí estudia la relación desigual entre temperatura y puntajes de pruebas en Colombia (Hoffmann et al. 2023). En el conjunto de fuentes revisado no se encuentra una estimación equivalente para Ecuador que vincule microdatos individuales de una evaluación nacional con series meteorológicas diarias y el calendario lectivo de cada régimen. Este vacío se formula de manera acotada al corpus revisado: no constituye una afirmación de que no existan otros estudios sobre clima y educación en la región.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Revisión de la literatura</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/revision_literatura.html#aporte-al-debate",
+    "href": "capitulos/revision_literatura.html#aporte-al-debate",
+    "title": "2  Revisión de la literatura",
+    "section": "2.3 Aporte al debate",
+    "text": "2.3 Aporte al debate\nEste estudio contribuye con evidencia contextual para Ecuador al asociar puntajes de Ser Estudiante en tercero de Bachillerato con exposiciones construidas desde temperaturas máximas diarias de NASA POWER. La medición respeta las ventanas escolares de Costa-Galápagos y Sierra-Amazonía y distingue la anomalía estacional local de los días por encima de un umbral percentil local. El análisis incorpora efectos fijos de celda y de ciclo-régimen, además de controles individuales e institucionales y climáticos. Dado su diseño observacional y la variación temporal disponible, estos elementos no bastan para interpretar las asociaciones como efectos causales.\n\n\n\n\nCho, Hyunkuk. 2017. «The effects of summer heat on academic achievement: A cohort analysis». Journal of Environmental Economics and Management, advance online publication. https://doi.org/10.1016/j.jeem.2017.03.005.\n\n\nGarg, Teevrat, Maulik Jagnani, y Vis Taraz. 2020. «Temperature and human capital in India». Journal of the Association of Environmental and Resource Economists 7 (6): 1113-50. https://doi.org/10.1086/710066.\n\n\nGraff Zivin, Joshua, Solomon M. Hsiang, y Matthew Neidell. 2018. «Temperature and human capital in the short and long run». Journal of the Association of Environmental and Resource Economists 5 (1): 77-105. https://doi.org/10.1086/694177.\n\n\nHancock, P., y I. Vasmatzidis. 2003. «Effects of heat stress on cognitive performance: The current state of knowledge». International Journal of Hyperthermia 19 (3): 355-72. https://doi.org/10.1080/0265673021000054630.\n\n\nHoffmann, B., X. Pulido, y D. A. Vera-Cossio. 2023. The unequal effect of temperature on test scores: Evidence from Colombia. https://doi.org/10.18235/0004832.\n\n\nLan, L., J. Tang, P. Wargocki, D. Wyon, y Z. Lian. 2022. «Cognitive performance was reduced by higher air temperature even when thermal comfort was maintained over the 24–28°C range». Indoor Air 32 (1): e12916. https://doi.org/10.1111/ina.12916.\n\n\nPark, R. Jisung. 2022. «Hot temperature and high-stakes performance». Journal of Human Resources 57 (2): 400-434. https://doi.org/10.3368/jhr.57.2.0618-9535R3.\n\n\nPark, R. Jisung, Joshua Goodman, Michael Hurwitz, y Jonathan Smith. 2020. «Heat and learning». American Economic Journal: Economic Policy 12 (2): 306-39. https://doi.org/10.1257/pol.20180612.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Revisión de la literatura</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/metodologia_y_datos.html",
+    "href": "capitulos/metodologia_y_datos.html",
+    "title": "3  Metodología y datos",
+    "section": "",
+    "text": "3.1 Diseño y población de estudio\nEl análisis utiliza microdatos de la evaluación Ser Estudiante para 4 ciclos lectivos (2021-2022, 2022-2023, 2023-2024, 2024-2025) y se concentra en estudiantes de tercero de Bachillerato. La unidad de observación de los modelos es el estudiante; la base maestra actual contiene 37.028 observaciones. La base se construye a partir de las bases y diccionarios de INEVAL, y armoniza variables entre ciclos antes de estimar los modelos.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Metodología y datos</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/metodologia_y_datos.html#ubicación-de-los-establecimientos",
+    "href": "capitulos/metodologia_y_datos.html#ubicación-de-los-establecimientos",
+    "title": "3  Metodología y datos",
+    "section": "3.2 Ubicación de los establecimientos",
+    "text": "3.2 Ubicación de los establecimientos\nLas coordenadas cartográficas de los establecimientos se convierten de EPSG:3857 a longitud y latitud. Se vinculan los códigos AMIE y las divisiones político-administrativas; cuando no se dispone de una coordenada por AMIE, la ubicación se aproxima con centroides de parroquia, cantón o provincia, en ese orden. Cada ubicación se asigna a una celda NASA POWER de 0,5° de latitud por 0,625° de longitud. Por ello, la exposición corresponde a una aproximación territorial y no a la temperatura medida en el aula o experimentada individualmente.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Metodología y datos</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/metodologia_y_datos.html#información-climática-y-exposiciones",
+    "href": "capitulos/metodologia_y_datos.html#información-climática-y-exposiciones",
+    "title": "3  Metodología y datos",
+    "section": "3.3 Información climática y exposiciones",
+    "text": "3.3 Información climática y exposiciones\nbases/02_descarga_clima_nasa.R obtiene datos diarios de NASA POWER para el periodo 2015-01-01 a 2025-12-31: temperatura máxima, media y mínima a dos metros, precipitación corregida y humedad relativa. El script conserva una caché por celda para permitir reanudar descargas.\nbases/03_preparacion_base_maestra.R parte de esa serie diaria y construye 4 ventanas por ciclo y régimen (lectivo, cierre_3m, cierre_2m, placebo_post6m). Para Costa-Galápagos, la ventana lectiva va de mayo a febrero; para Sierra-Amazonía, de septiembre a junio. En Costa-Galápagos, las ventanas de cierre de tres y dos meses abarcan de diciembre a febrero y de enero a febrero; en Sierra-Amazonía, de abril a junio y de mayo a junio. El placebo cubre de marzo a agosto para el primer régimen y de julio a diciembre para el segundo. Las fechas exactas, incluidos los años bisiestos, se determinan con el ciclo lectivo y se calculan en el script.\nLa referencia histórica usa los días de 2015-01-01 a 2025-12-31 en los meses correspondientes a cada ventana y celda climática. La anomalía lectiva es la media de la temperatura máxima diaria durante la ventana menos la media histórica local de esos meses. El segundo indicador cuenta los días en que la temperatura máxima diaria supera el percentil 90 local calculado para la celda, régimen y meses de la ventana; se divide el conteo por diez, de modo que su coeficiente representa una diferencia por diez días adicionales sobre ese umbral. La base también calcula indicadores de temperatura media y mínima, percentiles alternativos, umbrales absolutos, precipitación y humedad.\nPor tanto, la resolución temporal de la medición de origen es diaria; los indicadores se agregan después a ventanas del calendario escolar y no se construyen a partir de registros mensuales. La línea histórica incluye los mismos años que parte del periodo analizado, por lo que funciona como referencia climatológica local, no como una línea base exclusivamente anterior a la exposición. Esta característica requiere análisis de sensibilidad antes de atribuir una interpretación causal.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Metodología y datos</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/metodologia_y_datos.html#resultados-educativos-y-controles",
+    "href": "capitulos/metodologia_y_datos.html#resultados-educativos-y-controles",
+    "title": "3  Metodología y datos",
+    "section": "3.4 Resultados educativos y controles",
+    "text": "3.4 Resultados educativos y controles\nLos resultados principales son puntajes estandarizados dentro de cada ciclo para el puntaje global y las áreas con resultados observados. Los controles individuales e institucionales incluyen sexo, edad, área urbana o rural y sostenimiento. Los modelos ponderados utilizan los factores de expansión INEVAL correspondientes a cada resultado.\nEn la extracción actual hay 0 puntajes observados de Ciencias Naturales y 0 de Estudios Sociales. En consecuencia, esos dos resultados no permiten estimar modelos en esta ejecución; la interpretación empírica se limita a los resultados con puntajes disponibles.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Metodología y datos</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/metodologia_y_datos.html#especificación-econométrica",
+    "href": "capitulos/metodologia_y_datos.html#especificación-econométrica",
+    "title": "3  Metodología y datos",
+    "section": "3.5 Especificación econométrica",
+    "text": "3.5 Especificación econométrica\nLa especificación preferida incluye efectos fijos de celda climática y de combinación ciclo-régimen, controles individuales e institucionales, y precipitación y humedad de la ventana analizada. Los errores estándar se agrupan por celda climática. Se comparan estimaciones ponderadas y no ponderadas, regímenes, materias, ventanas, bins de exposición, interacciones y especificaciones de robustez. El detalle de las fórmulas y diagnósticos se encuentra en scripts/04_modelos_econometricos.R.\nEn los modelos principales, M4 utiliza como resultado el puntaje global estandarizado dentro del ciclo y controla por sexo, edad y su cuadrado, área, sostenimiento, precipitación media y su cuadrado, y humedad relativa. Incluye efectos fijos de celda y de ciclo-régimen; M5 conserva la especificación y aplica el factor de expansión de INEVAL. La anomalía se interpreta por cada grado Celsius y el conteo percentil por diez días.\nLos efectos fijos y los controles reducen algunas fuentes de confusión, pero no convierten por sí solos las asociaciones estimadas en efectos causales. La interpretación debe considerar la resolución espacial del producto climático, la cobertura desigual de los resultados por materia y el número de celdas independientes para la inferencia agrupada.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Metodología y datos</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/02-evidencia_empirica.html",
+    "href": "capitulos/02-evidencia_empirica.html",
+    "title": "4  Datos y evidencia empírica",
+    "section": "",
+    "text": "4.1 Muestra analítica\nLa base analítica reúne 4 ciclos de Ser Estudiante (2021-2022, 2022-2023, 2023-2024, 2024-2025) y limita la muestra a estudiantes de tercero de Bachillerato con puntaje global disponible. Las cifras de esta sección proceden de los objetos generados por scripts/05_resultados_manuscrito.R a partir de la base maestra.\nMuestra y exposición climática por ciclo y régimen\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nciclo\nregimen\nN\nN_inev\ninev_media\ninev_sd\ninev_z_ciclo_media\nimat_media\nilyl_media\ntmax_media_lectivo\nanom_tmax_lectivo\ndias_gt_p90_lectivo\ndias_gt_30_lectivo\nprec_media_lectivo\nrh_media_lectivo\n\n\n\n\n2021-2022\nCosta-Galapagos\n2574\n2574\n682.48\n24.29\n-0.23\n692.74\n648.10\n27.40\n-0.69\n8.89\n82.81\n2.56\n76.31\n\n\n2021-2022\nSierra-Amazonia\n2835\n2835\n695.44\n31.53\n0.21\n698.30\n672.54\n17.68\n-0.40\n11.80\n1.77\n5.12\n87.14\n\n\n2022-2023\nCosta-Galapagos\n3781\n3781\n692.82\n15.18\n-0.23\n696.74\n668.86\n27.50\n-0.43\n12.33\n88.61\n1.86\n73.85\n\n\n2022-2023\nSierra-Amazonia\n5024\n5024\n699.49\n17.52\n0.17\n697.38\n680.89\n17.72\n-0.23\n18.41\n0.90\n4.93\n86.12\n\n\n2023-2024\nCosta-Galapagos\n5247\n5247\n691.26\n14.36\n-0.26\n696.90\n660.50\n29.06\n0.53\n54.63\n136.39\n2.93\n77.05\n\n\n2023-2024\nSierra-Amazonia\n6087\n6087\n698.98\n16.45\n0.22\n697.40\n682.46\n18.43\n0.71\n59.44\n2.96\n4.51\n86.45\n\n\n2024-2025\nCosta-Galapagos\n5418\n5418\n693.15\n19.17\n-0.24\n699.56\n668.44\n29.41\n0.61\n57.35\n148.90\n2.28\n72.05\n\n\n2024-2025\nSierra-Amazonia\n6062\n6062\n702.33\n19.41\n0.22\n699.81\n689.51\n17.65\n-0.06\n33.39\n1.87\n6.32\n86.74\nLa tabla permite comprobar la cobertura de puntajes y resumir la exposición asignada a los estudiantes. Las medias son descriptivas y no deben interpretarse como efectos del clima.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Datos y evidencia empírica</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/02-evidencia_empirica.html#cobertura-geográfica-y-climática",
+    "href": "capitulos/02-evidencia_empirica.html#cobertura-geográfica-y-climática",
+    "title": "4  Datos y evidencia empírica",
+    "section": "4.2 Cobertura geográfica y climática",
+    "text": "4.2 Cobertura geográfica y climática\nLas variables climáticas se asignan por celda NASA POWER. La tabla siguiente documenta la proporción de observaciones con valores disponibles en las variables principales y la cobertura de la llave geográfica.\n\n\n\nCobertura de ubicación y clima\n\n\nVariable\nDisponible (%)\n\n\n\n\ncell_id\n100\n\n\ntmax_media_lectivo\n100\n\n\nanom_tmax_lectivo\n100\n\n\ndias_gt_p90_lectivo\n100\n\n\ndias_gt_30_lectivo\n100\n\n\nprec_media_lectivo\n100\n\n\nrh_media_lectivo\n100\n\n\n\n\n\nLa exposición representa el clima de una celda de grilla cercana a la ubicación geográfica del establecimiento; no mide la temperatura dentro del aula ni la experiencia térmica individual. La construcción de indicadores, ventanas y controles se describe en el capítulo de metodología.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Datos y evidencia empírica</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/resultados.html",
+    "href": "capitulos/resultados.html",
+    "title": "5  Resultados econométricos",
+    "section": "",
+    "text": "5.1 Modelos principales\nLa tabla presenta las especificaciones preferidas sin ponderar (M4) y ponderadas (M5) para la anomalía de temperatura máxima y los días sobre el percentil 90. Los coeficientes y errores estándar se leen en la escala del puntaje global estandarizado por ciclo y se actualizan desde el archivo de resultados generado por el pipeline.\nModelos principales sobre el puntaje global\n\n\n\n\n\n\n\n\n\n\n\n\nModelo\nExposición\nCoeficiente\nError estándar\nValor p\nN\nR² within\nClústeres\n\n\n\n\nA_anom_tmax_M5_ponderado\nanom_tmax_lectivo\n0.449\n0.166\n0.00863\n37028\n0.123\n64\n\n\nA_anom_tmax_M4\nanom_tmax_lectivo\n0.034\n0.105\n0.74500\n37028\n0.119\n64\n\n\nA_dias_p90_M5_ponderado\ndias_p90_10_lectivo\n0.010\n0.024\n0.66900\n37028\n0.121\n64\n\n\nA_dias_p90_M4\ndias_p90_10_lectivo\n0.011\n0.013\n0.42400\n37028\n0.120\n64\nEl resultado es el puntaje global estandarizado dentro del ciclo. El coeficiente de la anomalía corresponde a un grado Celsius; el de días sobre el percentil 90, a diez días adicionales sobre el umbral local. M4 incluye efectos fijos de celda y ciclo-régimen, controles individuales e institucionales y controles climáticos; M5 añade la ponderación por el factor de expansión de INEVAL. Los errores estándar se agrupan por celda. La tabla presenta asociaciones condicionales, no efectos causales.\nEn la especificación preferida no ponderada, la tabla debe leerse junto con las estimaciones ponderadas: diferencias entre ambas indican sensibilidad a los factores de expansión y no deben ocultarse seleccionando una sola estimación.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Resultados econométricos</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/resultados.html#cobertura-de-resultados-por-asignatura",
+    "href": "capitulos/resultados.html#cobertura-de-resultados-por-asignatura",
+    "title": "5  Resultados econométricos",
+    "section": "5.2 Cobertura de resultados por asignatura",
+    "text": "5.2 Cobertura de resultados por asignatura\nLa disponibilidad de puntajes cambia entre áreas. El código siguiente contrasta el número de valores observados en la base analítica y evita presentar como estimados los modelos que no tienen resultados disponibles.\n\n\n\nObservaciones con puntaje disponible por resultado\n\n\nResultado\nPuntajes observados\nDisponible (%)\n\n\n\n\nPuntaje global\n37028\n100\n\n\nMatemáticas\n37028\n100\n\n\nLengua y Literatura\n37028\n100\n\n\nCiencias Naturales\n0\n0\n\n\nEstudios Sociales\n0\n0\n\n\n\n\n\nLa disponibilidad mostrada se calcula desde la base maestra en cada ejecución. El script de modelos registra las especificaciones sin observaciones válidas como no estimables; no se interpretan coeficientes para resultados sin datos. En esta ejecución hay 0 puntajes de Ciencias Naturales y 0 de Estudios Sociales; por ello, no se estiman ni interpretan modelos para esas dos áreas.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Resultados econométricos</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/resultados.html#figuras",
+    "href": "capitulos/resultados.html#figuras",
+    "title": "5  Resultados econométricos",
+    "section": "5.3 Figuras",
+    "text": "5.3 Figuras\nLas figuras también se regeneran a partir de la base analítica y de las estimaciones del pipeline.\n\n\n\n\n\nMedias descriptivas del puntaje global estandarizado y de la anomalía de temperatura máxima por ciclo y régimen; no representan efectos causales.\n\n\n\n\n\n\n\n\n\nCoeficientes de M4 y M5 con intervalos de confianza del 95%; errores estándar agrupados por celda climática.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Resultados econométricos</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/resultados.html#batería-complementaria",
+    "href": "capitulos/resultados.html#batería-complementaria",
+    "title": "5  Resultados econométricos",
+    "section": "5.4 Batería complementaria",
+    "text": "5.4 Batería complementaria\nLas tablas CSV de resultados/tablas/ documentan los modelos principales, resultados por régimen y materia, bins y ventanas temporales, heterogeneidad y robustez. El reporte de ejecución incluye además las tablas fixest::etable(), tamaños de muestra, R² within y números de clústeres.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Resultados econométricos</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/discusion_conclusiones.html",
+    "href": "capitulos/discusion_conclusiones.html",
+    "title": "6  Discusión y conclusiones",
+    "section": "",
+    "text": "6.1 Discusión\nEn M4, el coeficiente de la anomalía de temperatura máxima es 0,034 (EE = 0,105; p = 0,745), por lo que no se distingue estadísticamente de cero al nivel del 5%. En M5, la estimación es 0,449 (EE = 0,166; p = 0,009), y se distingue estadísticamente de cero al nivel del 5%. La anomalía se mide en grados Celsius y el resultado en desviaciones estándar dentro del ciclo. El patrón es sensible a la ponderación: solo la estimación ponderada se distingue estadísticamente de cero. Por ello, los datos no sustentan una penalización robusta del puntaje por temperatura; la diferencia entre estimaciones ponderadas y no ponderadas debe tratarse como sensibilidad sustantiva, no como una conclusión estable.\nPara los días sobre el percentil 90, M4 estima 0,011 (p = 0,424) y M5 estima 0,010 (p = 0,669). Ambos coeficientes representan una diferencia asociada con diez días adicionales sobre el percentil 90 local. Ninguna de las dos estimaciones se distingue estadísticamente de cero al nivel del 5%.\nLa exposición se asigna con una grilla climática de resolución limitada a partir de coordenadas escolares. Además, los errores se agrupan por celda y el análisis incluye 64 celdas climáticas (64 clústeres en M4). La cantidad de estudiantes no equivale al número de unidades independientes de variación climática. Estas características limitan la precisión y el alcance de la inferencia.\nLa referencia climatológica de 2015 a 2025 incluye años del periodo escolar analizado. Por ello, las anomalías y percentiles son comparaciones con una distribución histórica local que se solapa parcialmente con la muestra, y no una medida construida solo con años previos. Una comprobación con una línea base preperiodo o con referencias que excluyan el ciclo evaluado es prioritaria.\nLa base contiene 0 puntajes observados de Ciencias Naturales y 0 de Estudios Sociales. La interpretación por dominio se limita a las áreas con resultados disponibles y a la población y ciclos analizados.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Discusión y conclusiones</span>"
+    ]
+  },
+  {
+    "objectID": "capitulos/discusion_conclusiones.html#conclusiones",
+    "href": "capitulos/discusion_conclusiones.html#conclusiones",
+    "title": "6  Discusión y conclusiones",
+    "section": "6.2 Conclusiones",
+    "text": "6.2 Conclusiones\nEste estudio integra microdatos educativos con series diarias de NASA POWER y construye indicadores de exposición térmica por escuela, ciclo y régimen. La batería estimada ofrece comparaciones por ventana, régimen, materia y ponderación. En esta ejecución, la anomalía de temperatura máxima solo se distingue de cero en M5 ponderado; los días sobre el percentil 90 no se distinguen de cero en ninguna de las dos estimaciones principales. En conjunto, la sensibilidad a la ponderación y el diseño observacional no sustentan una conclusión causal ni una penalización general del calor sobre el aprendizaje.\nUna extensión prioritaria es validar la cobertura de puntajes por asignatura, incorporar mediciones de condiciones térmicas dentro de las aulas y ampliar la variación espacial o temporal disponible para la inferencia. Las estimaciones deben actualizarse cuando se disponga de esos datos y reportarse junto con sus incertidumbres y limitaciones.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Discusión y conclusiones</span>"
+    ]
+  },
+  {
+    "objectID": "references.html",
+    "href": "references.html",
+    "title": "Referencias",
+    "section": "",
+    "text": "Cho, Hyunkuk. 2017. “The Effects of Summer Heat on Academic\nAchievement: A Cohort Analysis.” Journal of Environmental\nEconomics and Management, ahead of print. https://doi.org/10.1016/j.jeem.2017.03.005.\n\n\nGarg, Teevrat, Maulik Jagnani, and Vis Taraz. 2020. “Temperature\nand Human Capital in India.” Journal of the Association of\nEnvironmental and Resource Economists 7 (6): 1113–50. https://doi.org/10.1086/710066.\n\n\nGraff Zivin, Joshua, Solomon M. Hsiang, and Matthew Neidell. 2018.\n“Temperature and Human Capital in the Short and Long Run.”\nJournal of the Association of Environmental and Resource\nEconomists 5 (1): 77–105. https://doi.org/10.1086/694177.\n\n\nHancock, P., and I. Vasmatzidis. 2003. “Effects of Heat Stress on\nCognitive Performance: The Current State of Knowledge.”\nInternational Journal of Hyperthermia 19 (3): 355–72. https://doi.org/10.1080/0265673021000054630.\n\n\nHoffmann, B., X. Pulido, and D. A. Vera-Cossio. 2023. The Unequal\nEffect of Temperature on Test Scores: Evidence from Colombia. https://doi.org/10.18235/0004832.\n\n\nLan, L., J. Tang, P. Wargocki, D. Wyon, and Z. Lian. 2022.\n“Cognitive Performance Was Reduced by Higher Air Temperature Even\nWhen Thermal Comfort Was Maintained over the 24–28°c Range.”\nIndoor Air 32 (1): e12916. https://doi.org/10.1111/ina.12916.\n\n\nPark, R. Jisung. 2022. “Hot Temperature and High-Stakes\nPerformance.” Journal of Human Resources 57 (2):\n400–434. https://doi.org/10.3368/jhr.57.2.0618-9535R3.\n\n\nPark, R. Jisung, Joshua Goodman, Michael Hurwitz, and Jonathan Smith.\n2020. “Heat and Learning.” American Economic Journal:\nEconomic Policy 12 (2): 306–39. https://doi.org/10.1257/pol.20180612.",
+    "crumbs": [
+      "Referencias"
     ]
   }
 ]

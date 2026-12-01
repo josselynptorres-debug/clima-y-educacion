@@ -1,0 +1,115 @@
+---
+title: "Metodología y datos"
+---
+
+```{r setup, include=FALSE}
+archivo_resumen <- file.path("resultados", "resumen_manuscrito.rds")
+if (!file.exists(archivo_resumen)) {
+  stop(
+    "No se encontró el resumen del manuscrito. Ejecute ",
+    "scripts/05_resultados_manuscrito.R.",
+    call. = FALSE
+  )
+}
+resumen_manuscrito <- readRDS(archivo_resumen)
+metadatos <- resumen_manuscrito$metadatos
+disponibilidad <- as.data.frame(resumen_manuscrito$disponibilidad_puntajes)
+n_ciencias <- disponibilidad$n_observado[disponibilidad$variable == "icn"]
+n_sociales <- disponibilidad$n_observado[disponibilidad$variable == "ies"]
+```
+
+## Diseño y población de estudio
+
+El análisis utiliza microdatos de la evaluación Ser Estudiante para
+`r metadatos$n_ciclos` ciclos lectivos
+(`r paste(metadatos$ciclos, collapse = ", ")`) y se concentra en estudiantes
+de tercero de Bachillerato. La unidad de observación de los modelos es el
+estudiante; la base maestra actual contiene
+`r format(metadatos$n_observaciones, big.mark = ".", decimal.mark = ",", scientific = FALSE)`
+observaciones. La base se construye a partir de las bases y diccionarios de
+INEVAL, y armoniza variables entre ciclos antes de estimar los modelos.
+
+## Ubicación de los establecimientos
+
+Las coordenadas cartográficas de los establecimientos se convierten de
+EPSG:3857 a longitud y latitud. Se vinculan los códigos AMIE y las divisiones
+político-administrativas; cuando no se dispone de una coordenada por AMIE, la
+ubicación se aproxima con centroides de parroquia, cantón o provincia, en ese
+orden. Cada ubicación se asigna a una celda NASA POWER de 0,5° de latitud por
+0,625° de longitud. Por ello, la exposición corresponde a una aproximación
+territorial y no a la temperatura medida en el aula o experimentada
+individualmente.
+
+## Información climática y exposiciones
+
+`bases/02_descarga_clima_nasa.R` obtiene datos diarios de NASA POWER para el
+periodo `r metadatos$fecha_clima_inicio` a `r metadatos$fecha_clima_fin`:
+temperatura máxima, media y mínima a dos metros, precipitación corregida y
+humedad relativa. El script conserva una caché por celda para permitir
+reanudar descargas.
+
+`bases/03_preparacion_base_maestra.R` parte de esa serie diaria y construye
+`r length(metadatos$ventanas)` ventanas por ciclo y régimen
+(`r paste(metadatos$ventanas, collapse = ", ")`). Para Costa-Galápagos, la
+ventana lectiva va de mayo a febrero; para Sierra-Amazonía, de septiembre a
+junio. En Costa-Galápagos, las ventanas de cierre de tres y dos meses abarcan
+de diciembre a febrero y de enero a febrero; en Sierra-Amazonía, de abril a
+junio y de mayo a junio. El placebo cubre de marzo a agosto para el primer
+régimen y de julio a diciembre para el segundo. Las fechas exactas, incluidos
+los años bisiestos, se determinan con el ciclo lectivo y se calculan en el
+script.
+
+La referencia histórica usa los días de `r metadatos$fecha_clima_inicio` a
+`r metadatos$fecha_clima_fin` en los meses correspondientes a cada ventana y
+celda climática. La anomalía lectiva es la media de la temperatura máxima
+diaria durante la ventana menos la media histórica local de esos meses. El
+segundo indicador cuenta los días en que la temperatura máxima diaria supera
+el percentil 90 local calculado para la celda, régimen y meses de la ventana;
+se divide el conteo por diez, de modo que su coeficiente representa una
+diferencia por diez días adicionales sobre ese umbral. La base también calcula
+indicadores de temperatura media y mínima, percentiles alternativos, umbrales
+absolutos, precipitación y humedad.
+
+Por tanto, la resolución temporal de la medición de origen es diaria; los
+indicadores se agregan después a ventanas del calendario escolar y no se
+construyen a partir de registros mensuales. La línea histórica incluye los
+mismos años que parte del periodo analizado, por lo que funciona como referencia
+climatológica local, no como una línea base exclusivamente anterior a la
+exposición. Esta característica requiere análisis de sensibilidad antes de
+atribuir una interpretación causal.
+
+## Resultados educativos y controles
+
+Los resultados principales son puntajes estandarizados dentro de cada ciclo
+para el puntaje global y las áreas con resultados observados. Los controles
+individuales e institucionales incluyen sexo, edad, área urbana o rural y
+sostenimiento. Los modelos ponderados utilizan los factores de expansión
+INEVAL correspondientes a cada resultado.
+
+En la extracción actual hay `r n_ciencias` puntajes observados de Ciencias
+Naturales y `r n_sociales` de Estudios Sociales. En consecuencia, esos dos
+resultados no permiten estimar modelos en esta ejecución; la interpretación
+empírica se limita a los resultados con puntajes disponibles.
+
+## Especificación econométrica
+
+La especificación preferida incluye efectos fijos de celda climática y de
+combinación ciclo-régimen, controles individuales e institucionales, y
+precipitación y humedad de la ventana analizada. Los errores estándar se
+agrupan por celda climática. Se comparan estimaciones ponderadas y no
+ponderadas, regímenes, materias, ventanas, bins de exposición, interacciones y
+especificaciones de robustez. El detalle de las fórmulas y diagnósticos se
+encuentra en `scripts/04_modelos_econometricos.R`.
+
+En los modelos principales, M4 utiliza como resultado el puntaje global
+estandarizado dentro del ciclo y controla por sexo, edad y su cuadrado, área,
+sostenimiento, precipitación media y su cuadrado, y humedad relativa. Incluye
+efectos fijos de celda y de ciclo-régimen; M5 conserva la especificación y
+aplica el factor de expansión de INEVAL. La anomalía se interpreta por cada
+grado Celsius y el conteo percentil por diez días.
+
+Los efectos fijos y los controles reducen algunas fuentes de confusión, pero
+no convierten por sí solos las asociaciones estimadas en efectos causales. La
+interpretación debe considerar la resolución espacial del producto climático,
+la cobertura desigual de los resultados por materia y el número de celdas
+independientes para la inferencia agrupada.

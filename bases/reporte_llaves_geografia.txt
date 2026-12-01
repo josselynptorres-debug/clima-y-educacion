@@ -1,0 +1,623 @@
+AUDITORÍA DE LLAVES Y GEOGRAFÍA: INEVAL Y ESCUELAS
+Fecha de ejecución: 2026-11-30 18:14:15
+Carpeta auditada: C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases
+
+==============================================================================
+1. INEVAL: COLUMNAS, FRECUENCIAS Y ETIQUETAS
+==============================================================================
+
+--- SEST22_Micro_24795_20240220_CSV.csv ---
+Separador: ';' | Observaciones: 24795 | Columnas: 53
+Lista completa de columnas:
+  01. ciclo
+  02. grado
+  03. estado_eval
+  04. codigo
+  05. amie
+  06. nm_regi
+  07. es_regeva
+  08. id_zona
+  09. id_dist
+  10. id_circ
+  11. id_prov
+  12. id_cant
+  13. id_parr
+  14. financiamiento
+  15. sostenimiento
+  16. tp_sexo
+  17. na_eano
+  18. tp_area
+  19. etnibee
+  20. isec
+  21. quintil
+  22. fex_inev
+  23. inev
+  24. fex_imat
+  25. imat
+  26. fex_ilyl
+  27. ilyl
+  28. fex_icn
+  29. icn
+  30. ifis
+  31. iqui
+  32. ibio
+  33. fex_ies
+  34. ies
+  35. ihis
+  36. ifil
+  37. ied
+  38. nl_imat
+  39. nl_ilyl
+  40. nl_icn
+  41. nl_ies
+  42. nl_ifis
+  43. nl_iqui
+  44. nl_ibio
+  45. nl_ihis
+  46. nl_ifil
+  47. nl_ied
+  48. ind_1
+  49. ind_2
+  50. ind_3
+  51. ind_4
+  52. fex_rubrica
+  53. estado_rub
+
+Tabla cruzada ciclo vs es_regeva:
+           
+                1     2
+  2021-2022 11532 13263
+
+Frecuencias de grado:
+
+  10    3    4    7 
+6342 6181 6098 6174 
+
+Frecuencias de financiamiento:
+
+    1     2 
+11104 13691 
+
+Frecuencias de tp_area:
+
+    1     2 
+10491 14304 
+
+Diccionario: SEST22_diccionariomicro_20221215_DIC.xlsx
+-/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           
+Hoja 'Diccionario'; grado:
+ Código...1                   Ítem Código...3   Etiqueta
+      grado Grado al que se evaluó          4 4.º de EGB
+
+Hoja 'Diccionario'; ciclo:
+ Código...1                                        Ítem Código...3 Etiqueta
+      ciclo Año lectivo en que se realizó la evaluación       <NA>     <NA>
+
+Hoja 'Diccionario'; nm_regi:
+ Código...1                       Ítem Código...3 Etiqueta
+    nm_regi Región natural del Ecuador          1    Costa
+Verificación NO concluyente: revise las filas del diccionario impresas; no se identificó automáticamente la etiqueta de grado 3 como Bachillerato.
+
+--- SEST23_Micro_39339_20231214_CSV.csv ---
+Separador: ';' | Observaciones: 39339 | Columnas: 58
+Lista completa de columnas:
+  01. ciclo
+  02. grado
+  03. estado_eval
+  04. codigo
+  05. amie
+  06. nm_regi
+  07. es_regeva
+  08. id_zona
+  09. id_dist
+  10. id_prov
+  11. id_cant
+  12. id_parr
+  13. financiamiento
+  14. sostenimiento
+  15. tp_sexo
+  16. na_eano
+  17. tp_area
+  18. etnibee
+  19. isec
+  20. quintil
+  21. fex_inev
+  22. inev
+  23. fex_imat
+  24. imat
+  25. fex_ilyl
+  26. ilyl
+  27. fex_icn
+  28. icn
+  29. fex_ifis
+  30. ifis
+  31. fex_iqui
+  32. iqui
+  33. fex_ibio
+  34. ibio
+  35. fex_ies
+  36. ies
+  37. fex_ihis
+  38. ihis
+  39. fex_ifil
+  40. ifil
+  41. fex_ied
+  42. ied
+  43. nl_imat
+  44. nl_ilyl
+  45. nl_icn
+  46. nl_ies
+  47. nl_ifis
+  48. nl_iqui
+  49. nl_ibio
+  50. nl_ihis
+  51. nl_ifil
+  52. nl_ied
+  53. ind_1
+  54. ind_2
+  55. ind_3
+  56. ind_4
+  57. fex_rubrica
+  58. estado_rub
+
+Tabla cruzada ciclo vs es_regeva:
+           
+                1     2
+  2022-2023 17478 21861
+
+Frecuencias de grado:
+
+  10    3    4    7 
+9864 9817 9747 9911 
+
+Frecuencias de financiamiento:
+
+    1     2     3 
+17275 11290 10774 
+
+Frecuencias de tp_area:
+
+    1     2 
+11233 28106 
+
+Diccionario: SEST23_diccionariomicro_150_20231214_DIC.xlsx
+-/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           
+Hoja 'Diccionario'; grado:
+ Código...1                                             Ítem Código...3
+      grado Subnivel o nivel al que pertenece el sustentante          4
+      grado Subnivel o nivel al que pertenece el sustentante          7
+      grado Subnivel o nivel al que pertenece el sustentante         10
+      grado Subnivel o nivel al que pertenece el sustentante          3
+                  Etiqueta
+ Subnivel Básica Elemental
+     Subnivel Básica Media
+  Subnivel Básica Superior
+        Nivel Bachillerato
+
+Hoja 'Diccionario'; ciclo:
+ Código...1                                        Ítem Código...3 Etiqueta
+      ciclo Año lectivo en que se realizó la evaluación       <NA>     <NA>
+
+Hoja 'Diccionario'; nm_regi:
+ Código...1                       Ítem Código...3           Etiqueta
+    nm_regi Región natural del Ecuador          1              Costa
+    nm_regi Región natural del Ecuador          2             Sierra
+    nm_regi Región natural del Ecuador          3            Oriente
+    nm_regi Región natural del Ecuador          4            Insular
+    nm_regi Región natural del Ecuador         90 Zona No Delimitada
+
+Hoja 'Diccionario'; posibles etiquetas de grado 3:
+ Código...1                                             Ítem Código...3
+      grado Subnivel o nivel al que pertenece el sustentante          3
+           Etiqueta
+ Nivel Bachillerato
+Verificación: el diccionario relaciona grado 3 con Bachillerato.
+
+--- SEST24_Micro_50545_20241216_CSV.csv ---
+Separador: ',' | Observaciones: 50545 | Columnas: 76
+Lista completa de columnas:
+  01. ciclo
+  02. grado
+  03. estado_eval
+  04. codigo
+  05. amie
+  06. nm_regi
+  07. es_regeva
+  08. id_zona
+  09. id_dist
+  10. id_prov
+  11. id_cant
+  12. id_parr
+  13. financiamiento
+  14. sostenimiento
+  15. tp_sexo
+  16. na_eano
+  17. tp_area
+  18. etnibee
+  19. fex_inev
+  20. inev
+  21. fex_imat
+  22. imat
+  23. fex_ilyl
+  24. ilyl
+  25. fex_icn
+  26. icn
+  27. fex_ifis
+  28. ifis
+  29. fex_iqui
+  30. iqui
+  31. fex_ibio
+  32. ibio
+  33. fex_ies
+  34. ies
+  35. fex_ihis
+  36. ihis
+  37. fex_ifil
+  38. ifil
+  39. fex_ied
+  40. ied
+  41. nl_imat
+  42. nl_ilyl
+  43. nl_icn
+  44. nl_ifis
+  45. nl_iqui
+  46. nl_ibio
+  47. nl_ies
+  48. nl_ihis
+  49. nl_ifil
+  50. nl_ied
+  51. ind_1
+  52. ind_2
+  53. ind_3
+  54. ind_4
+  55. ind_5
+  56. ind_6
+  57. ind_7
+  58. ind_8
+  59. ind_9
+  60. lc_1
+  61. lc_2
+  62. lc_3
+  63. lc_4
+  64. lc_5
+  65. lc_6
+  66. lc_7
+  67. lc_8
+  68. lc_9
+  69. lc_10
+  70. lc_11
+  71. lc_12
+  72. fex_rubrica
+  73. estado_rub
+  74. fex_lista_cotejo
+  75. estado_lc
+  76. fex_honestidad_academica
+
+Tabla cruzada ciclo vs es_regeva:
+           
+                1     2
+  2023-2024 24552 25993
+
+Frecuencias de grado:
+
+   10     3     4     7 
+12696 12112 12809 12928 
+
+Frecuencias de financiamiento:
+
+    1     2     3 
+26070 13339 11136 
+
+Frecuencias de tp_area:
+
+    1     2 
+17961 32584 
+
+Diccionario: SEST24_diccionariomicro_228_20241216_DIC.xlsx
+-/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           
+Hoja 'Diccionario'; grado:
+ Código...1                                             Ítem Código...3
+      grado Subnivel o nivel al que pertenece el sustentante          4
+      grado Subnivel o nivel al que pertenece el sustentante          7
+      grado Subnivel o nivel al que pertenece el sustentante         10
+      grado Subnivel o nivel al que pertenece el sustentante          3
+                  Etiqueta
+ Subnivel Básica Elemental
+     Subnivel Básica Media
+  Subnivel Básica Superior
+        Nivel Bachillerato
+
+Hoja 'Diccionario'; ciclo:
+ Código...1                                        Ítem Código...3 Etiqueta
+      ciclo Año lectivo en que se realizó la evaluación       <NA>     <NA>
+
+Hoja 'Diccionario'; nm_regi:
+ Código...1                       Ítem Código...3           Etiqueta
+    nm_regi Región natural del Ecuador          1              Costa
+    nm_regi Región natural del Ecuador          2             Sierra
+    nm_regi Región natural del Ecuador          3            Oriente
+    nm_regi Región natural del Ecuador          4            Insular
+    nm_regi Región natural del Ecuador         90 Zona No Delimitada
+
+Hoja 'Diccionario'; posibles etiquetas de grado 3:
+ Código...1                                             Ítem Código...3
+      grado Subnivel o nivel al que pertenece el sustentante          3
+           Etiqueta
+ Nivel Bachillerato
+Verificación: el diccionario relaciona grado 3 con Bachillerato.
+
+--- SEST25_micro_50578_20251215_CSV.csv ---
+Separador: ';' | Observaciones: 50578 | Columnas: 76
+Lista completa de columnas:
+  01. ciclo
+  02. grado
+  03. estado_eval
+  04. codigo
+  05. amie
+  06. nm_regi
+  07. es_regeva
+  08. id_zona
+  09. id_dist
+  10. id_prov
+  11. id_cant
+  12. id_parr
+  13. financiamiento
+  14. sostenimiento
+  15. tp_sexo
+  16. na_eano
+  17. tp_area
+  18. etnibee
+  19. fex_inev
+  20. inev
+  21. fex_imat
+  22. imat
+  23. fex_ilyl
+  24. ilyl
+  25. fex_icn
+  26. icn
+  27. fex_ifis
+  28. ifis
+  29. fex_iqui
+  30. iqui
+  31. fex_ibio
+  32. ibio
+  33. fex_ies
+  34. ies
+  35. fex_ihis
+  36. ihis
+  37. fex_ifil
+  38. ifil
+  39. fex_ied
+  40. ied
+  41. nl_imat
+  42. nl_ilyl
+  43. nl_icn
+  44. nl_ifis
+  45. nl_iqui
+  46. nl_ibio
+  47. nl_ies
+  48. nl_ihis
+  49. nl_ifil
+  50. nl_ied
+  51. ind_1
+  52. ind_2
+  53. ind_3
+  54. ind_4
+  55. ind_5
+  56. ind_6
+  57. ind_7
+  58. ind_8
+  59. ind_9
+  60. lc_1
+  61. lc_2
+  62. lc_3
+  63. lc_4
+  64. lc_5
+  65. lc_6
+  66. lc_7
+  67. lc_8
+  68. lc_9
+  69. lc_10
+  70. lc_11
+  71. lc_12
+  72. fex_rubrica
+  73. estado_rub
+  74. fex_lista_cotejo
+  75. estado_lc
+  76. fex_honestidad_academica
+
+Tabla cruzada ciclo vs es_regeva:
+           
+                1     2
+  2024-2025 24489 26089
+
+Frecuencias de grado:
+
+   10     3     4     7 
+12865 12149 12777 12787 
+
+Frecuencias de financiamiento:
+
+    1     2     3 
+25641 13515 11422 
+
+Frecuencias de tp_area:
+
+    1     2 
+17643 32935 
+
+Diccionario: SEST25_diccionariomicro_20260410_DIC.xlsx
+-/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           
+Hoja 'Diccionario'; grado:
+ Código...1                                             Ítem Código...3
+      grado Subnivel o nivel al que pertenece el sustentante          4
+      grado Subnivel o nivel al que pertenece el sustentante          7
+      grado Subnivel o nivel al que pertenece el sustentante         10
+      grado Subnivel o nivel al que pertenece el sustentante          3
+                  Etiqueta
+ Subnivel Básica Elemental
+     Subnivel Básica Media
+  Subnivel Básica Superior
+        Nivel Bachillerato
+
+Hoja 'Diccionario'; ciclo:
+ Código...1                                        Ítem Código...3 Etiqueta
+      ciclo Año lectivo en que se realizó la evaluación       <NA>     <NA>
+
+Hoja 'Diccionario'; nm_regi:
+ Código...1                       Ítem Código...3           Etiqueta
+    nm_regi Región natural del Ecuador          1              Costa
+    nm_regi Región natural del Ecuador          2             Sierra
+    nm_regi Región natural del Ecuador          3            Oriente
+    nm_regi Región natural del Ecuador          4            Insular
+    nm_regi Región natural del Ecuador         90 Zona No Delimitada
+
+Hoja 'Diccionario'; posibles etiquetas de grado 3:
+ Código...1                                             Ítem Código...3
+      grado Subnivel o nivel al que pertenece el sustentante          3
+           Etiqueta
+ Nivel Bachillerato
+Verificación: el diccionario relaciona grado 3 con Bachillerato.
+
+==============================================================================
+2. TERCERO DE BACHILLERATO: CRUCES Y COBERTURA GEOGRÁFICA
+==============================================================================
+Nota: grado 3 = Nivel Bachillerato fue confirmado solo en los diccionarios SEST23, SEST24, SEST25; los demás diccionarios no contienen una fila de esa etiqueta.
+
+Rangos transformados desde EPSG:3857 a EPSG:4326 (todas las escuelas):
+  lon: -91.02550 a -75.31942 grados
+  lat: -4.973885 a  1.444917 grados
+Fórmulas: lon = X * 180 / (pi * 6378137); lat = (180 / pi) * (2 * atan(exp(Y / 6378137)) - pi / 2).
+
+Observaciones e instituciones AMIE únicas por periodo, ciclo y es_regeva:
+   periodo     ciclo es_regeva observaciones amie_unicos
+    <char>    <char>    <char>         <int>       <int>
+1:  SEST22 2021-2022         1          2897          97
+2:  SEST22 2021-2022         2          3284         112
+3:  SEST23 2022-2023         1          4443         149
+4:  SEST23 2022-2023         2          5374         167
+5:  SEST24 2023-2024         1          5766         170
+6:  SEST24 2023-2024         2          6346         184
+7:  SEST25 2024-2025         1          5863         170
+8:  SEST25 2024-2025         2          6286         183
+
+Tasas de cruce AMIE (AMIE normalizado: mayúsculas y sin espacios):
+   periodo     ciclo es_regeva estudiantes estudiantes_con_amie
+    <char>    <char>    <char>       <int>                <int>
+1:  SEST22 2021-2022         1        2897                 2897
+2:  SEST22 2021-2022         2        3284                 3284
+3:  SEST23 2022-2023         1        4443                 4443
+4:  SEST23 2022-2023         2        5374                 5374
+5:  SEST24 2023-2024         1        5766                 5766
+6:  SEST24 2023-2024         2        6346                 6346
+7:  SEST25 2024-2025         1        5863                 5863
+8:  SEST25 2024-2025         2        6286                 6286
+   estudiantes_cruzados pct_estudiantes_cruzados amie_unicos
+                  <int>                    <num>       <int>
+1:                  856                 29.54781          97
+2:                  864                 26.30938         112
+3:                 1305                 29.37205         149
+4:                 1385                 25.77224         167
+5:                 2424                 42.03954         170
+6:                 2112                 33.28081         184
+7:                 2394                 40.83234         170
+8:                 2054                 32.67579         183
+   amie_unicos_cruzados pct_amie_unicos_cruzados
+                  <int>                    <num>
+1:                   30                 30.92784
+2:                   30                 26.78571
+3:                   42                 28.18792
+4:                   46                 27.54491
+5:                   72                 42.35294
+6:                   65                 35.32609
+7:                   72                 42.35294
+8:                   63                 34.42623
+
+Ubicación de AMIE no cruzados, usando centroide parroquial y luego cantonal:
+   periodo     ciclo es_regeva amie_no_cruzados amie_con_centroide_parroquia
+    <char>    <char>    <char>            <int>                        <int>
+1:  SEST22 2021-2022         1               67                           36
+2:  SEST22 2021-2022         2               82                           45
+3:  SEST23 2022-2023         1              107                           52
+4:  SEST23 2022-2023         2              121                           51
+5:  SEST24 2023-2024         1               98                           38
+6:  SEST24 2023-2024         2              119                           50
+7:  SEST25 2024-2025         1               98                           35
+8:  SEST25 2024-2025         2              120                           48
+   amie_con_centroide_canton amie_sin_ubicacion estudiantes_no_cruzados
+                       <int>              <int>                   <int>
+1:                        28                  3                    2041
+2:                        37                  0                    2420
+3:                        53                  2                    3138
+4:                        70                  0                    3989
+5:                        59                  1                    3342
+6:                        69                  0                    4234
+7:                        62                  1                    3469
+8:                        72                  0                    4232
+   estudiantes_ubicables_por_centroides
+                                  <int>
+1:                                 1990
+2:                                 2420
+3:                                 3081
+4:                                 3989
+5:                                 3307
+6:                                 4234
+7:                                 3434
+8:                                 4232
+
+Detalle de AMIE no cruzados y su ubicación administrativa:
+     periodo     ciclo es_regeva amie_norm estudiantes id_parr id_cant
+      <char>    <char>    <char>    <char>       <int>  <char>  <char>
+  1:  SEST22 2021-2022         1  02H00658          18   20650     206
+  2:  SEST22 2021-2022         1  05H00347          28   50350     503
+  3:  SEST22 2021-2022         1  07H00058          35   70101     701
+  4:  SEST22 2021-2022         1  07H00697          91   70702     707
+  5:  SEST22 2021-2022         1  08H00145          35   80103     801
+ ---                                                                  
+808:  SEST25 2024-2025         2  21H00558          31  210450    2104
+809:  SEST25 2024-2025         2  22H00138          35  220150    2201
+810:  SEST25 2024-2025         2  22H00271          35  220350    2203
+811:  SEST25 2024-2025         2  22H00291          35  220350    2203
+812:  SEST25 2024-2025         2  22H00393          35  220451    2204
+        metodo_ubicacion
+                  <char>
+  1: centroide_parroquia
+  2: centroide_parroquia
+  3:    centroide_canton
+  4:    centroide_canton
+  5:    centroide_canton
+ ---                    
+808: centroide_parroquia
+809: centroide_parroquia
+810: centroide_parroquia
+811: centroide_parroquia
+812: centroide_parroquia
+
+Celdas aproximadas NASA POWER (pasos 0.5° lat x 0.625° lon):
+   periodo     ciclo es_regeva amie_ubicables celdas_power_unicas
+    <char>    <char>    <char>          <int>               <int>
+1:  SEST22 2021-2022         1             94                  31
+2:  SEST22 2021-2022         2            112                  24
+3:  SEST23 2022-2023         1            147                  37
+4:  SEST23 2022-2023         2            167                  23
+5:  SEST24 2023-2024         1            169                  31
+6:  SEST24 2023-2024         2            184                  25
+7:  SEST25 2024-2025         1            169                  27
+8:  SEST25 2024-2025         2            183                  23
+
+Provincias y cantones únicos por periodo y es_regeva:
+   periodo     ciclo es_regeva provincias_unicas cantones_unicos
+    <char>    <char>    <char>             <int>           <int>
+1:  SEST22 2021-2022         1                14              50
+2:  SEST22 2021-2022         2                16              33
+3:  SEST23 2022-2023         1                14              67
+4:  SEST23 2022-2023         2                16              45
+5:  SEST24 2023-2024         1                14              65
+6:  SEST24 2023-2024         2                16              42
+7:  SEST25 2024-2025         1                15              64
+8:  SEST25 2024-2025         2                15              40
+
+==============================================================================
+FIN DE LA AUDITORÍA
+==============================================================================
+Reporte guardado en: C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/reporte_llaves_geografia.txt

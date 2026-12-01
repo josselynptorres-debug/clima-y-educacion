@@ -1,0 +1,10 @@
+variable,efectos_fijos,n,sd_original,sd_residuo
+"anom_tmax_lectivo","provincia_ciclo",37028,0.539855533487859,0.202225526511577
+"anom_tmax_lectivo","celda_ciclo",37028,0.539855533487859,0.187920741445951
+"anom_tmax_lectivo","escuela_ciclo",37028,0.539855533487859,0.133951552185337
+"dias_p90_10_lectivo","provincia_ciclo",37028,2.30812984387783,1.0244054019246
+"dias_p90_10_lectivo","celda_ciclo",37028,2.30812984387783,0.993534586702823
+"dias_p90_10_lectivo","escuela_ciclo",37028,2.30812984387783,0.709246999432217
+"anom_tmax_cierre_3m","provincia_ciclo",37028,0.620859502406005,0.256232911583084
+"anom_tmax_cierre_3m","celda_ciclo",37028,0.620859502406005,0.241553129301985
+"anom_tmax_cierre_3m","escuela_ciclo",37028,0.620859502406005,0.160454629214653

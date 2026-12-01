@@ -1,0 +1,116 @@
+---
+title: "Resultados econométricos"
+---
+
+## Modelos principales
+
+La tabla presenta las especificaciones preferidas sin ponderar (M4) y
+ponderadas (M5) para la anomalía de temperatura máxima y los días sobre el
+percentil 90. Los coeficientes y errores estándar se leen en la escala del
+puntaje global estandarizado por ciclo y se actualizan desde el archivo de
+resultados generado por el pipeline.
+
+```{r}
+archivo_resumen <- file.path("resultados", "resumen_manuscrito.rds")
+if (!file.exists(archivo_resumen)) {
+  stop(
+    "No se encontró el resumen del manuscrito. Ejecute ",
+    "scripts/05_resultados_manuscrito.R.",
+    call. = FALSE
+  )
+}
+resumen_manuscrito <- readRDS(archivo_resumen)
+filas_principales <- as.data.frame(resumen_manuscrito$modelos_principales)
+filas_principales <- filas_principales[
+  ,
+  c(
+    "model_id", "term", "estimate", "std.error", "p.value",
+    "N", "r2_within", "n_clusters"
+  ),
+  drop = FALSE
+]
+filas_principales$estimate <- round(filas_principales$estimate, 3)
+filas_principales$std.error <- round(filas_principales$std.error, 3)
+filas_principales$p.value <- signif(filas_principales$p.value, 3)
+filas_principales$r2_within <- round(filas_principales$r2_within, 3)
+
+knitr::kable(
+  filas_principales,
+  col.names = c(
+    "Modelo", "Exposición", "Coeficiente", "Error estándar",
+    "Valor p", "N", "R² within", "Clústeres"
+  ),
+  caption = "Modelos principales sobre el puntaje global"
+)
+```
+
+El resultado es el puntaje global estandarizado dentro del ciclo. El coeficiente
+de la anomalía corresponde a un grado Celsius; el de días sobre el percentil
+90, a diez días adicionales sobre el umbral local. M4 incluye efectos fijos de
+celda y ciclo-régimen, controles individuales e institucionales y controles
+climáticos; M5 añade la ponderación por el factor de expansión de INEVAL. Los
+errores estándar se agrupan por celda. La tabla presenta asociaciones
+condicionales, no efectos causales.
+
+En la especificación preferida no ponderada, la tabla debe leerse junto con las
+estimaciones ponderadas: diferencias entre ambas indican sensibilidad a los
+factores de expansión y no deben ocultarse seleccionando una sola estimación.
+
+## Cobertura de resultados por asignatura
+
+La disponibilidad de puntajes cambia entre áreas. El código siguiente contrasta
+el número de valores observados en la base analítica y evita presentar como
+estimados los modelos que no tienen resultados disponibles.
+
+```{r}
+disponibilidad <- as.data.frame(
+  resumen_manuscrito$disponibilidad_puntajes
+)
+n_ciencias <- disponibilidad$n_observado[disponibilidad$variable == "icn"]
+n_sociales <- disponibilidad$n_observado[disponibilidad$variable == "ies"]
+disponibilidad <- disponibilidad[
+  ,
+  c("etiqueta", "n_observado", "pct_observado"),
+  drop = FALSE
+]
+
+knitr::kable(
+  disponibilidad,
+  digits = 1,
+  col.names = c("Resultado", "Puntajes observados", "Disponible (%)"),
+  caption = "Observaciones con puntaje disponible por resultado"
+)
+```
+
+La disponibilidad mostrada se calcula desde la base maestra en cada ejecución.
+El script de modelos registra las especificaciones sin observaciones válidas
+como no estimables; no se interpretan coeficientes para resultados sin datos.
+En esta ejecución hay `r n_ciencias` puntajes de Ciencias Naturales y
+`r n_sociales` de Estudios Sociales; por ello, no se estiman ni interpretan
+modelos para esas dos áreas.
+
+## Figuras
+
+Las figuras también se regeneran a partir de la base analítica y de las
+estimaciones del pipeline.
+
+```{r}
+#| fig-cap: "Medias descriptivas del puntaje global estandarizado y de la anomalía de temperatura máxima por ciclo y régimen; no representan efectos causales."
+knitr::include_graphics(file.path(
+  "resultados", "figuras", "figura_resumen_ciclo_regimen.png"
+))
+```
+
+```{r}
+#| fig-cap: "Coeficientes de M4 y M5 con intervalos de confianza del 95%; errores estándar agrupados por celda climática."
+knitr::include_graphics(file.path(
+  "resultados", "figuras", "figura_modelos_principales.png"
+))
+```
+
+## Batería complementaria
+
+Las tablas CSV de `resultados/tablas/` documentan los modelos principales,
+resultados por régimen y materia, bins y ventanas temporales, heterogeneidad y
+robustez. El reporte de ejecución incluye además las tablas `fixest::etable()`,
+tamaños de muestra, R² within y números de clústeres.
