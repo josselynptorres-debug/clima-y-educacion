@@ -1,0 +1,9 @@
+ciclo,regimen,fecha_inicio,fecha_fin,estatus,fuente
+2021-2022,Costa-Galapagos,2022-06-09,2022-06-17,aproximado,"INEVAL nacional; folleto junio-julio, sin desglose por regimen"
+2021-2022,Sierra-Amazonia,2022-06-09,2022-06-17,aproximado,"INEVAL nacional; folleto junio-julio, sin desglose por regimen"
+2022-2023,Costa-Galapagos,2023-01-30,2023-02-17,oficial,"evaluacion.gob.ec"
+2022-2023,Sierra-Amazonia,2023-05-18,2023-06-09,oficial,"evaluacion.gob.ec"
+2023-2024,Costa-Galapagos,2023-11-23,2023-12-08,oficial,"evaluacion.gob.ec"
+2023-2024,Sierra-Amazonia,2024-05-01,2024-06-18,oficial,"evaluacion.gob.ec"
+2024-2025,Costa-Galapagos,2024-10-22,2024-11-19,oficial,"evaluacion.gob.ec"
+2024-2025,Sierra-Amazonia,2025-05-06,2025-05-30,oficial,"evaluacion.gob.ec; cierre del 30 de mayo; otra fuente indica 22 de mayo"

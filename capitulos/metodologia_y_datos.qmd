@@ -91,14 +91,72 @@ puntaje válido de Matemáticas para incluir una observación. Por ello, 10.818 
 
 Las coordenadas cartográficas de los establecimientos se convierten de
 EPSG:3857 a longitud y latitud. Se vinculan los códigos AMIE y las divisiones
-político-administrativas; cuando no se dispone de una coordenada por AMIE, la
-ubicación se aproxima con centroides de parroquia, cantón o provincia, en ese
-orden. Cada ubicación se asigna a una celda NASA POWER de 0,5° de latitud por
-0,625° de longitud. Por ello, la exposición corresponde a una aproximación
-territorial y no a la temperatura medida en el aula o experimentada
-individualmente.
+político-administrativas. Una ubicación directa se obtiene de la coordenada
+del establecimiento asociado a su AMIE. Si falta, se calcula la mediana de
+longitud y latitud de todos los establecimientos que comparten la misma
+parroquia, luego el cantón y finalmente la provincia. Estas referencias son
+**medianas de coordenadas de establecimientos**, no centroides geométricos de
+polígonos oficiales.
+
+Cada referencia se asigna al nodo central de una malla NASA POWER de 0,5° de
+latitud por 0,625° de longitud. Las distancias se calculan con Haversine entre
+la referencia escolar o administrativa y el nodo asignado, expresadas en
+kilómetros. Las proporciones por nivel de ubicación se reportan para
+estudiantes y establecimientos, por ciclo y en total.
+
+```{r precision-espacial, echo=FALSE}
+precision_espacial <- read.csv(
+  file.path("bases", "tabla_precision_espacial.csv"),
+  check.names = FALSE
+)
+knitr::kable(
+  precision_espacial,
+  caption = "Precisión de la ubicación por ciclo y nivel administrativo",
+  col.names = c("Ámbito", "Nivel", "Estudiantes", "% estudiantes",
+                "Establecimientos", "% establecimientos")
+)
+
+distancias_nasa <- read.csv(
+  file.path("bases", "tabla_distancias_nasa_km.csv"),
+  check.names = FALSE
+)
+knitr::kable(
+  distancias_nasa[, c("ambito", "nivel_geo", "mediana_km", "iiq_km", "maximo_km")],
+  digits = 2,
+  caption = "Distancia a la celda NASA POWER asignada (km)",
+  col.names = c("Ámbito", "Nivel", "Mediana", "IQR", "Máximo")
+)
+```
 
 ## Información climática y exposiciones
+
+Las fechas oficiales o aproximadas de aplicación se mantienen en
+`data/fechas_aplicacion_sest.csv`. El encabezado, los archivos INEVAL
+inspeccionados y sus diccionarios no contienen una columna auxiliar de fecha
+por estudiante; por ello se usa la fecha de aplicación agregada por ciclo y
+régimen.
+
+```{r fechas-aplicacion, echo=FALSE}
+fechas_aplicacion <- read.csv(
+  file.path("data", "fechas_aplicacion_sest.csv"),
+  check.names = FALSE
+)
+knitr::kable(
+  fechas_aplicacion,
+  caption = "Fechas oficiales y aproximadas de aplicación de Ser Estudiante",
+  col.names = c("Ciclo", "Régimen", "Inicio", "Fin", "Estatus", "Fuente")
+)
+```
+
+La ventana lectiva principal comienza en mayo para Costa-Galápagos y en
+septiembre para Sierra-Amazonía, y termina en la fecha exacta de fin de
+aplicación inclusive. Así, el último mes se trunca por día y no se incluyen
+días posteriores a la evaluación. Las ventanas de sensibilidad de cierre se
+mantienen hasta esa fecha; además se calculan intervalos de 30 y 90 días
+inmediatamente anteriores a `fecha_inicio`. Para 2021-2022 se conserva una
+fecha aproximada nacional, sin desglose por régimen. La sensibilidad para ese
+ciclo excluye 2021-2022; no se desplaza el fin de exposición porque hacerlo
+30 días hacia adelante incluiría clima posterior a la aplicación.
 
 `bases/02_descarga_clima_nasa.R` obtiene datos diarios de NASA POWER para el
 periodo `r metadatos$fecha_clima_inicio` a `r metadatos$fecha_clima_fin`:
@@ -162,12 +220,68 @@ encuentra en `scripts/04_modelos_econometricos.R`.
 En los modelos principales, M4 utiliza como resultado el puntaje global
 estandarizado dentro del ciclo y controla por sexo, edad y su cuadrado, área,
 sostenimiento, precipitación media y su cuadrado, y humedad relativa. Incluye
-efectos fijos de celda y de ciclo-régimen; M5 conserva la especificación y
-aplica el factor de expansión de INEVAL. La anomalía se interpreta por cada
-grado Celsius y el conteo percentil por diez días.
+efectos fijos de celda y de combinación ciclo-régimen. M4 es una estimación
+sin ponderar dirigida a la asociación promedio condicional dentro de los
+estudiantes analíticos observados.
+
+M5 conserva exactamente el mismo outcome, controles y efectos fijos, pero
+aplica el factor de expansión correspondiente al puntaje de INEVAL. Su
+estimando es la asociación promedio condicional reponderada hacia la población
+representada por el diseño muestral de INEVAL. Por ello, M4 describe el patrón
+de la muestra analítica y M5 busca describir la población objetivo; no existe
+un resultado “verdadero” seleccionado por significancia estadística.
+
+M4 y M5 se presentan lado a lado como especificaciones de referencia. Las
+diferencias pueden indicar heterogeneidad de composición muestral, respuesta
+desigual a la selección y errores de cobertura. No se elige una estimación
+sustantivamente preferida por el p-valor; se compara magnitud, dirección,
+intervalos y estabilidad entre especificaciones.
 
 Los efectos fijos y los controles reducen algunas fuentes de confusión, pero
 no convierten por sí solos las asociaciones estimadas en efectos causales. La
 interpretación debe considerar la resolución espacial del producto climático,
 la cobertura desigual de los resultados por materia y el número de celdas
 independientes para la inferencia agrupada.
+
+La dependencia principal se agrupa por celda climática, con 64 celdas únicas
+NASA POWER observadas en la muestra. Como niveles administrativos adicionales,
+la base contiene 160 cantones y 25 provincias. El informe principal usa
+clústeres por celda; las especificaciones de robustez reestiman la inferencia
+por cantón y provincia. Como la matriz de exposición climática se deriva de
+una malla gruesa y los estudiantes se agrupan por áreas administrativas, el
+agrupamiento por celdas no elimina toda correlación espacial; los clústeres
+alternativos permiten evaluar esa sensibilidad sin confundir número de
+observaciones individuales con número efectivo de grupos independientes.
+
+## Cobertura de puntajes por asignatura
+
+```{r cobertura-subdominios, echo=FALSE}
+cobertura_subdominios <- read.csv(
+  file.path("resultados", "tablas", "cobertura_subdominios.csv"),
+  check.names = FALSE
+)
+knitr::kable(
+  cobertura_subdominios,
+  caption = "Valores válidos y faltantes por puntaje y ciclo",
+  col.names = c("Ciclo", "Variable", "Observados", "Faltantes")
+)
+```
+
+En la estructura curricular disponible, `icn` e `ies` no representan puntajes
+de 3.º de Bachillerato como áreas simples; corresponden a agregado o
+desagregación según las pruebas. En esta extracción su cobertura es cero en
+todos los ciclos. En contraste, los subdominios específicos muestran cobertura
+equivalente a los puntajes evaluados disponibles: Física (`ifis`), Química
+(`iqui`), Biología (`ibio`), Historia (`ihis`), Filosofía (`ifil`) y Educación
+para la Ciudadanía (`ied`) deben auditarse antes de usarse como resultados
+secundarios por estabilidad y significado curricular. La suficiencia observada
+no reemplaza una prueba de consistencia del instrumento ni una decisión previa
+sobre el multiplicidad de pruebas.
+
+El análisis principal se restringe formalmente a `inev`, `imat` e `ilyl`
+porque son los puntajes globales y de materias principales con cobertura
+documentada en los cuatro ciclos y una interpretación curricular estable.
+`ifis`, `iqui`, `ibio`, `ihis`, `ifil` e `ied` pueden presentarse como
+resultados secundarios solo si conservan reglas de validez y ponderadores
+apropiados en cada ciclo. Los puntajes `icn` e `ies` no se estiman ni
+interpretan con cero observaciones.

@@ -446,7 +446,8 @@ main <- function() {
   }
   catalogo <- data.table::as.data.table(readRDS(archivo_catalogo))
   columnas_catalogo <- c(
-    "amie_norm", "lon", "lat", "nivel_geo", "cell_id", "lon_grid", "lat_grid"
+    "amie_norm", "lon", "lat", "nivel_geo", "cell_id", "lon_grid", "lat_grid",
+    "distancia_nodo_km"
   )
   faltantes_catalogo <- setdiff(columnas_catalogo, names(catalogo))
   if (length(faltantes_catalogo) > 0) {
@@ -483,6 +484,124 @@ main <- function() {
       call. = FALSE
     )
   }
+
+  niveles <- c("amie", "parroquia", "canton", "provincia")
+  analitica[, nivel_geo := factor(nivel_geo, levels = c(niveles, "sin_ubicacion"))]
+  tabulacion_niveles <- analitica[, .N, by = .(ciclo, nivel_geo)]
+  total_niveles <- analitica[, .N, by = .(nivel_geo)][, ambito := "Total"]
+  data.table::setnames(total_niveles, "N", "n_estudiantes")
+  tabla_precision_estudiantes <- rbind(
+    tabulacion_niveles[, .(
+      ambito = ciclo,
+      nivel_geo,
+      n_estudiantes = N,
+      pct_estudiantes = 100 * N / sum(N)
+    ), by = ciclo],
+    total_niveles[, .(
+      ambito,
+      nivel_geo,
+      n_estudiantes,
+      pct_estudiantes = 100 * n_estudiantes / sum(n_estudiantes)
+    )],
+    use.names = TRUE,
+    fill = TRUE
+  )
+  tabla_precision_estudiantes[, nivel_geo := as.character(nivel_geo)]
+  data.table::setorder(tabla_precision_estudiantes, ambito, nivel_geo)
+  catalogo_por_ciclo <- merge(
+    unique(analitica[, .(ciclo, amie_norm, nivel_geo, distancia_nodo_km)]),
+    analitica[, .(n_estudiantes = .N), by = .(ciclo, amie_norm)],
+    by = c("ciclo", "amie_norm"),
+    all.x = TRUE
+  )
+  establecimientos_unicos <- unique(
+    catalogo_por_ciclo[, .(ciclo, amie_norm, nivel_geo)]
+  )
+  tabla_precision_establecimientos <- rbind(
+    establecimientos_unicos[, .(
+      ambito = ciclo,
+      n_establecimientos = .N,
+      pct_establecimientos = NA_real_
+    ), by = .(ciclo, nivel_geo)],
+    establecimientos_unicos[, .(
+      ambito = "Total",
+      n_establecimientos = .N,
+      pct_establecimientos = NA_real_
+    ), by = nivel_geo],
+    use.names = TRUE,
+    fill = TRUE
+  )
+  denominadores_establecimientos <- tabla_precision_establecimientos[
+    , .(total = sum(n_establecimientos, na.rm = TRUE)),
+    by = ambito
+  ]
+  tabla_precision_establecimientos[
+    denominadores_establecimientos,
+    pct_establecimientos := 100 * n_establecimientos / i.total,
+    on = "ambito"
+  ]
+  tabla_distancias <- rbind(
+    catalogo_por_ciclo[
+      is.finite(distancia_nodo_km),
+      .(
+        ambito = ciclo,
+        nivel_geo,
+        mediana_km = stats::median(distancia_nodo_km, na.rm = TRUE),
+        iiq_q1_km = stats::quantile(distancia_nodo_km, 0.25, na.rm = TRUE),
+        iiq_q3_km = stats::quantile(distancia_nodo_km, 0.75, na.rm = TRUE),
+        maximo_km = max(distancia_nodo_km, na.rm = TRUE)
+      ),
+      by = .(ciclo, nivel_geo)
+    ],
+    catalogo_por_ciclo[
+      is.finite(distancia_nodo_km),
+      .(
+        ambito = "Total",
+        nivel_geo,
+        mediana_km = stats::median(distancia_nodo_km, na.rm = TRUE),
+        iiq_q1_km = stats::quantile(distancia_nodo_km, 0.25, na.rm = TRUE),
+        iiq_q3_km = stats::quantile(distancia_nodo_km, 0.75, na.rm = TRUE),
+        maximo_km = max(distancia_nodo_km, na.rm = TRUE)
+      ),
+      by = nivel_geo
+    ],
+    use.names = TRUE,
+    fill = TRUE
+  )
+  tabla_distancias[, nivel_geo := as.character(nivel_geo)]
+  tabla_distancias[, `:=`(
+    iiq_km = sprintf("%.2f-%.2f", iiq_q1_km, iiq_q3_km)
+  )]
+  archivo_precision <- file.path(bases_dir, "tabla_precision_espacial.csv")
+  archivo_distancias <- file.path(bases_dir, "tabla_distancias_nasa_km.csv")
+  precision <- merge(
+    tabla_precision_estudiantes,
+    tabla_precision_establecimientos,
+    by = c("ambito", "nivel_geo"),
+    all = TRUE
+  )
+  precision <- precision[, .(
+    ambito,
+    nivel_geo,
+    n_estudiantes,
+    pct_estudiantes,
+    n_establecimientos,
+    pct_establecimientos
+  )]
+  tabla_distancias <- tabla_distancias[, .(
+    ambito,
+    nivel_geo,
+    mediana_km,
+    iiq_q1_km,
+    iiq_q3_km,
+    maximo_km,
+    iiq_km
+  )]
+  data.table::fwrite(precision, archivo_precision, na = "NA")
+  data.table::fwrite(tabla_distancias, archivo_distancias, na = "NA")
+  cat("\nTablas espaciales guardadas:\n")
+  cat("  ", archivo_precision, "\n", sep = "")
+  cat("  ", archivo_distancias, "\n", sep = "")
 
   seccion("4. HISTORIA CLIMÁTICA Y VENTANAS DE EXPOSICIÓN")
   archivo_clima <- file.path(bases_dir, "clima_nasa_diario_nodos.rds")
@@ -549,107 +668,188 @@ main <- function() {
     hist_sd_tmean = sd_valida(T2M)
   ), by = .(cell_id, MM)]
 
-  meses_ventana <- list(
-    "1" = list(
-      lectivo = c(5:12, 1:2),
-      cierre_3m = c(12, 1, 2),
-      cierre_2m = c(1, 2),
-      placebo_post6m = 3:8
-    ),
-    "2" = list(
-      lectivo = c(9:12, 1:6),
-      cierre_3m = 4:6,
-      cierre_2m = 5:6,
-      placebo_post6m = 7:12
-    )
+  archivo_fechas <- file.path(dirname(bases_dir), "data", "fechas_aplicacion_sest.csv")
+  if (!file.exists(archivo_fechas)) {
+    stop("No se encontró ", archivo_fechas, call. = FALSE)
+  }
+  fechas_aplicacion <- data.table::as.data.table(
+    data.table::fread(archivo_fechas, encoding = "UTF-8")
   )
-  mapa_meses <- data.table::rbindlist(lapply(names(meses_ventana), function(reg) {
-    data.table::rbindlist(lapply(names(meses_ventana[[reg]]), function(ventana) {
-      data.table::data.table(
-        es_regeva = reg,
-        ventana = ventana,
-        MM = meses_ventana[[reg]][[ventana]]
+  columnas_fechas <- c("ciclo", "regimen", "fecha_inicio", "fecha_fin", "estatus", "fuente")
+  stopifnot(all(columnas_fechas %in% names(fechas_aplicacion)))
+  fechas_aplicacion[, `:=`(
+    fecha_inicio = as.Date(fecha_inicio),
+    fecha_fin = as.Date(fecha_fin),
+    estatus = tolower(estatus)
+  )]
+  stopifnot(
+    all(fechas_aplicacion$estatus %in% c("oficial", "aproximado")),
+    all(!is.na(fechas_aplicacion$fecha_inicio)),
+    all(!is.na(fechas_aplicacion$fecha_fin)),
+    all(fechas_aplicacion$fecha_inicio <= fechas_aplicacion$fecha_fin)
+  )
+  if (any(fechas_aplicacion$estatus == "aproximado")) {
+    warning(
+      "Se usan fechas aproximadas para 2021-2022; la fecha exacta por régimen ",
+      "no está disponible en los archivos INEVAL ni en la tabla oficial aportada.",
+      call. = FALSE
+    )
+  }
+
+  inicio_regimen <- data.table::CJ(
+    ciclo = c("2021-2022", "2022-2023", "2023-2024", "2024-2025"),
+    regimen = c("Costa-Galapagos", "Sierra-Amazonia")
+  )
+  inicio_regimen[, fecha_inicio_lectivo := as.Date(
+    data.table::fcase(
+      regimen == "Costa-Galapagos" & ciclo == "2021-2022", "2021-05-01",
+      regimen == "Costa-Galapagos" & ciclo == "2022-2023", "2022-05-01",
+      regimen == "Costa-Galapagos" & ciclo == "2023-2024", "2023-05-01",
+      regimen == "Costa-Galapagos" & ciclo == "2024-2025", "2024-05-01",
+      regimen == "Sierra-Amazonia", paste0(
+        as.integer(substr(ciclo, 1, 4)), "-09-01"
+      ),
+      default = NA_character_
+    )
+  )]
+
+  ciclos <- unique(analitica$ciclo)
+  ciclo_regimen <- unique(analitica[, .(cell_id, ciclo, es_regeva, regimen)])
+  filas_ventanas <- list()
+  posicion <- 1L
+  ventanas <- c(
+    "lectivo", "cierre_3m", "cierre_2m", "placebo_post6m",
+    "previo_30d", "previo_90d"
+  )
+  for (i in seq_len(nrow(ciclo_regimen))) {
+    clave <- ciclo_regimen[i]
+    aplicacion <- fechas_aplicacion[
+      ciclo == clave$ciclo & regimen == clave$regimen
+    ]
+    if (nrow(aplicacion) != 1L) {
+      stop(
+        "Se requiere exactamente una fila de aplicación para ",
+        clave$ciclo, " / ", clave$regimen, call. = FALSE
       )
-    }))
-  }))
-  clima_meses <- merge(
-    clima[, .(cell_id, MM, T2M_MAX, T2M)],
-    mapa_meses,
-    by = "MM",
+    }
+    inicio_lectivo <- inicio_regimen[
+      ciclo == clave$ciclo & regimen == clave$regimen,
+      fecha_inicio_lectivo
+    ]
+    fin_lectivo <- aplicacion$fecha_fin
+    cierre_3 <- max(inicio_lectivo, aplicacion$fecha_fin - 89L)
+    cierre_2 <- max(inicio_lectivo, aplicacion$fecha_fin - 59L)
+    fecha_fin <- aplicacion$fecha_fin
+    fechas_nodo <- clima[
+      cell_id == clave$cell_id &
+        fecha >= inicio_lectivo &
+        fecha <= aplicacion$fecha_fin,
+      fecha
+    ]
+    stopifnot(length(fechas_nodo) > 0L)
+    fechas <- list(
+      lectivo = c(inicio_lectivo, fin_lectivo),
+      cierre_3m = c(cierre_3, fin_lectivo),
+      cierre_2m = c(cierre_2, fin_lectivo),
+      placebo_post6m = if (clave$regimen == "Costa-Galapagos") {
+        c(as.Date(paste0(substr(clave$ciclo, 6, 9), "-03-01")),
+          as.Date(paste0(substr(clave$ciclo, 6, 9), "-08-31")))
+      } else {
+        c(as.Date(paste0(substr(clave$ciclo, 6, 9), "-07-01")),
+          as.Date(paste0(substr(clave$ciclo, 6, 9), "-12-31")))
+      },
+      previo_30d = c(aplicacion$fecha_inicio - 30L, aplicacion$fecha_inicio - 1L),
+      previo_90d = c(aplicacion$fecha_inicio - 90L, aplicacion$fecha_inicio - 1L)
+    )
+    for (ventana in ventanas) {
+      fechas[[ventana]][2] <- min(fechas[[ventana]][2], fecha_fin)
+      if (fechas[[ventana]][1] > fechas[[ventana]][2]) {
+        if (ventana == "placebo_post6m") {
+          next
+        }
+        stop(
+          "Ventana inválida ", ventana, " para ", clave$ciclo, " / ",
+          clave$regimen, ": ", fechas[[ventana]][1], " a ",
+          fechas[[ventana]][2], call. = FALSE
+        )
+      }
+      filas_ventanas[[posicion]] <- data.table::data.table(
+        cell_id = clave$cell_id,
+        ciclo = clave$ciclo,
+        es_regeva = clave$es_regeva,
+        ventana = ventana,
+        fecha_inicio = fechas[[ventana]][1],
+        fecha_fin = fechas[[ventana]][2],
+        estatus_aplicacion = aplicacion$estatus,
+        fuente_aplicacion = aplicacion$fuente
+      )
+      posicion <- posicion + 1L
+    }
+  }
+  tabla_ventanas <- data.table::rbindlist(filas_ventanas)
+  tabla_ventanas[, `:=`(
+    fecha_inicio = as.Date(as.numeric(fecha_inicio), origin = "1970-01-01"),
+    fecha_fin = as.Date(as.numeric(fecha_fin), origin = "1970-01-01")
+  )]
+  ciclo_regimen_aplicacion <- copy(fechas_aplicacion)
+  ciclo_regimen_aplicacion[, es_regeva := ifelse(
+    regimen == "Costa-Galapagos", "1", "2"
+  )]
+  for (i in seq_len(nrow(ciclo_regimen_aplicacion))) {
+    clave <- ciclo_regimen_aplicacion[i]
+    fin <- clave$fecha_fin
+    nodos_clave <- tabla_ventanas[
+      ciclo == clave$ciclo & es_regeva == clave$es_regeva,
+      unique(cell_id)
+    ]
+    for (nodo in nodos_clave) {
+      ventanas_clave <- tabla_ventanas[
+        ciclo == clave$ciclo & es_regeva == clave$es_regeva &
+          cell_id == nodo
+      ]
+      for (j in seq_len(nrow(ventanas_clave))) {
+        ventana <- ventanas_clave[j]
+        fechas_usadas <- clima[
+          cell_id == nodo &
+            fecha >= ventana$fecha_inicio &
+            fecha <= ventana$fecha_fin,
+          fecha
+        ]
+        stopifnot(
+          length(fechas_usadas) == 0L ||
+            max(fechas_usadas, na.rm = TRUE) <= fin
+        )
+      }
+    }
+    if (clave$estatus == "aproximado") {
+      cat(
+        "ADVERTENCIA: ", clave$ciclo, " / ", clave$regimen,
+        " usa fecha aproximada ", fin, ".\n",
+        sep = ""
+      )
+    }
+  }
+  cat("\nTabla de aplicación y ventanas principales:\n")
+  print(unique(fechas_aplicacion))
+
+  hist_ventana <- merge(
+    tabla_ventanas,
+    clima,
+    by = "cell_id",
     allow.cartesian = TRUE,
     sort = FALSE
   )
-  hist_ventana <- clima_meses[, .(
+  hist_ventana <- hist_ventana[
+    format(fecha, "%m-%d") >= format(fecha_inicio, "%m-%d") &
+      format(fecha, "%m-%d") <= format(fecha_fin, "%m-%d")
+  ]
+  hist_ventana <- hist_ventana[, .(
     hist_mean_tmax_win = media_valida(T2M_MAX),
     hist_sd_tmax_win = sd_valida(T2M_MAX),
     hist_mean_tmean_win = media_valida(T2M),
     p90_tmax = percentil_valido(T2M_MAX, 0.90),
     p95_tmax = percentil_valido(T2M_MAX, 0.95)
   ), by = .(cell_id, es_regeva, ventana)]
-
-  month_end <- function(anio, mes) {
-    if (mes == 12) {
-      inicio_siguiente <- as.Date(sprintf("%04d-01-01", anio + 1L))
-    } else {
-      inicio_siguiente <- as.Date(sprintf("%04d-%02d-01", anio, mes + 1L))
-    }
-    inicio_siguiente - 1
-  }
-  fecha_mes <- function(anio, mes, dia = 1L) {
-    as.Date(sprintf("%04d-%02d-%02d", anio, mes, dia))
-  }
-  ciclo_regimen <- unique(analitica[, .(cell_id, ciclo, es_regeva)])
-  anios <- as.integer(stringr::str_extract(ciclo_regimen$ciclo, "^\\d{4}"))
-  anios_fin <- as.integer(stringr::str_extract(ciclo_regimen$ciclo, "\\d{4}$"))
-  if (anyNA(anios) || anyNA(anios_fin) || any(anios_fin != anios + 1L)) {
-    stop("Hay valores de ciclo que no tienen el formato AAAA-AAAA consecutivo.", call. = FALSE)
-  }
-  ciclo_regimen[, `:=`(anio_inicio = anios, anio_fin = anios_fin)]
-  ventanas <- c("lectivo", "cierre_3m", "cierre_2m", "placebo_post6m")
-  filas_ventanas <- list()
-  posicion <- 1L
-  for (i in seq_len(nrow(ciclo_regimen))) {
-    clave <- ciclo_regimen[i]
-    inicio <- clave$anio_inicio
-    fin <- clave$anio_fin
-    regimen_codigo <- clave$es_regeva
-    if (!regimen_codigo %in% c("1", "2")) {
-      stop(
-        "Código es_regeva no esperado para el ciclo ",
-        clave$ciclo, ": ", regimen_codigo,
-        call. = FALSE
-      )
-    }
-    for (ventana in ventanas) {
-      if (regimen_codigo == "1") {
-        fechas <- switch(
-          ventana,
-          lectivo = list(fecha_mes(inicio, 5), month_end(fin, 2)),
-          cierre_3m = list(fecha_mes(inicio, 12), month_end(fin, 2)),
-          cierre_2m = list(fecha_mes(fin, 1), month_end(fin, 2)),
-          placebo_post6m = list(fecha_mes(fin, 3), month_end(fin, 8))
-        )
-      } else {
-        fechas <- switch(
-          ventana,
-          lectivo = list(fecha_mes(inicio, 9), month_end(fin, 6)),
-          cierre_3m = list(fecha_mes(fin, 4), month_end(fin, 6)),
-          cierre_2m = list(fecha_mes(fin, 5), month_end(fin, 6)),
-          placebo_post6m = list(fecha_mes(fin, 7), month_end(fin, 12))
-        )
-      }
-      filas_ventanas[[posicion]] <- data.table::data.table(
-        cell_id = clave$cell_id,
-        ciclo = clave$ciclo,
-        es_regeva = regimen_codigo,
-        ventana = ventana,
-        fecha_inicio = fechas[[1]],
-        fecha_fin = fechas[[2]]
-      )
-      posicion <- posicion + 1L
-    }
-  }
-  tabla_ventanas <- data.table::rbindlist(filas_ventanas)
   daily_hist <- merge(
     clima,
     hist_mes,

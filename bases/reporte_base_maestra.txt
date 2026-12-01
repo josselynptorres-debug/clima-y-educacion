@@ -1,5 +1,5 @@
 PREPARACIÓN DE BASE MAESTRA: TERCERO DE BACHILLERATO
-Fecha de ejecución: 2026-11-30 19:01:41
+Fecha de ejecución: 2026-12-01 15:21:34
 Carpeta de datos: C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases
 
 ==============================================================================
@@ -46,7 +46,7 @@ Frecuencias de etnibee:
  242  215  341 4832   72  479 
 
 Diccionario SEST22: SEST22_diccionariomicro_20221215_DIC.xlsx
--/                                                                           /                                                                           -                                                                           
+
 Hoja 'Diccionario'; variable estado_eval:
   Código...1                                 Ítem Código...3 Etiqueta
  estado_eval Estado de evaluación del sustentante          1  Ausente
@@ -58,10 +58,8 @@ Hoja 'Diccionario'; variable financiamiento:
  Público (Fiscal y Municipal)
 
 Hoja 'Diccionario'; variable sostenimiento:
-    Código...1                                      Ítem Código...3
- sostenimiento Sostenimiento de la institución educativa          1
-   Etiqueta
- Particular
+    Código...1                                      Ítem Código...3   Etiqueta
+ sostenimiento Sostenimiento de la institución educativa          1 Particular
 
 Hoja 'Diccionario'; variable tp_sexo:
  Código...1                 Ítem Código...3 Etiqueta
@@ -76,7 +74,7 @@ Hoja 'Diccionario'; variable tp_area:
 Hoja 'Diccionario'; variable etnibee:
  Código...1                      Ítem Código...3        Etiqueta
     etnibee Autoidentificación étnica          1 Afroecuatoriano
--/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           
+
 --- SEST23 | ciclo 2022-2023 | registros grado 3: 9817 ---
 
 Estado de evaluación vs. is.na(inev):
@@ -117,21 +115,21 @@ Frecuencias de etnibee:
  320  389  455 8231   67  355 
 
 Diccionario SEST23: SEST23_diccionariomicro_150_20231214_DIC.xlsx
--/                                                                           /                                                                           -                                                                           
+
 Hoja 'Diccionario'; variable estado_eval:
   Código...1                                 Ítem Código...3 Etiqueta
  estado_eval Estado de evaluación del sustentante          1  Ausente
  estado_eval Estado de evaluación del sustentante          2 Evaluado
 
 Hoja 'Diccionario'; variable financiamiento:
-     Código...1                                               Ítem
- financiamiento Tipo de financiamiento de la institución educativa
- financiamiento Tipo de financiamiento de la institución educativa
- financiamiento Tipo de financiamiento de la institución educativa
- Código...3                     Etiqueta
-          1 Público (Fiscal y Municipal)
-          2         Privado (Particular)
-          3        Mixta (Fiscomisional)
+     Código...1                                               Ítem Código...3
+ financiamiento Tipo de financiamiento de la institución educativa          1
+ financiamiento Tipo de financiamiento de la institución educativa          2
+ financiamiento Tipo de financiamiento de la institución educativa          3
+                     Etiqueta
+ Público (Fiscal y Municipal)
+         Privado (Particular)
+        Mixta (Fiscomisional)
 
 Hoja 'Diccionario'; variable sostenimiento:
     Código...1                                      Ítem Código...3
@@ -165,7 +163,7 @@ Hoja 'Diccionario'; variable etnibee:
     etnibee Autoidentificación étnica          3        Indígena
     etnibee Autoidentificación étnica          4  Mestizo/Blanco
     etnibee Autoidentificación étnica          5            Otro
--/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           
+
 --- SEST24 | ciclo 2023-2024 | registros grado 3: 12112 ---
 
 Estado de evaluación vs. is.na(inev):
@@ -206,21 +204,21 @@ Frecuencias de etnibee:
  570  761  626 9717  127  311 
 
 Diccionario SEST24: SEST24_diccionariomicro_228_20241216_DIC.xlsx
--/                                                                           /                                                                           -                                                                           
+
 Hoja 'Diccionario'; variable estado_eval:
   Código...1                                 Ítem Código...3 Etiqueta
  estado_eval Estado de evaluación del sustentante          1  Ausente
  estado_eval Estado de evaluación del sustentante          2 Evaluado
 
 Hoja 'Diccionario'; variable financiamiento:
-     Código...1                                               Ítem
- financiamiento Tipo de financiamiento de la institución educativa
- financiamiento Tipo de financiamiento de la institución educativa
- financiamiento Tipo de financiamiento de la institución educativa
- Código...3                     Etiqueta
-          1 Público (Fiscal y Municipal)
-          2         Privado (Particular)
-          3        Mixta (Fiscomisional)
+     Código...1                                               Ítem Código...3
+ financiamiento Tipo de financiamiento de la institución educativa          1
+ financiamiento Tipo de financiamiento de la institución educativa          2
+ financiamiento Tipo de financiamiento de la institución educativa          3
+                     Etiqueta
+ Público (Fiscal y Municipal)
+         Privado (Particular)
+        Mixta (Fiscomisional)
 
 Hoja 'Diccionario'; variable sostenimiento:
     Código...1                                      Ítem Código...3
@@ -254,7 +252,7 @@ Hoja 'Diccionario'; variable etnibee:
     etnibee Autoidentificación étnica          3        Indígena
     etnibee Autoidentificación étnica          4  Mestizo/Blanco
     etnibee Autoidentificación étnica          5            Otro
--/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           
+
 --- SEST25 | ciclo 2024-2025 | registros grado 3: 12149 ---
 
 Estado de evaluación vs. is.na(inev):
@@ -295,21 +293,21 @@ Frecuencias de etnibee:
 12149 
 
 Diccionario SEST25: SEST25_diccionariomicro_20260410_DIC.xlsx
--/                                                                           /                                                                           -                                                                           
+
 Hoja 'Diccionario'; variable estado_eval:
   Código...1                                 Ítem Código...3 Etiqueta
  estado_eval Estado de evaluación del sustentante          1  Ausente
  estado_eval Estado de evaluación del sustentante          2 Evaluado
 
 Hoja 'Diccionario'; variable financiamiento:
-     Código...1                                               Ítem
- financiamiento Tipo de financiamiento de la institución educativa
- financiamiento Tipo de financiamiento de la institución educativa
- financiamiento Tipo de financiamiento de la institución educativa
- Código...3                     Etiqueta
-          1 Público (Fiscal y Municipal)
-          2         Privado (Particular)
-          3        Mixta (Fiscomisional)
+     Código...1                                               Ítem Código...3
+ financiamiento Tipo de financiamiento de la institución educativa          1
+ financiamiento Tipo de financiamiento de la institución educativa          2
+ financiamiento Tipo de financiamiento de la institución educativa          3
+                     Etiqueta
+ Público (Fiscal y Municipal)
+         Privado (Particular)
+        Mixta (Fiscomisional)
 
 Hoja 'Diccionario'; variable sostenimiento:
     Código...1                                      Ítem Código...3
@@ -343,7 +341,7 @@ Hoja 'Diccionario'; variable etnibee:
     etnibee Autoidentificación étnica          3        Indígena
     etnibee Autoidentificación étnica          4  Mestizo/Blanco
     etnibee Autoidentificación étnica          5            Otro
--/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           -                                                                           /                                                                           -                                                                           -/                                                                           /                                                                           -                                                                           
+
 Nota de diccionarios: SEST22 no explicita varias etiquetas observadas distintas del código 1. Para las categorías no documentadas allí se armonizan las etiquetas comunes de SEST23-SEST25; en particular, estado_eval = 2 se interpreta como Evaluado según esos tres diccionarios.
 
 ==============================================================================
@@ -414,6 +412,10 @@ Registros después del filtro conjunto: 37028
 ==============================================================================
 Estudiantes tras cruce: 37028 | cell_id NA: 0 | cobertura cell_id: 100%
 
+Tablas espaciales guardadas:
+  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/tabla_precision_espacial.csv
+  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/tabla_distancias_nasa_km.csv
+
 ==============================================================================
 4. HISTORIA CLIMÁTICA Y VENTANAS DE EXPOSICIÓN
 ==============================================================================
@@ -423,10 +425,37 @@ Valores faltantes en clima diario de entrada (%):
    T2M_MAX   T2M T2M_MIN PRECTOTCORR  RH2M
      <num> <num>   <num>       <num> <num>
 1:       0     0       0           0     0
+ADVERTENCIA: 2021-2022 / Costa-Galapagos usa fecha aproximada 19160.
+ADVERTENCIA: 2021-2022 / Sierra-Amazonia usa fecha aproximada 19160.
+
+Tabla de aplicación y ventanas principales:
+Índice: <regimen__ciclo>
+       ciclo         regimen fecha_inicio  fecha_fin    estatus
+      <char>          <char>       <Date>     <Date>     <char>
+1: 2021-2022 Costa-Galapagos   2022-06-09 2022-06-17 aproximado
+2: 2021-2022 Sierra-Amazonia   2022-06-09 2022-06-17 aproximado
+3: 2022-2023 Costa-Galapagos   2023-01-30 2023-02-17    oficial
+4: 2022-2023 Sierra-Amazonia   2023-05-18 2023-06-09    oficial
+5: 2023-2024 Costa-Galapagos   2023-11-23 2023-12-08    oficial
+6: 2023-2024 Sierra-Amazonia   2024-05-01 2024-06-18    oficial
+7: 2024-2025 Costa-Galapagos   2024-10-22 2024-11-19    oficial
+8: 2024-2025 Sierra-Amazonia   2025-05-06 2025-05-30    oficial
+                                                                    fuente
+                                                                    <char>
+1:          INEVAL nacional; folleto junio-julio, sin desglose por régimen
+2:          INEVAL nacional; folleto junio-julio, sin desglose por régimen
+3:                                                       evaluacion.gob.ec
+4:                                                       evaluacion.gob.ec
+5:                                                       evaluacion.gob.ec
+6:                                                       evaluacion.gob.ec
+7:                                                       evaluacion.gob.ec
+8: evaluacion.gob.ec; cierre del 30 de mayo; otra fuente indica 22 de mayo
 Calculando ventana lectivo ...
 Calculando ventana cierre_3m ...
 Calculando ventana cierre_2m ...
 Calculando ventana placebo_post6m ...
+Calculando ventana previo_30d ...
+Calculando ventana previo_90d ...
 Tabla de clima por nodo/ciclo/régimen: 237 filas; guardada en C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/clima_ventanas_nodos.rds
 
 ==============================================================================
@@ -435,110 +464,19 @@ Tabla de clima por nodo/ciclo/régimen: 237 filas; guardada en C:/Users/ASUS/One
 Observaciones antes de filtro: 40259; después de filtro inev + estado_eval: 37028
 Porcentaje NA en cell_id: 0%
 Porcentaje NA en variables climáticas agregadas:
-                               variable pct_NA
-                                 <char>  <num>
-  1:                     n_dias_lectivo      0
-  2:        n_dias_tmax_validos_lectivo      0
-  3:                 tmax_media_lectivo      0
-  4:                tmean_media_lectivo      0
-  5:                 tmin_media_lectivo      0
-  6:                 prec_media_lectivo      0
-  7:                 prec_total_lectivo      0
-  8:                   rh_media_lectivo      0
-  9:                dias_gt_p90_lectivo      0
- 10:                dias_gt_p95_lectivo      0
- 11:                prop_gt_p90_lectivo      0
- 12:                 dias_gt_30_lectivo      0
- 13:                 dias_gt_32_lectivo      0
- 14:         hist_mean_tmax_win_lectivo      0
- 15:           hist_sd_tmax_win_lectivo      0
- 16:        hist_mean_tmean_win_lectivo      0
- 17:                   p90_tmax_lectivo      0
- 18:                   p95_tmax_lectivo      0
- 19:             dias_tmax_lt20_lectivo      0
- 20:            dias_tmax_20_25_lectivo      0
- 21:            dias_tmax_25_30_lectivo      0
- 22:             dias_tmax_gt30_lectivo      0
- 23:          dias_z_tmax_lt_m1_lectivo      0
- 24:          dias_z_tmax_m1_p1_lectivo      0
- 25:         dias_z_tmax_p1_p15_lectivo      0
- 26:         dias_z_tmax_gt_p15_lectivo      0
- 27:                  anom_tmax_lectivo      0
- 28:                 anom_tmean_lectivo      0
- 29:                     z_tmax_lectivo      0
- 30:                   n_dias_cierre_3m      0
- 31:      n_dias_tmax_validos_cierre_3m      0
- 32:               tmax_media_cierre_3m      0
- 33:              tmean_media_cierre_3m      0
- 34:               tmin_media_cierre_3m      0
- 35:               prec_media_cierre_3m      0
- 36:               prec_total_cierre_3m      0
- 37:                 rh_media_cierre_3m      0
- 38:              dias_gt_p90_cierre_3m      0
- 39:              dias_gt_p95_cierre_3m      0
- 40:              prop_gt_p90_cierre_3m      0
- 41:               dias_gt_30_cierre_3m      0
- 42:               dias_gt_32_cierre_3m      0
- 43:       hist_mean_tmax_win_cierre_3m      0
- 44:         hist_sd_tmax_win_cierre_3m      0
- 45:      hist_mean_tmean_win_cierre_3m      0
- 46:                 p90_tmax_cierre_3m      0
- 47:                 p95_tmax_cierre_3m      0
- 48:           dias_tmax_lt20_cierre_3m      0
- 49:          dias_tmax_20_25_cierre_3m      0
- 50:          dias_tmax_25_30_cierre_3m      0
- 51:           dias_tmax_gt30_cierre_3m      0
- 52:        dias_z_tmax_lt_m1_cierre_3m      0
- 53:        dias_z_tmax_m1_p1_cierre_3m      0
- 54:       dias_z_tmax_p1_p15_cierre_3m      0
- 55:       dias_z_tmax_gt_p15_cierre_3m      0
- 56:                anom_tmax_cierre_3m      0
- 57:               anom_tmean_cierre_3m      0
- 58:                   z_tmax_cierre_3m      0
- 59:                   n_dias_cierre_2m      0
- 60:      n_dias_tmax_validos_cierre_2m      0
- 61:               tmax_media_cierre_2m      0
- 62:              tmean_media_cierre_2m      0
- 63:               tmin_media_cierre_2m      0
- 64:               prec_media_cierre_2m      0
- 65:               prec_total_cierre_2m      0
- 66:                 rh_media_cierre_2m      0
- 67:              dias_gt_p90_cierre_2m      0
- 68:              dias_gt_p95_cierre_2m      0
- 69:              prop_gt_p90_cierre_2m      0
- 70:               dias_gt_30_cierre_2m      0
- 71:               dias_gt_32_cierre_2m      0
- 72:       hist_mean_tmax_win_cierre_2m      0
- 73:         hist_sd_tmax_win_cierre_2m      0
- 74:      hist_mean_tmean_win_cierre_2m      0
- 75:                 p90_tmax_cierre_2m      0
- 76:                 p95_tmax_cierre_2m      0
- 77:                anom_tmax_cierre_2m      0
- 78:               anom_tmean_cierre_2m      0
- 79:                   z_tmax_cierre_2m      0
- 80:              n_dias_placebo_post6m      0
- 81: n_dias_tmax_validos_placebo_post6m      0
- 82:          tmax_media_placebo_post6m      0
- 83:         tmean_media_placebo_post6m      0
- 84:          tmin_media_placebo_post6m      0
- 85:          prec_media_placebo_post6m      0
- 86:          prec_total_placebo_post6m      0
- 87:            rh_media_placebo_post6m      0
- 88:         dias_gt_p90_placebo_post6m      0
- 89:         dias_gt_p95_placebo_post6m      0
- 90:         prop_gt_p90_placebo_post6m      0
- 91:          dias_gt_30_placebo_post6m      0
- 92:          dias_gt_32_placebo_post6m      0
- 93:  hist_mean_tmax_win_placebo_post6m      0
- 94:    hist_sd_tmax_win_placebo_post6m      0
- 95: hist_mean_tmean_win_placebo_post6m      0
- 96:            p90_tmax_placebo_post6m      0
- 97:            p95_tmax_placebo_post6m      0
- 98:           anom_tmax_placebo_post6m      0
- 99:          anom_tmean_placebo_post6m      0
-100:              z_tmax_placebo_post6m      0
-                               variable pct_NA
-                                 <char>  <num>
+                        variable    pct_NA
+                          <char>     <num>
+  1:              n_dias_lectivo 0.0000000
+  2: n_dias_tmax_validos_lectivo 0.0000000
+  3:          tmax_media_lectivo 0.0000000
+  4:         tmean_media_lectivo 0.0000000
+  5:          tmin_media_lectivo 0.0000000
+ ---                                      
+138:         p90_tmax_previo_90d 0.1458356
+139:         p95_tmax_previo_90d 0.1458356
+140:        anom_tmax_previo_90d 0.1458356
+141:       anom_tmean_previo_90d 0.1458356
+142:           z_tmax_previo_90d 0.1458356
 
 Etiquetas y frecuencias armonizadas de controles:
 
@@ -559,10 +497,10 @@ tp_area:
 
 etnibee:
 
-Afroecuatoriano        Indígena  Mestizo/Blanco        Montubio 
-           1060            1315           21151            1296 
-           Otro            <NA> 
-            245           11961 
+Afroecuatoriano        Indígena  Mestizo/Blanco        Montubio            Otro 
+           1060            1315           21151            1296             245 
+           <NA> 
+          11961 
 
 edad:
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -586,66 +524,66 @@ Resumen por ciclo y régimen:
 8: 2024-2025 Sierra-Amazonia  6062   702.3283 19.40503   699.8062  8.487452
    ilyl_media  ilyl_sd tmax_media_lectivo_media tmax_media_lectivo_sd
         <num>    <num>                    <num>                 <num>
-1:   648.1014 49.10054                 27.39852              4.157241
-2:   672.5383 52.63340                 17.67504              3.917189
-3:   668.8569 40.77641                 27.50151              4.028648
-4:   680.8867 44.04870                 17.72450              3.742829
-5:   660.5010 46.51068                 29.05600              3.633767
-6:   682.4575 48.34230                 18.42982              3.792803
-7:   668.4354 46.68092                 29.41290              4.163181
-8:   689.5132 46.45090                 17.65483              3.667560
+1:   648.1014 49.10054                 27.02152              4.004193
+2:   672.5383 52.63340                 17.76010              3.916870
+3:   668.8569 40.77641                 27.55403              4.062254
+4:   680.8867 44.04870                 17.82167              3.734907
+5:   660.5010 46.51068                 29.31659              3.737380
+6:   682.4575 48.34230                 18.48670              3.787297
+7:   668.4354 46.68092                 30.11089              4.379933
+8:   689.5132 46.45090                 17.85228              3.674830
    anom_tmax_lectivo_media anom_tmax_lectivo_sd dias_gt_p90_lectivo_media
                      <num>                <num>                     <num>
-1:             -0.69271053            0.1430955                   8.88850
-2:             -0.39717531            0.1605319                  11.79753
-3:             -0.42518928            0.1546374                  12.32584
-4:             -0.22969532            0.1842604                  18.41123
-5:              0.53183105            0.3660440                  54.63122
-6:              0.70690979            0.2661625                  59.43650
-7:              0.61418228            0.2840891                  57.34699
-8:             -0.06215388            0.1441686                  33.39162
+1:              -1.2809903            0.5196351                  8.482906
+2:                      NA                   NA                  0.000000
+3:              -0.5795224            0.1918870                 10.076964
+4:                      NA                   NA                  0.000000
+5:               0.5609854            0.3635406                 42.897084
+6:                      NA                   NA                  0.000000
+7:               1.0868888            0.4928637                 49.943522
+8:                      NA                   NA                  0.000000
    dias_gt_p90_lectivo_sd dias_gt_30_lectivo_media dias_gt_30_lectivo_sd
                     <num>                    <num>                 <num>
-1:               4.185320               82.8084693             82.815968
-2:               7.594843                1.7749559              7.680558
-3:               7.709655               88.6117429             86.339633
-4:               7.222033                0.9026672              4.690785
-5:              21.002031              136.3941300             90.182527
-6:               8.143303                2.9620503             16.304278
-7:              13.833964              148.9003322             98.990095
-8:               8.033796                1.8688552              9.052440
+1:               5.885180               91.4584305            101.239360
+2:               0.000000                1.7749559              7.680558
+3:               7.426654               87.5704840             84.756199
+4:               0.000000                0.9026672              4.690785
+5:              17.669103              106.8218029             68.123537
+6:               0.000000                2.9305076             15.961966
+7:              14.307759              115.1698044             73.834517
+8:               0.000000                1.8688552              9.052440
    prec_media_lectivo_media prec_media_lectivo_sd
                       <num>                 <num>
-1:                 2.563857             0.7615654
-2:                 5.122983             1.2397745
-3:                 1.857124             0.6941904
-4:                 4.932608             1.5367565
-5:                 2.926789             0.9520275
-6:                 4.507770             1.2691088
-7:                 2.275490             0.5336384
-8:                 6.316362             1.3923617
+1:                 3.042058             0.8800053
+2:                 5.121270             1.2132032
+3:                 1.685001             0.7625934
+4:                 5.072578             1.5220798
+5:                 2.057783             0.9569908
+6:                 4.543736             1.2713193
+7:                 1.236997             0.6624583
+8:                 5.841487             1.3380399
 
 Variación within: desviación estándar de cada celda entre ciclos, resumida por régimen y variable:
            regimen celdas celdas_2_o_mas_ciclos celdas_con_variacion
             <char>  <int>                 <int>                <int>
 1: Costa-Galapagos     40                    37                   37
-2: Sierra-Amazonia     32                    28                   28
+2: Sierra-Amazonia     32                     0                    0
 3: Costa-Galapagos     40                    37                   37
-4: Sierra-Amazonia     32                    28                   28
+4: Sierra-Amazonia     32                    28                    0
 5: Costa-Galapagos     40                    37                   37
 6: Sierra-Amazonia     32                    28                   28
 7: Costa-Galapagos     40                    37                   37
 8: Sierra-Amazonia     32                    28                   28
    media_sd_within mediana_sd_within             variable
              <num>             <num>               <char>
-1:       0.7712697         0.7003846    anom_tmax_lectivo
-2:       0.5479806         0.5108692    anom_tmax_lectivo
-3:      31.2867159        27.1952815  dias_gt_p90_lectivo
-4:      22.0481377        20.9160874  dias_gt_p90_lectivo
-5:       0.7297856         0.6744668 tmax_media_cierre_3m
-6:       0.6398630         0.5398388 tmax_media_cierre_3m
-7:       0.7712697         0.7003846   tmax_media_lectivo
-8:       0.5479806         0.5108692   tmax_media_lectivo
+1:       1.0363396         1.0689371    anom_tmax_lectivo
+2:              NA                NA    anom_tmax_lectivo
+3:      24.8164682        23.8938625  dias_gt_p90_lectivo
+4:       0.0000000         0.0000000  dias_gt_p90_lectivo
+5:       1.6737271         1.6587600 tmax_media_cierre_3m
+6:       0.6625033         0.5429284 tmax_media_cierre_3m
+7:       1.0363396         1.0689371   tmax_media_lectivo
+8:       0.5439168         0.4956903   tmax_media_lectivo
 
 Archivos finales guardados:
   C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/base_maestra_bachillerato.rds

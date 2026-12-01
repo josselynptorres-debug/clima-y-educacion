@@ -1,7 +1,7 @@
 variable,pct_disponible
 "cell_id",100
 "tmax_media_lectivo",100
-"anom_tmax_lectivo",100
+"anom_tmax_lectivo",45.8193799287026
 "dias_gt_p90_lectivo",100
 "dias_gt_30_lectivo",100
 "prec_media_lectivo",100

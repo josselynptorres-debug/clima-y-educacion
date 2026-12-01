@@ -108,13 +108,22 @@ main <- function() {
     if (length(x) == 0L) NA_real_ else 100 * mean(is.finite(x))
   }
 
-  puntajes <- c("inev", "imat", "ilyl", "icn", "ies")
+  puntajes <- c(
+    "inev", "imat", "ilyl", "icn", "ies",
+    "ifis", "iqui", "ibio", "ihis", "ifil", "ied"
+  )
   etiquetas_puntajes <- c(
     inev = "Puntaje global",
     imat = "Matemáticas",
     ilyl = "Lengua y Literatura",
     icn = "Ciencias Naturales",
-    ies = "Estudios Sociales"
+    ies = "Estudios Sociales",
+    ifis = "Física",
+    iqui = "Química",
+    ibio = "Biología",
+    ihis = "Historia",
+    ifil = "Filosofía",
+    ied = "Educación para la Ciudadanía"
   )
   ciclos <- sort(unique(as.character(base$ciclo)))
   if (length(ciclos) == 0L || anyNA(ciclos)) {
@@ -137,6 +146,8 @@ main <- function() {
     n_ciclos = length(ciclos),
     n_celdas = data.table::uniqueN(base$cell_id, na.rm = TRUE),
     n_escuelas = data.table::uniqueN(base$amie_norm, na.rm = TRUE),
+    n_cantones = data.table::uniqueN(base$dpa_cant, na.rm = TRUE),
+    n_provincias = data.table::uniqueN(base$dpa_prov, na.rm = TRUE),
     fecha_clima_inicio = format(min(fechas_validas), "%Y-%m-%d"),
     fecha_clima_fin = format(max(fechas_validas), "%Y-%m-%d"),
     n_nodos_clima = data.table::uniqueN(clima$cell_id, na.rm = TRUE),
@@ -171,6 +182,26 @@ main <- function() {
   )
   disponibilidad_puntajes[, pct_observado :=
     100 * n_observado / nrow(base)]
+  auditoria_subdominios <- data.table::rbindlist(lapply(
+    puntajes,
+    function(variable) {
+      if (!variable %in% names(base)) {
+        return(data.table(
+          ciclo = character(),
+          variable = character(),
+          validos = integer(),
+          faltantes = integer()
+        ))
+        auditoria_subdominios[, pct_validos :=
+          100 * validos / (validos + faltantes)]
+      }
+      base[, .(
+        variable = variable,
+        validos = sum(is.finite(get(variable))),
+        faltantes = sum(!is.finite(get(variable)))
+      ), by = .(ciclo = as.character(ciclo))]
+    }
+  ))
 
   variables_cobertura <- c(
     "tmax_media_lectivo", "anom_tmax_lectivo",
@@ -259,6 +290,7 @@ main <- function() {
     metadatos = metadatos,
     muestra_ciclo_regimen = muestra_ciclo_regimen,
     disponibilidad_puntajes = disponibilidad_puntajes,
+    auditoria_subdominios = auditoria_subdominios,
     cobertura = cobertura,
     modelos_principales = modelos_principales
   )
@@ -271,6 +303,11 @@ main <- function() {
   data.table::fwrite(
     disponibilidad_puntajes,
     file.path(dir_tablas, "disponibilidad_puntajes.csv"),
+    na = "NA"
+  )
+  data.table::fwrite(
+    auditoria_subdominios,
+    file.path(dir_tablas, "cobertura_subdominios.csv"),
     na = "NA"
   )
   data.table::fwrite(

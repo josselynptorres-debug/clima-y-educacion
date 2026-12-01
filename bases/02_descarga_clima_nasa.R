@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 
-paquetes <- c("data.table", "dplyr", "stringr", "nasapower")
+paquetes <- c("data.table", "dplyr", "stringr", "nasapower", "geosphere")
 faltan_paquetes <- paquetes[
   !vapply(paquetes, requireNamespace, logical(1), quietly = TRUE)
 ]
@@ -88,14 +88,14 @@ main <- function() {
       )
     }
   }
-  centroide <- function(datos, codigo) {
+  mediana_administrativa <- function(datos, codigo) {
     datos[
       !is.na(get(codigo)) & is.finite(lon) & is.finite(lat),
       .(lon = stats::median(lon), lat = stats::median(lat)),
       by = codigo
     ]
   }
-  agregar_centroides <- function(catalogo, tabla, codigo_catalogo, codigo_tabla, nivel) {
+  agregar_mediana_administrativa <- function(catalogo, tabla, codigo_catalogo, codigo_tabla, nivel) {
     pendientes <- which(!is.finite(catalogo$lon) | !is.finite(catalogo$lat))
     if (length(pendientes) == 0) {
       return(catalogo)
@@ -120,7 +120,7 @@ main <- function() {
   cat("Fecha de ejecución: ", format(Sys.time(), "%Y-%m-%d %H:%M:%S"), "\n", sep = "")
   cat("Carpeta de datos: ", bases_dir, "\n", sep = "")
 
-  seccion("1. COORDENADAS Y CENTROIDES DE ESTABLECIMIENTOS")
+  seccion("1. MEDIANAS ADMINISTRATIVAS DE ESTABLECIMIENTOS")
   archivo_establecimientos <- file.path(
     bases_dir,
     "establecimientos_educativos.csv"
@@ -159,9 +159,9 @@ main <- function() {
     .(lon = data.table::first(lon), lat = data.table::first(lat)),
     by = "amie_norm"
   ]
-  centroides_parroquia <- centroide(establecimientos, "dpa_parr")
-  centroides_canton <- centroide(establecimientos, "dpa_cant")
-  centroides_provincia <- centroide(establecimientos, "dpa_prov")
+  centroides_parroquia <- mediana_administrativa(establecimientos, "dpa_parr")
+  centroides_canton <- mediana_administrativa(establecimientos, "dpa_cant")
+  centroides_provincia <- mediana_administrativa(establecimientos, "dpa_prov")
   cat("Establecimientos leídos: ", nrow(establecimientos), "\n", sep = "")
   cat(
     "Centroides disponibles: parroquias ", nrow(centroides_parroquia),
@@ -221,13 +221,13 @@ main <- function() {
       nivel_geo = "amie"
     )]
   }
-  catalogo <- agregar_centroides(
+  catalogo <- agregar_mediana_administrativa(
     catalogo, centroides_parroquia, "id_parr", "dpa_parr", "parroquia"
   )
-  catalogo <- agregar_centroides(
+  catalogo <- agregar_mediana_administrativa(
     catalogo, centroides_canton, "id_cant", "dpa_cant", "canton"
   )
-  catalogo <- agregar_centroides(
+  catalogo <- agregar_mediana_administrativa(
     catalogo, centroides_provincia, "id_prov", "dpa_prov", "provincia"
   )
   catalogo[is.na(nivel_geo), nivel_geo := "sin_ubicacion"]
@@ -241,6 +241,16 @@ main <- function() {
     paste0(sprintf("%.4f", lat_grid), "_", sprintf("%.4f", lon_grid)),
     NA_character_
   )]
+  if (requireNamespace("geosphere", quietly = TRUE)) {
+    catalogo[, distancia_nodo_km := ifelse(
+      is.finite(lon) & is.finite(lat) & is.finite(lon_grid) & is.finite(lat_grid),
+      geosphere::distHaversine(
+        cbind(lon, lat),
+        cbind(lon_grid, lat_grid)
+      ) / 1000,
+      NA_real_
+    )]
+  }
 
   archivo_catalogo_rds <- file.path(bases_dir, "catalogo_escuelas_geo.rds")
   archivo_catalogo_csv <- file.path(bases_dir, "catalogo_escuelas_geo.csv")

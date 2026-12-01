@@ -55,6 +55,13 @@ condicionales, no efectos causales.
 En la especificación preferida no ponderada, la tabla debe leerse junto con las
 estimaciones ponderadas: diferencias entre ambas indican sensibilidad a los
 factores de expansión y no deben ocultarse seleccionando una sola estimación.
+M4 estima la asociación condicional dentro de la muestra analítica observada,
+sin aplicar factores de expansión. M5 conserva outcome, controles y efectos
+fijos, pero usa el factor de expansión de INEVAL asociado al puntaje para
+aproximar el estimando poblacional representado por el diseño muestral. Las
+diferencias pueden surgir de composición muestral, diferencias entre escuelas,
+regímenes o ciclos, y cobertura desigual; no se justifican por el p-valor.
+Ambas especificaciones son referencias estadísticas complementarias.
 
 ## Cobertura de resultados por asignatura
 
@@ -82,6 +89,19 @@ knitr::kable(
 )
 ```
 
+```{r cobertura-subdominios-resultados, echo=FALSE}
+cobertura_subdominios <- read.csv(
+  file.path("resultados", "tablas", "cobertura_subdominios.csv"),
+  check.names = FALSE
+)
+knitr::kable(
+  cobertura_subdominios,
+  col.names = c("Ciclo", "Variable", "Observados", "Faltantes"),
+  digits = 1,
+  caption = "Diagnóstico de cobertura de todos los puntajes disponibles"
+)
+```
+
 La disponibilidad mostrada se calcula desde la base maestra en cada ejecución.
 El script de modelos registra las especificaciones sin observaciones válidas
 como no estimables; no se interpretan coeficientes para resultados sin datos.
@@ -89,24 +109,30 @@ En esta ejecución hay `r n_ciencias` puntajes de Ciencias Naturales y
 `r n_sociales` de Estudios Sociales; por ello, no se estiman ni interpretan
 modelos para esas dos áreas.
 
+El diagnóstico por ciclo muestra que `icn` e `ies` tienen cero observaciones
+válidas en 3.º de Bachillerato. Esto excluye esas áreas agregadas, no porque
+faltó el valor por azar en una celdad específica, sino porque la estructura
+curricular disponible desagrega la prueba. Los subdominios `ifis`, `iqui`,
+`ibio`, `ihis`, `ifil` e `ied` sí presentan observaciones equivalentes a los
+puntajes evaluados en cada ciclo, pero su inclusión secundaria exige verificar
+estabilidad y reglas de ponderación por materia. El análisis principal se
+restringe de forma preespecificada a `inev`, `imat` e `ilyl`.
+
+La inferencia principal usa clústeres por 64 celdas climáticas. La base
+también identifica 160 cantones y 25 provincias; por ello, las tablas de
+robustez presentan estimaciones agrupando alternativamente por cantón y
+provincia. El número de estudiantes no es el número efectivo de clústeres:
+en un diseño con exposiciones compartidas dentro de celdas o áreas
+administrativas, la incertidumbre debe reflejar esa dependencia espacial.
+
 ## Figuras
 
 Las figuras también se regeneran a partir de la base analítica y de las
 estimaciones del pipeline.
 
-```{r}
-#| fig-cap: "Medias descriptivas del puntaje global estandarizado y de la anomalía de temperatura máxima por ciclo y régimen; no representan efectos causales."
-knitr::include_graphics(file.path(
-  "resultados", "figuras", "figura_resumen_ciclo_regimen.png"
-))
-```
+![Medias descriptivas del puntaje global estandarizado y de la anomalía de temperatura máxima por ciclo y régimen; no representan efectos causales.](../resultados/figuras/figura_resumen_ciclo_regimen.png)
 
-```{r}
-#| fig-cap: "Coeficientes de M4 y M5 con intervalos de confianza del 95%; errores estándar agrupados por celda climática."
-knitr::include_graphics(file.path(
-  "resultados", "figuras", "figura_modelos_principales.png"
-))
-```
+![Coeficientes de M4 y M5 con intervalos de confianza del 95%; errores estándar agrupados por celda climática.](../resultados/figuras/figura_modelos_principales.png)
 
 ## Batería complementaria
 

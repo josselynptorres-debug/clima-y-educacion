@@ -137,6 +137,46 @@ main <- function() {
   datos <- data.table::as.data.table(readRDS(archivo_base))
   cat("\nFilas de entrada: ", nrow(datos), "\n", sep = "")
 
+  variables_puntaje_auditoria <- c(
+    "inev", "imat", "ilyl", "icn", "ies",
+    "ifis", "iqui", "ibio", "ihis", "ifil", "ied"
+  )
+  faltantes_auditoria <- setdiff(
+    variables_puntaje_auditoria,
+    names(datos)
+  )
+  if (length(faltantes_auditoria) > 0) {
+    stop(
+      "Faltan variables de puntaje en la base: ",
+      paste(faltantes_auditoria, collapse = ", "),
+      call. = FALSE
+    )
+  }
+  auditoria_puntajes <- data.table::rbindlist(lapply(
+    variables_puntaje_auditoria,
+    function(variable) {
+      datos[, .(
+        variable = variable,
+        validos = sum(is.finite(get(variable))),
+        faltantes = sum(!is.finite(get(variable))),
+        pct_validos = 100 * sum(is.finite(get(variable))) / .N
+      ), by = ciclo]
+    }
+  ))
+  data.table::setorder(auditoria_puntajes, variable, ciclo)
+  archivo_cobertura <- file.path(
+    raiz,
+    "resultados", "tablas", "cobertura_subdominios.csv"
+  )
+  dir.create(dirname(archivo_cobertura), recursive = TRUE, showWarnings = FALSE)
+  data.table::fwrite(
+    auditoria_puntajes,
+    archivo_cobertura,
+    na = "NA"
+  )
+  cat("\nCobertura de subdominios por ciclo:\n")
+  print(auditoria_puntajes)
+
   outcomes_raw <- c("inev", "imat", "ilyl", "icn", "ies")
   exigidas <- c(
     outcomes_raw, "ciclo", "regimen", "es_regeva", "edad", "tp_sexo",
@@ -244,6 +284,7 @@ main <- function() {
     " | regímenes: ", data.table::uniqueN(datos$regimen),
     " | celdas: ", data.table::uniqueN(datos$cell_id),
     " | cantones: ", data.table::uniqueN(datos$dpa_cant),
+    " | provincias: ", data.table::uniqueN(datos$dpa_prov),
     " | escuelas: ", data.table::uniqueN(datos$amie_norm), "\n",
     sep = ""
   )
@@ -478,6 +519,22 @@ main <- function() {
   }
 
   seccion("2. BLOQUE A — MODELOS PRINCIPALES")
+  cat(
+    "\nInterpretación M4/M5:\n",
+    "- M4 usa OLS con pesos unitarios: estima la asociación promedio ",
+    "condicional entre exposición y resultado dentro de la muestra analítica ",
+    "de estudiantes observada, manteniendo efectos fijos y controles.\n",
+    "- M5 usa como pesos los factores de expansión del resultado INEVAL: ",
+    "estima el mismo tipo de asociación reponderada hacia la población ",
+    "representada por el diseño muestral de INEVAL; no cambia el outcome ni ",
+    "los controles.\n",
+    "- M4 y M5 se presentan juntas; las diferencias reflejan composición ",
+    "ponderada/alcance poblacional, no superioridad basada en p-valor.\n",
+    "- Dependencia agrupada principal: 64 celdas climáticas. El archivo ",
+    "contiene además 160 cantones y 25 provincias. Se reportan clústeres ",
+    "alternativos por cantón y provincia en la batería de robustez.\n",
+    sep = ""
+  )
   exposiciones_principales <- c(
     anom_tmax = "anom_tmax_lectivo",
     dias_p90 = "dias_p90_10_lectivo"
@@ -785,6 +842,21 @@ main <- function() {
       )
       registrar_robustez("R4 subpanel + etnibee", id)
     }
+  }
+
+  for (nombre_exp in c("anom_tmax", "dias_p90")) {
+    exposicion <- exposiciones_principales[[nombre_exp]]
+
+    sin_2021_2022 <- datos[
+      as.character(ciclo) != "2021-2022"
+    ]
+    id <- paste0("E_R8_excluir_aprox_", nombre_exp)
+    ajustar(
+      id, "E", paste("R8 excluye 2021-2022 aproximado", nombre_exp),
+      sin_2021_2022, "z_inev_ciclo", formula_m4(exposicion)
+    )
+    registrar_robustez("R8 excluye ciclo aproximado", id)
+
   }
 
   subpanel_isec <- datos[

@@ -2,6 +2,8 @@ project:
   type: book
   output-dir: _book
   execute-dir: project
+  resources:
+    - resultados/figuras/*.png
 
 book:
   title: "Calor y desempeño educativo en Ecuador"
