@@ -233,7 +233,7 @@ main <- function() {
 
   seccion("2. LIMPIEZA Y ARMONIZACIÓN DE MICRODATOS")
   columnas_base <- c(
-    "ciclo", "grado", "estado_eval", "codigo", "amie", "nm_regi",
+    "ciclo", "grado", "estado_eval", "amie", "nm_regi",
     "es_regeva", "id_prov", "id_cant", "id_parr", "financiamiento",
     "sostenimiento", "tp_sexo", "na_eano", "tp_area", "etnibee",
     "inev", "imat", "ilyl", "icn", "ies", "ifis", "iqui", "ibio",

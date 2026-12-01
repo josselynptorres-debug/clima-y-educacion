@@ -29,6 +29,64 @@ estudiante; la base maestra actual contiene
 observaciones. La base se construye a partir de las bases y diccionarios de
 INEVAL, y armoniza variables entre ciclos antes de estimar los modelos.
 
+## Fuente, acceso y protección de datos
+
+La fuente institucional consultada es la [Base de datos de resultados Ser
+Estudiante de INEVAL](https://evaluaciones.evaluacion.gob.ec/BI/ser-estudiante-2/),
+consultada el 1 de diciembre de 2026. El portal presenta bases por periodo,
+descargas de microdatos, metadatos y diccionarios. Los cuatro archivos de
+entrada son `SEST22_Micro_24795_20240220_CSV.csv`,
+`SEST23_Micro_39339_20231214_CSV.csv`,
+`SEST24_Micro_50545_20241216_CSV.csv` y
+`SEST25_micro_50578_20251215_CSV.csv`; sus diccionarios son
+`SEST22_diccionariomicro_20221215_DIC.xlsx`,
+`SEST23_diccionariomicro_150_20231214_DIC.xlsx`,
+`SEST24_diccionariomicro_228_20241216_DIC.xlsx` y
+`SEST25_diccionariomicro_20260410_DIC.xlsx`.
+
+La página oficial consultada no especifica una licencia de redistribución y el
+repositorio no contiene una autorización individual para volver a publicar
+estos archivos. En consecuencia, la disponibilidad de descarga no se asume
+como autorización para divulgar microdatos; las condiciones de acceso deben
+confirmarse con INEVAL antes de compartirlos.
+
+Los cuatro diccionarios definen `codigo` como “Código de identificación del
+sustentante (Código único, salvaguarda la identidad del sustentante)”. Aunque
+no es un nombre ni un número de identidad, es un identificador único y
+enlazable; por prudencia se trata como dato seudónimo, no como dato anónimo.
+Como no es requerido por los modelos, se elimina de la base derivada. Esta
+decisión aplica minimización de datos; la base individual restante sigue
+requiriendo acceso restringido porque puntajes, escuela, ubicación y
+características del estudiante podrían facilitar identificación indirecta.
+
+El proyecto conserva los microdatos y la base individual localmente y los
+excluye del seguimiento de Git. Para difusión se deben usar resultados
+agregados y revisar posibles celdas pequeñas. Estas medidas se alinean con los
+principios de finalidad, minimización, confidencialidad y seguridad de la Ley
+Orgánica de Protección de Datos Personales (LOPDP; Registro Oficial 459,
+26 de mayo de 2021; [texto oficial en gob.ec](https://www.gob.ec/regulaciones/ley-organica-proteccion-datos-personales)).
+Esta descripción no sustituye la verificación de la base legal, las
+condiciones de acceso ni una revisión jurídica.
+
+## Trazabilidad de la muestra analítica
+
+El script toma `grado == "3"` de los cuatro ciclos: 6.181 registros en
+2021-2022, 9.817 en 2022-2023, 12.112 en 2023-2024 y 12.149 en 2024-2025;
+total, 40.259 registros iniciales de tercero de Bachillerato. Después de
+convertir los códigos especiales de puntaje a faltantes, conserva las filas
+con `estado_eval == "2"` (Evaluado) y `inev` finito. Se excluyen 1.009 filas
+no evaluadas o sin etiqueta de evaluación y 2.222 filas evaluadas con `inev`
+faltante o no válido. Así se obtiene
+`40.259 - 1.009 - 2.222 = 37.028` observaciones.
+
+Los 10.818 registros mencionados en el [Issue #2](https://github.com/josselynptorres-debug/clima-y-educacion/issues/2)
+son una cifra preliminar de una selección de un solo ciclo (2024-2025). La
+selección anterior exigía además régimen conocido y puntajes válidos de
+`inev` y `imat`, ambos no mayores que 1.000; aplicada al archivo de ese ciclo
+produce 10.818 filas. La base vigente incorpora cuatro ciclos y no exige
+puntaje válido de Matemáticas para incluir una observación. Por ello, 10.818 y
+37.028 no son denominadores directamente comparables.
+
 ## Ubicación de los establecimientos
 
 Las coordenadas cartográficas de los establecimientos se convierten de

@@ -71,3 +71,64 @@ quarto render
 Si ya existe una caché climática vigente, el paso 1 reutiliza sus nodos y
 descarga únicamente los faltantes. El render no vuelve a descargar datos ni a
 estimar modelos: consume los objetos generados por el pipeline.
+
+## Fuente, acceso y protección de microdatos INEVAL
+
+La fuente institucional consultada es la [Base de datos de resultados Ser
+Estudiante de INEVAL](https://evaluaciones.evaluacion.gob.ec/BI/ser-estudiante-2/),
+consultada el 1 de diciembre de 2026. El portal ofrece bases por periodo,
+incluidas descargas rotuladas como microdatos, además de sintaxis, metadatos y
+diccionarios. Los archivos de microdatos de entrada usados por el pipeline son:
+
+- `SEST22_Micro_24795_20240220_CSV.csv`
+- `SEST23_Micro_39339_20231214_CSV.csv`
+- `SEST24_Micro_50545_20241216_CSV.csv`
+- `SEST25_micro_50578_20251215_CSV.csv`
+
+Sus diccionarios locales son `SEST22_diccionariomicro_20221215_DIC.xlsx`,
+`SEST23_diccionariomicro_150_20231214_DIC.xlsx`,
+`SEST24_diccionariomicro_228_20241216_DIC.xlsx` y
+`SEST25_diccionariomicro_20260410_DIC.xlsx`. La página oficial consultada no
+presenta una licencia explícita de redistribución, y el repositorio no contiene
+una autorización específica para volver a publicar los microdatos. La
+disponibilidad de una descarga oficial no se interpreta como permiso para
+subirla a GitHub; antes de compartir los archivos se deben confirmar y
+documentar las condiciones aplicables con INEVAL.
+
+Los cuatro diccionarios describen `codigo` como “Código de identificación del
+sustentante (Código único, salvaguarda la identidad del sustentante)”. Es un
+código único que evita incluir el nombre, pero no se trata como dato anónimo:
+al ser enlazable, se considera identificador seudónimo. Los modelos no lo
+necesitan y `bases/03_preparacion_base_maestra.R` lo excluye de la base
+derivada. El archivo derivado sigue siendo de nivel estudiante y puede contener
+combinaciones de puntajes, escuela, geografía y controles que permitan
+identificación indirecta; no se debe publicar fila por fila.
+
+Como medidas de minimización y protección alineadas con la Ley Orgánica de
+Protección de Datos Personales (LOPDP), los CSV de microdatos y la base
+individual `.rds` se conservan localmente y están excluidos de Git mediante
+`.gitignore`; los productos destinados a difusión deben ser agregados y
+revisados para evitar celdas que permitan reconocer estudiantes. La ley fue
+publicada en el Registro Oficial 459 el 26 de mayo de 2021 ([texto oficial en
+gob.ec](https://www.gob.ec/regulaciones/ley-organica-proteccion-datos-personales)).
+Esta nota documenta salvaguardas del proyecto, no sustituye la verificación de
+la base legal, las condiciones de acceso ni una revisión jurídica.
+
+### Trazabilidad de la muestra analítica
+
+`bases/03_preparacion_base_maestra.R` toma únicamente `grado == "3"` de los
+cuatro ciclos: 6.181 (2021-2022), 9.817 (2022-2023), 12.112 (2023-2024) y
+12.149 (2024-2025), para 40.259 registros iniciales. Convierte los códigos
+especiales de puntaje a faltantes y conserva solo los registros con
+`estado_eval == "2"` (Evaluado) y un `inev` finito. Se excluyen 1.009 registros
+no evaluados o sin etiqueta de evaluación y 2.222 evaluados con `inev` faltante
+o no válido: `40.259 - 1.009 - 2.222 = 37.028`.
+
+La cifra preliminar de 10.818 del [Issue #2](https://github.com/josselynptorres-debug/clima-y-educacion/issues/2)
+corresponde a una selección anterior de un solo ciclo (2024-2025), no al mismo
+universo de cuatro ciclos. La versión anterior exigía además régimen conocido
+y puntajes `inev` e `imat` válidos y no mayores que 1.000; esas reglas producen
+10.818 filas en el archivo de ese ciclo. La muestra vigente usa cuatro ciclos,
+exige evaluación y `inev` válido, pero no requiere puntaje válido de Matemáticas
+para conservar una observación. Por tanto, ambas cifras usan periodos y reglas
+de inclusión diferentes.
