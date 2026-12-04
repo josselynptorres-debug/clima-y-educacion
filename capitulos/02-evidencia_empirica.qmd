@@ -32,6 +32,11 @@ knitr::kable(
 )
 ```
 
+**Nota estadística uniforme:** descriptivos no ponderados de la muestra
+analítica; la unidad es el estudiante válido con 37.028 observaciones totales,
+17.020 en Costa-Galápagos y 20.008 en Sierra-Amazonía. No aplica especificación
+de efectos fijos ni ponderador a esta tabla.
+
 La tabla permite comprobar la cobertura de puntajes y resumir la exposición
 asignada a los estudiantes. Las medias son descriptivas y no deben
 interpretarse como efectos del clima.
@@ -52,6 +57,11 @@ knitr::kable(
   caption = "Cobertura de ubicación y clima"
 )
 ```
+
+**Nota estadística uniforme:** cobertura descriptiva de la base maestra
+completa (`r resumen_manuscrito$metadatos$n_observaciones` estudiantes),
+64 celdas climáticas, 160 cantones y 25 provincias; sin ponderadores ni
+especificación econométrica.
 
 La exposición representa el clima de una celda de grilla cercana a la
 ubicación geográfica del establecimiento; no mide la temperatura dentro del

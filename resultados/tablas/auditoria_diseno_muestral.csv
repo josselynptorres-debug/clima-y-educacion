@@ -1,0 +1,5 @@
+ciclo,archivo_microdatos,n_columnas_microdatos,variables_diseno_microdatos,ponderadores_publicados,variables_diseno_diccionario
+"SEST22","SEST22_Micro_24795_20240220_CSV.csv",53,"","fex_inev; fex_imat; fex_ilyl; fex_icn; fex_ies; fex_rubrica",""
+"SEST23","SEST23_Micro_39339_20231214_CSV.csv",58,"","fex_inev; fex_imat; fex_ilyl; fex_icn; fex_ifis; fex_iqui; fex_ibio; fex_ies; fex_ihis; fex_ifil; fex_ied; fex_rubrica",""
+"SEST24","SEST24_Micro_50545_20241216_CSV.csv",76,"","fex_inev; fex_imat; fex_ilyl; fex_icn; fex_ifis; fex_iqui; fex_ibio; fex_ies; fex_ihis; fex_ifil; fex_ied; fex_rubrica; fex_lista_cotejo; fex_honestidad_academica",""
+"SEST25","SEST25_micro_50578_20251215_CSV.csv",76,"","fex_inev; fex_imat; fex_ilyl; fex_icn; fex_ifis; fex_iqui; fex_ibio; fex_ies; fex_ihis; fex_ifil; fex_ied; fex_rubrica; fex_lista_cotejo; fex_honestidad_academica",""

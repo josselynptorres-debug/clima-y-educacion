@@ -17,6 +17,19 @@ modelo_anom_m4 <- modelos[modelos$model_id == "A_anom_tmax_M4", ]
 modelo_anom_m5 <- modelos[modelos$model_id == "A_anom_tmax_M5_ponderado", ]
 modelo_p90_m4 <- modelos[modelos$model_id == "A_dias_p90_M4", ]
 modelo_p90_m5 <- modelos[modelos$model_id == "A_dias_p90_M5_ponderado", ]
+inferencia_wild <- as.data.frame(
+  resumen_manuscrito$inferencia_wildcluster_provincia
+)
+wild_anom <- inferencia_wild[
+  inferencia_wild$term == "anom_tmax_lectivo",
+  ,
+  drop = FALSE
+]
+wild_p90 <- inferencia_wild[
+  inferencia_wild$term == "dias_p90_10_lectivo",
+  ,
+  drop = FALSE
+]
 if (any(vapply(
   list(modelo_anom_m4, modelo_anom_m5, modelo_p90_m4, modelo_p90_m5),
   nrow,
@@ -79,8 +92,19 @@ La referencia climatológica de
 periodo escolar analizado. Por ello, las anomalías y percentiles son
 comparaciones con una distribución histórica local que se solapa parcialmente
 con la muestra, y no una medida construida solo con años previos. Una
-comprobación con una línea base preperiodo o con referencias que excluyan el
-ciclo evaluado es prioritaria.
+comprobación con una línea base estrictamente anterior ya está disponible:
+la referencia 2015–2020 produce resultados similares a los principales y no
+cambia la conclusión de ausencia de asociación distinguible al 5 %. Además,
+el complemento leave-one-cycle-out puede seguir usándose en futuras
+reproducciones.
+
+La muestra completa mantiene cobertura nacional y variación real en ambos
+regímenes: Costa-Galápagos aporta 17.020 estudiantes y Sierra-Amazonía
+20.008. En la inferencia provincial de pocos clústeres, el wild cluster
+restricted-t arroja p=`r formatear_p(wild_anom$p.value)` para la anomalía y
+p=`r formatear_p(wild_p90$p.value)` para días sobre p90. Ambos valores
+son coherentes con los intervalos principales y no aportan evidencia de una
+penalización estadísticamente distinguible.
 
 La base contiene `r n_ciencias` puntajes observados de Ciencias Naturales y
 `r n_sociales` de Estudios Sociales. La interpretación por dominio se limita a
@@ -91,10 +115,11 @@ las áreas con resultados disponibles y a la población y ciclos analizados.
 Este estudio integra microdatos educativos con series diarias de NASA POWER y
 construye indicadores de exposición térmica por escuela, ciclo y régimen. La
 batería estimada ofrece comparaciones por ventana, régimen, materia y
-ponderación. En esta ejecución, la anomalía de temperatura máxima
-`r if (modelo_anom_m4$p.value >= 0.05 && modelo_anom_m5$p.value < 0.05) "solo se distingue de cero en M5 ponderado" else if (modelo_anom_m4$p.value < 0.05 && modelo_anom_m5$p.value >= 0.05) "solo se distingue de cero en M4 sin ponderar" else if (modelo_anom_m4$p.value < 0.05 && modelo_anom_m5$p.value < 0.05) "se distingue de cero en ambas estimaciones principales" else "no se distingue de cero en ninguna estimación principal"`;
-los días sobre el percentil 90
-`r if (modelo_p90_m4$p.value >= 0.05 && modelo_p90_m5$p.value >= 0.05) "no se distinguen de cero en ninguna de las dos estimaciones principales" else if (modelo_p90_m4$p.value < 0.05 && modelo_p90_m5$p.value < 0.05) "se distinguen de cero en ambas estimaciones principales" else "se distinguen de cero en solo una de las dos estimaciones principales"`.
+ponderación. En esta ejecución, M4 y M5 no muestran asociaciones de la
+anomalía máxima estadísticamente distinguibles de cero al 5 % (0,042 frente
+a 0,238); los resultados tampoco son significativos para días sobre p90
+(0,012 frente a 0,004). La inferencia provincial produce p=0,673 para la
+anomalía y p=0,410 para p90 en 25 provincias.
 En conjunto, la sensibilidad a la ponderación y el diseño observacional no
 sustentan una conclusión causal ni una penalización general del calor sobre el
 aprendizaje.

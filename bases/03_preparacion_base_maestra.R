@@ -638,6 +638,15 @@ main <- function() {
   clima <- clima[
     fecha >= as.Date("2015-01-01") & fecha <= as.Date("2025-12-31")
   ]
+  cat(
+    "\nReferencia climatológica base: 2015-2025; sensibilidad pre-periodo: ",
+    "2015-2020.\n",
+    sep = ""
+  )
+  clima[, `:=`(
+    YEAR = as.integer(YEAR),
+    mmdd = as.integer(format(fecha, "%m%d"))
+  )]
   if (anyDuplicated(clima, by = c("cell_id", "fecha"))) {
     stop("El clima diario tiene duplicados por cell_id y fecha.", call. = FALSE)
   }
@@ -667,6 +676,21 @@ main <- function() {
     hist_mean_tmean = media_valida(T2M),
     hist_sd_tmean = sd_valida(T2M)
   ), by = .(cell_id, MM)]
+  hist_mes_invalido <- hist_mes[
+    !is.finite(hist_mean_tmax) | !is.finite(hist_sd_tmax) |
+      hist_sd_tmax <= 0
+  ]
+  if (nrow(hist_mes_invalido) > 0L) {
+    stop(
+      "Referencia mensual inválida: media o varianza de T2M_MAX no válida ",
+      "para ", nrow(hist_mes_invalido), " celdas-mes; ejemplos: ",
+      paste(
+        head(paste(hist_mes_invalido$cell_id, hist_mes_invalido$MM, sep = "/"), 5L),
+        collapse = ", "
+      ),
+      call. = FALSE
+    )
+  }
 
   archivo_fechas <- file.path(dirname(bases_dir), "data", "fechas_aplicacion_sest.csv")
   if (!file.exists(archivo_fechas)) {
@@ -789,7 +813,9 @@ main <- function() {
   tabla_ventanas <- data.table::rbindlist(filas_ventanas)
   tabla_ventanas[, `:=`(
     fecha_inicio = as.Date(as.numeric(fecha_inicio), origin = "1970-01-01"),
-    fecha_fin = as.Date(as.numeric(fecha_fin), origin = "1970-01-01")
+    fecha_fin = as.Date(as.numeric(fecha_fin), origin = "1970-01-01"),
+    mmdd_inicio = as.integer(format(fecha_inicio, "%m%d")),
+    mmdd_fin = as.integer(format(fecha_fin, "%m%d"))
   )]
   ciclo_regimen_aplicacion <- copy(fechas_aplicacion)
   ciclo_regimen_aplicacion[, es_regeva := ifelse(
@@ -840,16 +866,97 @@ main <- function() {
     sort = FALSE
   )
   hist_ventana <- hist_ventana[
-    format(fecha, "%m-%d") >= format(fecha_inicio, "%m-%d") &
-      format(fecha, "%m-%d") <= format(fecha_fin, "%m-%d")
+    (mmdd_inicio <= mmdd_fin & mmdd >= mmdd_inicio & mmdd <= mmdd_fin) |
+      (mmdd_inicio > mmdd_fin & (mmdd >= mmdd_inicio | mmdd <= mmdd_fin))
   ]
   hist_ventana <- hist_ventana[, .(
+    n_hist_tmax_validos = sum(is.finite(T2M_MAX)),
+    n_hist_tmean_validos = sum(is.finite(T2M)),
     hist_mean_tmax_win = media_valida(T2M_MAX),
     hist_sd_tmax_win = sd_valida(T2M_MAX),
     hist_mean_tmean_win = media_valida(T2M),
     p90_tmax = percentil_valido(T2M_MAX, 0.90),
     p95_tmax = percentil_valido(T2M_MAX, 0.95)
   ), by = .(cell_id, es_regeva, ventana)]
+  hist_ventana <- merge(
+    unique(tabla_ventanas[, .(cell_id, es_regeva, ventana)]),
+    hist_ventana,
+    by = c("cell_id", "es_regeva", "ventana"),
+    all.x = TRUE,
+    sort = FALSE
+  )
+  hist_ventana_invalida <- hist_ventana[
+    n_hist_tmax_validos == 0L | n_hist_tmean_validos == 0L |
+      !is.finite(hist_mean_tmax_win) | !is.finite(hist_mean_tmean_win) |
+      !is.finite(hist_sd_tmax_win) | hist_sd_tmax_win <= 0 |
+      !is.finite(p90_tmax) | !is.finite(p95_tmax)
+  ]
+  if (nrow(hist_ventana_invalida) > 0L) {
+    stop(
+      "Referencia histórica inválida en ventana: hay celdas-régimen con ",
+      "referencia NA, sin días válidos o varianza T2M_MAX cero; ejemplos: ",
+      paste(
+        head(paste(
+          hist_ventana_invalida$cell_id,
+          hist_ventana_invalida$es_regeva,
+          hist_ventana_invalida$ventana,
+          sep = "/"
+        ), 5L),
+        collapse = ", "
+      ),
+      call. = FALSE
+    )
+  }
+  ventanas_referencia_pre2021 <- unique(tabla_ventanas[, .(
+    cell_id, es_regeva, ventana, mmdd_inicio, mmdd_fin
+  )])
+  hist_ventana_pre2021 <- merge(
+    ventanas_referencia_pre2021,
+    clima[YEAR >= 2015L & YEAR <= 2020L],
+    by = "cell_id",
+    allow.cartesian = TRUE,
+    sort = FALSE
+  )
+  hist_ventana_pre2021 <- hist_ventana_pre2021[
+    (mmdd_inicio <= mmdd_fin & mmdd >= mmdd_inicio & mmdd <= mmdd_fin) |
+      (mmdd_inicio > mmdd_fin & (mmdd >= mmdd_inicio | mmdd <= mmdd_fin))
+  ]
+  hist_ventana_pre2021 <- hist_ventana_pre2021[, .(
+    n_hist_tmax_validos_pre2021 = sum(is.finite(T2M_MAX)),
+    hist_mean_tmax_win_pre2021 = media_valida(T2M_MAX),
+    hist_sd_tmax_win_pre2021 = sd_valida(T2M_MAX),
+    p90_tmax_pre2021 = percentil_valido(T2M_MAX, 0.90)
+  ), by = .(cell_id, es_regeva, ventana)]
+  hist_ventana_pre2021 <- merge(
+    unique(tabla_ventanas[, .(cell_id, es_regeva, ventana)]),
+    hist_ventana_pre2021,
+    by = c("cell_id", "es_regeva", "ventana"),
+    all.x = TRUE,
+    sort = FALSE
+  )
+  hist_pre2021_invalida <- hist_ventana_pre2021[
+    n_hist_tmax_validos_pre2021 == 0L |
+      !is.finite(hist_mean_tmax_win_pre2021) |
+      !is.finite(hist_sd_tmax_win_pre2021) |
+      hist_sd_tmax_win_pre2021 <= 0 |
+      !is.finite(p90_tmax_pre2021)
+  ]
+  if (nrow(hist_pre2021_invalida) > 0L) {
+    stop(
+      "Referencia climatológica 2015-2020 inválida: hay celdas-régimen ",
+      "con referencia NA, sin días válidos o varianza T2M_MAX cero; ejemplos: ",
+      paste(
+        head(paste(
+          hist_pre2021_invalida$cell_id,
+          hist_pre2021_invalida$es_regeva,
+          hist_pre2021_invalida$ventana,
+          sep = "/"
+        ), 5L),
+        collapse = ", "
+      ),
+      call. = FALSE
+    )
+  }
   daily_hist <- merge(
     clima,
     hist_mes,
@@ -882,6 +989,39 @@ main <- function() {
       all.x = TRUE,
       sort = FALSE
     )
+    seleccion <- merge(
+      seleccion,
+      hist_ventana_pre2021[get("ventana") == ventana_actual],
+      by = c("cell_id", "es_regeva", "ventana"),
+      all.x = TRUE,
+      sort = FALSE
+    )
+    dias_validos_observados <- seleccion[, .(
+      n_dias_tmax_validos = sum(is.finite(T2M_MAX))
+    ), by = .(cell_id, ciclo, es_regeva, ventana)]
+    dias_validos_cero <- merge(
+      unique(tabla_ventanas[get("ventana") == ventana_actual, .(
+        cell_id, ciclo, es_regeva, ventana
+      )]),
+      dias_validos_observados,
+      by = c("cell_id", "ciclo", "es_regeva", "ventana"),
+      all.x = TRUE,
+      sort = FALSE
+    )
+    dias_validos_cero[is.na(n_dias_tmax_validos), n_dias_tmax_validos := 0L]
+    dias_validos_cero <- dias_validos_cero[n_dias_tmax_validos == 0L]
+    if (nrow(dias_validos_cero) > 0L) {
+      stop(
+        "Ventana observada sin días T2M_MAX válidos; ejemplos: ",
+        paste(head(paste(
+          dias_validos_cero$cell_id,
+          dias_validos_cero$ciclo,
+          dias_validos_cero$es_regeva,
+          sep = "/"
+        ), 5L), collapse = ", "),
+        call. = FALSE
+      )
+    }
 
     agregados <- seleccion[, .(
       n_dias = .N,
@@ -896,10 +1036,14 @@ main <- function() {
         NA_real_
       },
       rh_media = media_valida(RH2M),
-      dias_gt_p90 = sum(T2M_MAX > p90_tmax, na.rm = TRUE),
-      dias_gt_p95 = sum(T2M_MAX > p95_tmax, na.rm = TRUE),
+      dias_gt_p90 = sum(is.finite(T2M_MAX) & T2M_MAX > p90_tmax),
+      dias_gt_p95 = sum(is.finite(T2M_MAX) & T2M_MAX > p95_tmax),
+      dias_gt_p90_pre2021 = sum(
+        is.finite(T2M_MAX) & T2M_MAX > p90_tmax_pre2021
+      ),
       prop_gt_p90 = if (sum(is.finite(T2M_MAX)) > 0) {
-        sum(T2M_MAX > p90_tmax, na.rm = TRUE) / sum(is.finite(T2M_MAX))
+        sum(is.finite(T2M_MAX) & T2M_MAX > p90_tmax) /
+          sum(is.finite(T2M_MAX))
       } else {
         NA_real_
       },
@@ -909,7 +1053,10 @@ main <- function() {
       hist_sd_tmax_win = hist_sd_tmax_win[1],
       hist_mean_tmean_win = hist_mean_tmean_win[1],
       p90_tmax = p90_tmax[1],
-      p95_tmax = p95_tmax[1]
+      p95_tmax = p95_tmax[1],
+      hist_mean_tmax_win_pre2021 = hist_mean_tmax_win_pre2021[1],
+      hist_sd_tmax_win_pre2021 = hist_sd_tmax_win_pre2021[1],
+      p90_tmax_pre2021 = p90_tmax_pre2021[1]
     ), by = .(cell_id, ciclo, es_regeva, ventana)]
     if (ventana %in% c("lectivo", "cierre_3m")) {
       bins <- seleccion[, .(
@@ -932,6 +1079,7 @@ main <- function() {
     }
     agregados[, `:=`(
       anom_tmax = tmax_media - hist_mean_tmax_win,
+      anom_tmax_pre2021 = tmax_media - hist_mean_tmax_win_pre2021,
       anom_tmean = tmean_media - hist_mean_tmean_win,
       z_tmax = ifelse(
         is.finite(hist_sd_tmax_win) & hist_sd_tmax_win > 0,
@@ -1047,6 +1195,8 @@ main <- function() {
     "tmax_media_lectivo",
     "anom_tmax_lectivo",
     "dias_gt_p90_lectivo",
+    "anom_tmax_pre2021_lectivo",
+    "dias_gt_p90_pre2021_lectivo",
     "tmax_media_cierre_3m"
   )
   resultados_within <- list()
@@ -1083,6 +1233,35 @@ main <- function() {
     sep = ""
   )
   print(resumen_within[order(variable, regimen)])
+  variacion_requerida <- merge(
+    data.table::CJ(
+      regimen = unique(panel_climatico$regimen),
+      variable = c("anom_tmax_lectivo", "dias_gt_p90_lectivo"),
+      unique = TRUE
+    ),
+    resumen_within[
+      variable %in% c("anom_tmax_lectivo", "dias_gt_p90_lectivo"),
+      .(regimen, variable, celdas_con_variacion, media_sd_within, mediana_sd_within)
+    ],
+    by = c("regimen", "variable"),
+    all.x = TRUE,
+    sort = FALSE
+  )
+  variacion_faltante <- variacion_requerida[
+    is.na(celdas_con_variacion) | celdas_con_variacion == 0L
+  ]
+  if (nrow(variacion_faltante) > 0L) {
+    stop(
+      "No hay variación válida entre ciclos para ",
+      paste(
+        paste(variacion_faltante$variable, variacion_faltante$regimen, sep = " / "),
+        collapse = ", "
+      ),
+      call. = FALSE
+    )
+  }
+  cat("\nConteo de celdas con variación válida en indicadores principales:\n")
+  print(variacion_requerida[order(variable, regimen)])
 
   archivo_base_rds <- file.path(bases_dir, "base_maestra_bachillerato.rds")
   archivo_base_csv <- file.path(bases_dir, "base_maestra_bachillerato.csv")

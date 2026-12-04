@@ -1,0 +1,12 @@
+JUSTIFICACIÓN ESTADÍSTICA Y COBERTURA DE RESULTADOS
+
+M4 es la proyección lineal condicional no ponderada en la muestra analítica observada (N=37028).
+M5 es la proyección lineal condicional ponderada por fex_inev; su interpretación poblacional depende de la validez de los factores de expansión y del diseño de INEVAL.
+M4 y M5 mantienen outcome, regresores, efectos fijos y observaciones; se presentan juntos y no se seleccionan por valor p. No son efectos causales.
+Dependencia: errores agrupados por 64 celdas climáticas; sensibilidad con 160 cantones y 25 provincias.
+Diseño público: los cuatro microdatos y diccionarios contienen factores de expansión, pero no estratos ni UPM/PSU/conglomerados explícitos; no es posible reconstruir un svydesign.
+Sensibilidad de pocos clústeres: wild cluster restricted-t con pesos Rademacher y 9.999 repeticiones para M4, agrupado en 25 provincias; los coeficientes coinciden con M4 y la prueba bootstrap complementa la inferencia agrupada usual.
+Valores p wild-bootstrap: anomalía de temperatura máxima=0.6735; días sobre p90=0.4102; 24 grados de libertad de referencia.
+Puntajes agregados icn e ies: 0 y 0 observaciones, respectivamente; no estimables por ausencia estructural en la desagregación curricular.
+Los seis puntajes específicos cuentan con cobertura completa en 24 de 24 celdas puntaje-ciclo. Se presentan como resultados exploratorios sin ponderar porque la base armonizada no dispone de factores de expansión específicos para ellos.
+Tablas detalladas: cobertura_subdominios.csv y diagnostico_subdominios.csv.

@@ -4,6 +4,7 @@ project:
   execute-dir: project
   resources:
     - resultados/figuras/*.png
+    - resultados/tablas/*.csv
 
 book:
   title: "Calor y desempeño educativo en Ecuador"

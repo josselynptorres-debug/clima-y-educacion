@@ -14,6 +14,9 @@ if (!file.exists(archivo_resumen)) {
 resumen_manuscrito <- readRDS(archivo_resumen)
 metadatos <- resumen_manuscrito$metadatos
 disponibilidad <- as.data.frame(resumen_manuscrito$disponibilidad_puntajes)
+diagnostico_puntajes <- as.data.frame(
+  resumen_manuscrito$diagnostico_subdominios
+)
 n_ciencias <- disponibilidad$n_observado[disponibilidad$variable == "icn"]
 n_sociales <- disponibilidad$n_observado[disponibilidad$variable == "ies"]
 ```
@@ -128,6 +131,16 @@ knitr::kable(
 )
 ```
 
+**Nota metodológica uniforme:** las tablas describen ubicaciones asignadas
+en una grilla NASA POWER y distancias en kilómetros. No contienen
+ponderadores, efectos fijos ni inferencia; los denominadores son estudiantes
+o establecimientos con clasificación geográfica disponible.
+
+**Nota metodológica uniforme:** tablas de precisión espacial sin estimación
+econométrica ni ponderadores; las unidades son estudiantes, establecimientos,
+porcentajes y kilómetros. La dependencia geográfica se refiere a 64 celdas,
+160 cantones y 25 provincias.
+
 ## Información climática y exposiciones
 
 Las fechas oficiales o aproximadas de aplicación se mantienen en
@@ -147,6 +160,21 @@ knitr::kable(
   col.names = c("Ciclo", "Régimen", "Inicio", "Fin", "Estatus", "Fuente")
 )
 ```
+
+**Nota metodológica uniforme:** fechas institucionales agregadas por ciclo y
+régimen; no representan la fecha individual de aplicación ni participan como
+ponderadores, resultados ni efectos fijos.
+
+Las fechas agregadas describen la ventana institucional, no el día en que
+rindió la evaluación cada estudiante. Para Sierra-Amazonía 2023-2024, el
+cronograma de planificación señala del 1 al 17 de mayo de 2024, mientras que
+la rendición de cuentas de INEVAL informa un cierre que se extendió hasta el
+18 de junio; se adopta esta última fecha como cierre institucional documentado.
+Para Sierra-Amazonía 2024-2025, la planificación llegaba al 22 de mayo de
+2025, pero una extensión oficial llevó el cierre al 30 de mayo; se usa el 30
+de mayo. Los microdatos no permiten identificar qué fecha corresponde a cada
+alumno. Estas discrepancias y la decisión de corte quedan registradas en la
+columna `fuente` de `data/fechas_aplicacion_sest.csv`.
 
 La ventana lectiva principal comienza en mayo para Costa-Galápagos y en
 septiembre para Sierra-Amazonía, y termina en la fecha exacta de fin de
@@ -197,15 +225,16 @@ atribuir una interpretación causal.
 ## Resultados educativos y controles
 
 Los resultados principales son puntajes estandarizados dentro de cada ciclo
-para el puntaje global y las áreas con resultados observados. Los controles
+para el puntaje global, Matemáticas y Lengua y Literatura. Los controles
 individuales e institucionales incluyen sexo, edad, área urbana o rural y
 sostenimiento. Los modelos ponderados utilizan los factores de expansión
-INEVAL correspondientes a cada resultado.
+INEVAL correspondientes a esos resultados principales.
 
-En la extracción actual hay `r n_ciencias` puntajes observados de Ciencias
-Naturales y `r n_sociales` de Estudios Sociales. En consecuencia, esos dos
-resultados no permiten estimar modelos en esta ejecución; la interpretación
-empírica se limita a los resultados con puntajes disponibles.
+En la extracción actual hay `r n_ciencias` puntajes observados agregados de
+Ciencias Naturales (`icn`) y `r n_sociales` de Estudios Sociales (`ies`). La
+base sí conserva resultados específicos de Física, Química, Biología, Historia,
+Filosofía y Educación para la Ciudadanía; estos se tratan como resultados
+secundarios exploratorios.
 
 ## Especificación econométrica
 
@@ -220,22 +249,27 @@ encuentra en `scripts/04_modelos_econometricos.R`.
 En los modelos principales, M4 utiliza como resultado el puntaje global
 estandarizado dentro del ciclo y controla por sexo, edad y su cuadrado, área,
 sostenimiento, precipitación media y su cuadrado, y humedad relativa. Incluye
-efectos fijos de celda y de combinación ciclo-régimen. M4 es una estimación
-sin ponderar dirigida a la asociación promedio condicional dentro de los
-estudiantes analíticos observados.
+efectos fijos de celda y de combinación ciclo-régimen. Formalmente, M4 es la
+proyección lineal condicional no ponderada que minimiza la suma de residuos
+cuadráticos en la muestra analítica observada; su estimando describe la
+asociación condicional para esos estudiantes, no para una población expandida.
 
-M5 conserva exactamente el mismo outcome, controles y efectos fijos, pero
-aplica el factor de expansión correspondiente al puntaje de INEVAL. Su
-estimando es la asociación promedio condicional reponderada hacia la población
-representada por el diseño muestral de INEVAL. Por ello, M4 describe el patrón
-de la muestra analítica y M5 busca describir la población objetivo; no existe
-un resultado “verdadero” seleccionado por significancia estadística.
+M5 conserva la misma muestra, outcome, controles y efectos fijos, pero estima
+la proyección lineal ponderada por el factor de expansión `fex_inev` de INEVAL.
+Equivale a minimizar la suma de residuos cuadráticos ponderada. Si los factores
+representan correctamente el diseño muestral y la población cubierta, M5
+aproxima la asociación condicional en la población representada por ese diseño.
+No elimina sesgo por variables omitidas ni identifica un efecto causal; su
+interpretación poblacional depende de la validez de los pesos y de la cobertura
+de la encuesta.
 
-M4 y M5 se presentan lado a lado como especificaciones de referencia. Las
-diferencias pueden indicar heterogeneidad de composición muestral, respuesta
-desigual a la selección y errores de cobertura. No se elige una estimación
-sustantivamente preferida por el p-valor; se compara magnitud, dirección,
-intervalos y estabilidad entre especificaciones.
+M4 y M5 se presentan lado a lado como especificaciones de referencia, no como
+modelos rivales entre los que se elige por significancia estadística. Sus
+diferencias pueden surgir porque los pesos cambian la contribución relativa de
+estudiantes con distintas probabilidades de selección, composición, resultados
+o exposiciones. Se comparan magnitud, dirección e intervalos de confianza; un
+cambio de valor p no constituye por sí solo evidencia para preferir una
+especificación.
 
 Los efectos fijos y los controles reducen algunas fuentes de confusión, pero
 no convierten por sí solos las asociaciones estimadas en efectos causales. La
@@ -252,6 +286,56 @@ una malla gruesa y los estudiantes se agrupan por áreas administrativas, el
 agrupamiento por celdas no elimina toda correlación espacial; los clústeres
 alternativos permiten evaluar esa sensibilidad sin confundir número de
 observaciones individuales con número efectivo de grupos independientes.
+El modelo nacional utiliza los mismos 64 clústeres para M4 y M5; cantón y
+provincia son alternativas de agrupamiento, no unidades que se suman a las
+celdas ni observaciones adicionales.
+
+La revisión de encabezados y diccionarios públicos de SEST22–SEST25 identifica
+factores de expansión (`fex_*`), pero no variables explícitas de estrato,
+unidad primaria de muestreo (UPM/PSU) o conglomerado. En consecuencia, los
+microdatos disponibles no permiten reconstruir un `svydesign` ni calcular
+errores estándar basados en el diseño muestral completo. M5 usa los factores
+publicados para ponderar la estimación puntual; la inferencia reportada sigue
+la agrupación espacial descrita arriba y no debe interpretarse como inferencia
+de encuesta.
+
+Como sensibilidad al número limitado de grupos, se implementa para M4 un
+wild cluster restricted-t agrupado por las 25 provincias, con pesos
+Rademacher, hipótesis nula impuesta y 9.999 repeticiones
+[@cameron2008bootstrap]. El estadístico se studentiza con una varianza
+agrupada por provincia y usa 24 grados de libertad como referencia de pequeña
+muestra; la exposición y el resultado se residualizan respecto a los controles
+y efectos fijos antes del bootstrap. Una comprobación FWL exige que la
+estimación puntual reproduzca el coeficiente M4. El valor p bootstrap se
+presenta junto a la inferencia agrupada por celda, sin sustituir el estimando
+ni convertir el diseño observacional en causal. Veinticinco provincias siguen
+siendo un número modesto de clústeres y los resultados se interpretan con
+cautela.
+
+```{r auditoria-diseno-muestral, echo=FALSE}
+auditoria_diseno <- as.data.frame(
+  resumen_manuscrito$auditoria_diseno_muestral
+)
+knitr::kable(
+  auditoria_diseno[
+    ,
+    c(
+      "ciclo", "variables_diseno_microdatos", "ponderadores_publicados",
+      "variables_diseno_diccionario"
+    )
+  ],
+  col.names = c(
+    "Microdato", "Estrato/UPM/PSU/conglomerado en encabezado",
+    "Factores de expansión", "Diseño descrito en diccionario"
+  ),
+  caption = "Variables de diseño muestral publicadas por ciclo"
+)
+```
+
+**Nota metodológica uniforme:** auditoría de metadatos de diseño y factores
+de expansión en SEST22–SEST25; no existen estratos, UPM/PSU ni conglomerados
+explícitos. La unidad de análisis sigue siendo el estudiante y no se aplica
+una inferencia basada en `svydesign`.
 
 ## Cobertura de puntajes por asignatura
 
@@ -260,28 +344,65 @@ cobertura_subdominios <- read.csv(
   file.path("resultados", "tablas", "cobertura_subdominios.csv"),
   check.names = FALSE
 )
+columnas_cobertura <- c(
+  "ciclo", "variable", "etiqueta", "validos", "faltantes",
+  "pct_validos", "factor_expansion", "ponderador_positivo"
+)
 knitr::kable(
-  cobertura_subdominios,
-  caption = "Valores válidos y faltantes por puntaje y ciclo",
-  col.names = c("Ciclo", "Variable", "Observados", "Faltantes")
+  cobertura_subdominios[, columnas_cobertura],
+  caption = "Valores válidos, faltantes y ponderadores por puntaje y ciclo",
+  col.names = c(
+    "Ciclo", "Código", "Puntaje", "Válidos", "NA",
+    "Válidos (%)", "Factor de expansión", "Pesos positivos"
+  )
 )
 ```
 
-En la estructura curricular disponible, `icn` e `ies` no representan puntajes
-de 3.º de Bachillerato como áreas simples; corresponden a agregado o
-desagregación según las pruebas. En esta extracción su cobertura es cero en
-todos los ciclos. En contraste, los subdominios específicos muestran cobertura
-equivalente a los puntajes evaluados disponibles: Física (`ifis`), Química
-(`iqui`), Biología (`ibio`), Historia (`ihis`), Filosofía (`ifil`) y Educación
-para la Ciudadanía (`ied`) deben auditarse antes de usarse como resultados
-secundarios por estabilidad y significado curricular. La suficiencia observada
-no reemplaza una prueba de consistencia del instrumento ni una decisión previa
-sobre el multiplicidad de pruebas.
+**Nota metodológica uniforme:** conteos por estudiante y ciclo sobre 37.028
+observaciones nacionales; `inev`, `imat` e `ilyl` usan factores INEVAL
+correspondientes, mientras que los subdominios específicos no tienen
+ponderadores publicados. La tabla no estima asociaciones ni aplica clústeres.
 
-El análisis principal se restringe formalmente a `inev`, `imat` e `ilyl`
-porque son los puntajes globales y de materias principales con cobertura
-documentada en los cuatro ciclos y una interpretación curricular estable.
-`ifis`, `iqui`, `ibio`, `ihis`, `ifil` e `ied` pueden presentarse como
-resultados secundarios solo si conservan reglas de validez y ponderadores
-apropiados en cada ciclo. Los puntajes `icn` e `ies` no se estiman ni
-interpretan con cero observaciones.
+```{r diagnostico-curricular, echo=FALSE}
+knitr::kable(
+  diagnostico_puntajes[
+    ,
+    c(
+      "variable", "etiqueta", "validos_total", "faltantes_total",
+      "ciclos_cobertura_completa", "factor_expansion",
+      "diagnostico_curricular", "decision_analitica"
+    )
+  ],
+  col.names = c(
+    "Código", "Puntaje", "Válidos", "NA",
+    "Ciclos completos", "Ponderador", "Diagnóstico curricular",
+    "Decisión analítica"
+  ),
+  caption = "Diagnóstico curricular y decisión de inclusión por puntaje"
+)
+```
+
+**Nota metodológica uniforme:** cobertura total por puntaje y ciclo,
+expresada en número y porcentaje de valores válidos. Ninguna fila constituye
+una estimación econométrica; no hay efectos fijos ni errores agrupados.
+
+`icn` e `ies` tienen cero valores válidos y tantos faltantes como estudiantes
+en cada ciclo: no es pérdida aleatoria de registros. En 3.º de Bachillerato,
+Ciencias Naturales se reporta desagregada en Física (`ifis`), Química (`iqui`)
+y Biología (`ibio`); Estudios Sociales se desagrega en Historia (`ihis`),
+Filosofía (`ifil`) y Educación para la Ciudadanía (`ied`). Por ello, no se
+estiman los agregados `icn` e `ies`.
+
+Los seis puntajes específicos cuentan con 37.028 observaciones válidas en cada
+ciclo (100% de la muestra analítica) y se estiman como resultados secundarios
+exploratorios sin ponderar. La base armonizada no contiene factores de expansión
+específicos para esos seis resultados; no se les atribuye un estimando
+poblacional M5. La cobertura completa permite estimarlos, pero no demuestra por
+sí sola comparabilidad psicométrica entre ciclos. Se interpretan con cautela y
+como una familia exploratoria, no como resultados confirmatorios independientes.
+
+El análisis principal se restringe formalmente a `inev`, `imat` e `ilyl`: son
+los puntajes globales/áreas principales disponibles en todos los ciclos y
+cuentan con factores de expansión específicos (`fex_inev`, `fex_imat` y
+`fex_ilyl`). Esta decisión mantiene comparabilidad del estimando principal y
+permite presentar M4 y M5 para los tres resultados.

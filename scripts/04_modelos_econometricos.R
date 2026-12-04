@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 
-paquetes <- c("data.table", "dplyr", "fixest", "broom")
+paquetes <- c("data.table", "dplyr", "fixest", "broom", "readxl")
 faltan_paquetes <- paquetes[
   !vapply(paquetes, requireNamespace, logical(1), quietly = TRUE)
 ]
@@ -20,6 +20,7 @@ suppressPackageStartupMessages({
   library(dplyr)
   library(fixest)
   library(broom)
+  library(readxl)
 })
 
 find_project_root <- function() {
@@ -137,9 +138,179 @@ main <- function() {
   datos <- data.table::as.data.table(readRDS(archivo_base))
   cat("\nFilas de entrada: ", nrow(datos), "\n", sep = "")
 
+  bases_dir <- file.path(raiz, "bases")
+  periodos_micro <- c("SEST22", "SEST23", "SEST24", "SEST25")
+  patron_diseno <- paste0(
+    "(?i)estrat|strata|(^|[^[:alnum:]])upm([^[:alnum:]]|$)|",
+    "(^|[^[:alnum:]])psu([^[:alnum:]]|$)|conglomer|unidad.?primaria|",
+    "primary.?sampling|sampling.?unit"
+  )
+  auditar_periodo <- function(periodo) {
+    microdatos <- list.files(
+      bases_dir,
+      pattern = paste0("^", periodo, ".*Micro.*\\.csv$"),
+      full.names = TRUE,
+      ignore.case = TRUE
+    )
+    diccionarios <- list.files(
+      bases_dir,
+      pattern = paste0("^", periodo, ".*diccionario.*\\.xlsx$"),
+      full.names = TRUE,
+      ignore.case = TRUE
+    )
+    if (length(microdatos) != 1L || length(diccionarios) != 1L) {
+      stop(
+        "Se requiere un microdato CSV y un diccionario XLSX para ", periodo,
+        "; encontrados: microdatos=", length(microdatos),
+        ", diccionarios=", length(diccionarios), ".",
+        call. = FALSE
+      )
+    }
+    columnas <- names(data.table::fread(
+      microdatos,
+      nrows = 0L,
+      showProgress = FALSE
+    ))
+    diseno_csv <- grep(
+      patron_diseno, columnas, value = TRUE, ignore.case = TRUE, perl = TRUE
+    )
+    ponderadores <- grep(
+      "(^fex|fexp|factor.*expan|ponderador|peso)",
+      columnas,
+      value = TRUE,
+      ignore.case = TRUE,
+      perl = TRUE
+    )
+    diseno_diccionario <- character()
+    for (hoja in readxl::excel_sheets(diccionarios)) {
+      dic <- readxl::read_excel(
+        diccionarios,
+        sheet = hoja,
+        col_types = "text",
+        .name_repair = "unique_quiet"
+      )
+      if (nrow(dic) == 0L || ncol(dic) == 0L) {
+        next
+      }
+      matriz <- as.matrix(dic)
+      filas <- apply(matriz, 1L, function(fila) {
+        any(grepl(
+          patron_diseno,
+          fila[!is.na(fila)],
+          ignore.case = TRUE,
+          perl = TRUE
+        ))
+      })
+      if (any(filas)) {
+        diseno_diccionario <- c(
+          diseno_diccionario,
+          as.character(matriz[filas, 1L])
+        )
+      }
+    }
+    data.table::data.table(
+      ciclo = periodo,
+      archivo_microdatos = basename(microdatos),
+      n_columnas_microdatos = length(columnas),
+      variables_diseno_microdatos = paste(diseno_csv, collapse = "; "),
+      ponderadores_publicados = paste(ponderadores, collapse = "; "),
+      variables_diseno_diccionario = paste(
+        unique(diseno_diccionario), collapse = "; "
+      )
+    )
+  }
+  auditoria_diseno_muestral <- data.table::rbindlist(
+    lapply(periodos_micro, auditar_periodo),
+    use.names = TRUE,
+    fill = TRUE
+  )
+  data.table::fwrite(
+    auditoria_diseno_muestral,
+    file.path(dir_tablas, "auditoria_diseno_muestral.csv"),
+    na = "NA"
+  )
+  cat("\nAuditoría de diseño muestral en microdatos y diccionarios públicos:\n")
+  print(auditoria_diseno_muestral)
+  if (!any(nzchar(auditoria_diseno_muestral$variables_diseno_microdatos)) &&
+      !any(nzchar(auditoria_diseno_muestral$variables_diseno_diccionario))) {
+    cat(
+      "No se identificaron estratos ni UPM/PSU/conglomerados explícitos; ",
+      "los diccionarios publican factores de expansión fex_*.\n",
+      sep = ""
+    )
+  }
+
   variables_puntaje_auditoria <- c(
     "inev", "imat", "ilyl", "icn", "ies",
     "ifis", "iqui", "ibio", "ihis", "ifil", "ied"
+  )
+  etiquetas_puntajes <- c(
+    inev = "Puntaje global",
+    imat = "Matemáticas",
+    ilyl = "Lengua y Literatura",
+    icn = "Ciencias Naturales",
+    ies = "Estudios Sociales",
+    ifis = "Física",
+    iqui = "Química",
+    ibio = "Biología",
+    ihis = "Historia",
+    ifil = "Filosofía",
+    ied = "Educación para la Ciudadanía"
+  )
+  ponderadores_puntajes <- c(
+    inev = "fex_inev",
+    imat = "fex_imat",
+    ilyl = "fex_ilyl",
+    icn = "fex_icn",
+    ies = "fex_ies",
+    ifis = NA_character_,
+    iqui = NA_character_,
+    ibio = NA_character_,
+    ihis = NA_character_,
+    ifil = NA_character_,
+    ied = NA_character_
+  )
+  diagnosticos_curriculares <- c(
+    icn = paste(
+      "Puntaje agregado no reportado en 3.º de Bachillerato; Ciencias",
+      "Naturales se presenta desagregada en Física, Química y Biología."
+    ),
+    ies = paste(
+      "Puntaje agregado no reportado en 3.º de Bachillerato; Estudios",
+      "Sociales se presenta desagregado en Historia, Filosofía y",
+      "Educación para la Ciudadanía."
+    )
+  )
+  decisiones_puntajes <- c(
+    inev = "Resultado principal; factor de expansión específico disponible.",
+    imat = "Resultado principal; factor de expansión específico disponible.",
+    ilyl = "Resultado principal; factor de expansión específico disponible.",
+    icn = "No estimar: ausencia estructural del puntaje agregado.",
+    ies = "No estimar: ausencia estructural del puntaje agregado.",
+    ifis = paste(
+      "Resultado secundario exploratorio estimado sin ponderar; no hay factor",
+      "de expansión específico en la base armonizada."
+    ),
+    iqui = paste(
+      "Resultado secundario exploratorio estimado sin ponderar; no hay factor",
+      "de expansión específico en la base armonizada."
+    ),
+    ibio = paste(
+      "Resultado secundario exploratorio estimado sin ponderar; no hay factor",
+      "de expansión específico en la base armonizada."
+    ),
+    ihis = paste(
+      "Resultado secundario exploratorio estimado sin ponderar; no hay factor",
+      "de expansión específico en la base armonizada."
+    ),
+    ifil = paste(
+      "Resultado secundario exploratorio estimado sin ponderar; no hay factor",
+      "de expansión específico en la base armonizada."
+    ),
+    ied = paste(
+      "Resultado secundario exploratorio estimado sin ponderar; no hay factor",
+      "de expansión específico en la base armonizada."
+    )
   )
   faltantes_auditoria <- setdiff(
     variables_puntaje_auditoria,
@@ -155,15 +326,53 @@ main <- function() {
   auditoria_puntajes <- data.table::rbindlist(lapply(
     variables_puntaje_auditoria,
     function(variable) {
+      ponderador <- unname(ponderadores_puntajes[variable])
+      ponderador_disponible <- !is.na(ponderador) &&
+        ponderador %in% names(datos)
+      diagnostico_curricular <- unname(
+        diagnosticos_curriculares[variable]
+      )
+      if (is.na(diagnostico_curricular)) {
+        diagnostico_curricular <- "Puntaje registrado en la base armonizada."
+      }
       datos[, .(
         variable = variable,
+        etiqueta = unname(etiquetas_puntajes[variable]),
         validos = sum(is.finite(get(variable))),
         faltantes = sum(!is.finite(get(variable))),
-        pct_validos = 100 * sum(is.finite(get(variable))) / .N
-      ), by = ciclo]
+        pct_validos = 100 * sum(is.finite(get(variable))) / .N,
+        factor_expansion = if (ponderador_disponible) {
+          ponderador
+        } else {
+          "No disponible"
+        },
+        ponderador_positivo = if (ponderador_disponible) {
+          sum(is.finite(get(ponderador)) & get(ponderador) > 0)
+        } else {
+          NA_integer_
+        },
+        diagnostico_curricular = diagnostico_curricular,
+        decision_analitica = unname(decisiones_puntajes[variable])
+      ), by = .(ciclo = as.character(ciclo))]
     }
   ))
   data.table::setorder(auditoria_puntajes, variable, ciclo)
+  diagnostico_subdominios <- auditoria_puntajes[, .(
+    ciclos_evaluados = .N,
+    ciclos_cobertura_completa = sum(pct_validos == 100),
+    validos_total = sum(validos),
+    faltantes_total = sum(faltantes),
+    pct_validos_total = 100 * sum(validos) / sum(validos + faltantes),
+    factor_expansion = factor_expansion[1],
+    ponderador_positivo_total = if (all(is.na(ponderador_positivo))) {
+      NA_real_
+    } else {
+      as.numeric(sum(ponderador_positivo, na.rm = TRUE))
+    },
+    diagnostico_curricular = diagnostico_curricular[1],
+    decision_analitica = decision_analitica[1]
+  ), by = .(variable, etiqueta)]
+  data.table::setorder(diagnostico_subdominios, variable)
   archivo_cobertura <- file.path(
     raiz,
     "resultados", "tablas", "cobertura_subdominios.csv"
@@ -174,10 +383,19 @@ main <- function() {
     archivo_cobertura,
     na = "NA"
   )
+  data.table::fwrite(
+    diagnostico_subdominios,
+    file.path(raiz, "resultados", "tablas", "diagnostico_subdominios.csv"),
+    na = "NA"
+  )
   cat("\nCobertura de subdominios por ciclo:\n")
   print(auditoria_puntajes)
+  cat("\nDiagnóstico curricular y decisión analítica por puntaje:\n")
+  print(diagnostico_subdominios)
 
-  outcomes_raw <- c("inev", "imat", "ilyl", "icn", "ies")
+  resultados_principales <- c("inev", "imat", "ilyl")
+  resultados_secundarios <- c("ifis", "iqui", "ibio", "ihis", "ifil", "ied")
+  outcomes_raw <- c(resultados_principales, resultados_secundarios)
   exigidas <- c(
     outcomes_raw, "ciclo", "regimen", "es_regeva", "edad", "tp_sexo",
     "tp_area", "sostenimiento", "fex_inev", "fex_imat", "fex_ilyl",
@@ -187,6 +405,7 @@ main <- function() {
   exigir_columnas(datos, exigidas, "bases/base_maestra_bachillerato.rds")
   variables_clima_requeridas <- c(
     "anom_tmax_lectivo", "anom_tmean_lectivo",
+    "anom_tmax_pre2021_lectivo", "dias_gt_p90_pre2021_lectivo",
     "dias_gt_p90_lectivo", "dias_gt_p95_lectivo", "dias_gt_30_lectivo",
     "dias_gt_p90_cierre_3m", "dias_gt_p95_cierre_3m", "dias_gt_30_cierre_3m",
     "dias_gt_p90_cierre_2m", "dias_gt_p95_cierre_2m", "dias_gt_30_cierre_2m",
@@ -232,6 +451,8 @@ main <- function() {
       datos[, (destino) := get(origen) / 10]
     }
   }
+  datos[, dias_p90_pre2021_10_lectivo :=
+    dias_gt_p90_pre2021_lectivo / 10]
   datos[, sostenimiento_codigo := as.character(sostenimiento)]
   niveles_sostenimiento <- c("Particular", "Municipal", "Fiscomisional", "Fiscal")
   datos[, sostenimiento := etiqueta_factor(
@@ -337,7 +558,9 @@ main <- function() {
   modelos <- list()
   modelos_no_estimables <- list()
   metadatos <- list()
+  diagnosticos_muestra_regimen <- list()
   tidy_modelos <- list()
+  inferencia_wildcluster_provincia <- list()
   grupos_etable <- list()
   registrar_grupo_etable <- function(nombre, ids) {
     ids <- ids[ids %in% names(modelos)]
@@ -366,6 +589,133 @@ main <- function() {
       sep = " + "
     )
   }
+  wild_cluster_test <- function(
+    muestra,
+    outcome,
+    rhs,
+    exposicion,
+    fe,
+    cluster,
+    estimate,
+    B = 9999L,
+    seed = 2026L
+  ) {
+    regresores_restringidos <- setdiff(
+      strsplit(rhs, " + ", fixed = TRUE)[[1]],
+      exposicion
+    )
+    if (length(regresores_restringidos) == 0L) {
+      regresores_restringidos <- "1"
+    }
+    rhs_restringido <- paste(regresores_restringidos, collapse = " + ")
+    ajuste_nulo <- fixest::feols(
+      stats::as.formula(paste(outcome, "~", rhs_restringido, "|", fe)),
+      data = muestra
+    )
+    ajuste_exposicion <- fixest::feols(
+      stats::as.formula(paste(exposicion, "~", rhs_restringido, "|", fe)),
+      data = muestra
+    )
+    residuo_nulo <- as.numeric(stats::residuals(ajuste_nulo))
+    exposicion_residual <- as.numeric(stats::residuals(ajuste_exposicion))
+    if (
+      length(residuo_nulo) != nrow(muestra) ||
+        length(exposicion_residual) != nrow(muestra) ||
+        any(!is.finite(residuo_nulo)) ||
+        any(!is.finite(exposicion_residual))
+    ) {
+      stop(
+        "No se pudieron residualizar outcome y exposición para el wild ",
+        "cluster bootstrap provincial.",
+        call. = FALSE
+      )
+    }
+    grupos <- split(
+      seq_len(nrow(muestra)),
+      as.integer(factor(muestra[[cluster]]))
+    )
+    n_grupos <- length(grupos)
+    if (n_grupos != 25L) {
+      stop(
+        "El wild cluster bootstrap requiere 25 provincias observadas; hay ",
+        n_grupos, ".",
+        call. = FALSE
+      )
+    }
+    numerador_cluster_nulo <- vapply(
+      grupos,
+      function(indice) {
+        sum(exposicion_residual[indice] * residuo_nulo[indice])
+      },
+      numeric(1)
+    )
+    informacion_cluster <- vapply(
+      grupos,
+      function(indice) sum(exposicion_residual[indice]^2),
+      numeric(1)
+    )
+    denominador <- sum(informacion_cluster)
+    if (!is.finite(denominador) || denominador <= 0) {
+      stop(
+        "La exposición no tiene variación residual para el wild cluster ",
+        "bootstrap provincial.",
+        call. = FALSE
+      )
+    }
+    estimate_fwl <- sum(numerador_cluster_nulo) / denominador
+    if (abs(estimate_fwl - estimate) > 1e-7) {
+      stop(
+        "La estimación FWL no reproduce el coeficiente M4 antes del wild ",
+        "cluster bootstrap.",
+        call. = FALSE
+      )
+    }
+    score_observado <- numerador_cluster_nulo -
+      estimate_fwl * informacion_cluster
+    ajuste_grupos <- n_grupos / (n_grupos - 1)
+    std_error_cluster <- sqrt(
+      ajuste_grupos * sum(score_observado^2) / denominador^2
+    )
+    if (!is.finite(std_error_cluster) || std_error_cluster <= 0) {
+      stop(
+        "El error estándar agrupado por provincia no es válido.",
+        call. = FALSE
+      )
+    }
+    statistic <- estimate_fwl / std_error_cluster
+    set.seed(seed)
+    signos <- matrix(
+      sample(c(-1, 1), B * n_grupos, replace = TRUE),
+      nrow = B,
+      ncol = n_grupos
+    )
+    numerador_bootstrap <- as.vector(signos %*% numerador_cluster_nulo)
+    beta_bootstrap <- numerador_bootstrap / denominador
+    score_bootstrap <- signos * rep(
+      numerador_cluster_nulo,
+      each = B
+    ) - beta_bootstrap %o% informacion_cluster
+    se_bootstrap <- sqrt(
+      ajuste_grupos * rowSums(score_bootstrap^2) / denominador^2
+    )
+    t_bootstrap <- beta_bootstrap / se_bootstrap
+    p_bootstrap <- (
+      1 + sum(abs(t_bootstrap[is.finite(t_bootstrap)]) >= abs(statistic))
+    ) / (B + 1)
+    data.table::data.table(
+      term = exposicion,
+      estimate = estimate_fwl,
+      std.error = std_error_cluster,
+      statistic = statistic,
+      df_clusters = n_grupos - 1L,
+      p.value = p_bootstrap,
+      N = nrow(muestra),
+      n_clusters = n_grupos,
+      bootstrap_repeticiones = B,
+      bootstrap = "wild cluster restricted-t, Rademacher",
+      seed = seed
+    )
+  }
   ajustar <- function(
     id,
     bloque,
@@ -375,7 +725,9 @@ main <- function() {
     rhs,
     fe = "cell_id + ciclo_regimen",
     cluster = "cell_id",
-    peso = NULL
+    peso = NULL,
+    diagnosticar_regimen = FALSE,
+    exposicion_diagnostico = NULL
   ) {
     if (id %in% names(modelos)) {
       stop("Identificador de modelo duplicado: ", id, call. = FALSE)
@@ -450,6 +802,67 @@ main <- function() {
       cat("  ", id, ": ", motivo, "\n", sep = "")
       return(invisible(id))
     }
+    if (diagnosticar_regimen) {
+      if (is.null(exposicion_diagnostico) ||
+          !exposicion_diagnostico %in% names(muestra_modelo)) {
+        stop(
+          "El modelo ", id,
+          " requiere una exposición válida para diagnosticar regímenes.",
+          call. = FALSE
+        )
+      }
+      diagnostico_regimen <- muestra_modelo[, .(
+        N = .N,
+        n_celdas = data.table::uniqueN(cell_id),
+        n_ciclos = data.table::uniqueN(ciclo),
+        sd_exposicion = sd_segura(get(exposicion_diagnostico))
+      ), by = .(regimen = as.character(regimen))]
+      variacion_por_celda <- muestra_modelo[, .(
+        sd_exposicion_celda = sd_segura(get(exposicion_diagnostico))
+      ), by = .(regimen = as.character(regimen), cell_id)]
+      variacion_regimen <- variacion_por_celda[, .(
+        celdas_evaluadas = .N,
+        celdas_con_variacion = sum(
+          is.finite(sd_exposicion_celda) & sd_exposicion_celda > 0
+        )
+      ), by = "regimen"]
+      diagnostico_regimen <- merge(
+        data.table::data.table(
+          regimen = sort(unique(as.character(datos$regimen)))
+        ),
+        diagnostico_regimen,
+        by = "regimen",
+        all.x = TRUE,
+        sort = FALSE
+      )
+      diagnostico_regimen <- merge(
+        diagnostico_regimen,
+        variacion_regimen,
+        by = "regimen",
+        all.x = TRUE,
+        sort = FALSE
+      )
+      diagnostico_regimen[, model_id := id]
+      diagnostico_regimen[, exposicion := exposicion_diagnostico]
+      if (any(
+        is.na(diagnostico_regimen$N) |
+          diagnostico_regimen$N == 0L |
+          is.na(diagnostico_regimen$n_celdas) |
+          diagnostico_regimen$n_celdas == 0L |
+          !is.finite(diagnostico_regimen$sd_exposicion) |
+          diagnostico_regimen$sd_exposicion <= 0 |
+          is.na(diagnostico_regimen$celdas_con_variacion) |
+          diagnostico_regimen$celdas_con_variacion == 0L
+      )) {
+        stop(
+          "El modelo ", id,
+          " no tiene observaciones y variación within-celda positivas ",
+          "en ambos regímenes.",
+          call. = FALSE
+        )
+      }
+      diagnosticos_muestra_regimen[[id]] <<- diagnostico_regimen
+    }
     n_clusters <- data.table::uniqueN(muestra_modelo[[cluster]])
     if (n_clusters < 2) {
       stop("El modelo ", id, " tiene menos de 2 clústeres.", call. = FALSE)
@@ -486,6 +899,38 @@ main <- function() {
     r2_within <- as.numeric(fixest::fitstat(
       ajuste, "wr2", simplify = TRUE
     ))[1]
+    if (startsWith(id, "E_R6_cluster_dpa_prov_")) {
+      if (!is.null(peso) || n_clusters != 25L ||
+          !identical(fe, "cell_id + ciclo_regimen")) {
+        stop(
+          "El wild cluster bootstrap provincial requiere el M4 no ponderado, ",
+          "efectos fijos de celda y ciclo-régimen, y 25 provincias.",
+          call. = FALSE
+        )
+      }
+      exposicion <- intersect(
+        c("anom_tmax_lectivo", "dias_p90_10_lectivo"),
+        strsplit(rhs, " + ", fixed = TRUE)[[1]]
+      )
+      if (length(exposicion) != 1L) {
+        stop(
+          "No se pudo identificar la exposición del modelo provincial ",
+          id, ".",
+          call. = FALSE
+        )
+      }
+      resultado_wild <- wild_cluster_test(
+        muestra = muestra_modelo,
+        outcome = outcome,
+        rhs = rhs,
+        exposicion = exposicion,
+        fe = fe,
+        cluster = cluster,
+        estimate = unname(stats::coef(ajuste)[[exposicion]])
+      )
+      resultado_wild[, model_id := id]
+      inferencia_wildcluster_provincia[[id]] <<- resultado_wild
+    }
     tidy <- data.table::as.data.table(broom::tidy(ajuste))
     tidy[, model_id := id]
     tidy[, bloque := bloque]
@@ -521,18 +966,19 @@ main <- function() {
   seccion("2. BLOQUE A — MODELOS PRINCIPALES")
   cat(
     "\nInterpretación M4/M5:\n",
-    "- M4 usa OLS con pesos unitarios: estima la asociación promedio ",
-    "condicional entre exposición y resultado dentro de la muestra analítica ",
-    "de estudiantes observada, manteniendo efectos fijos y controles.\n",
-    "- M5 usa como pesos los factores de expansión del resultado INEVAL: ",
-    "estima el mismo tipo de asociación reponderada hacia la población ",
-    "representada por el diseño muestral de INEVAL; no cambia el outcome ni ",
-    "los controles.\n",
-    "- M4 y M5 se presentan juntas; las diferencias reflejan composición ",
-    "ponderada/alcance poblacional, no superioridad basada en p-valor.\n",
+    "- M4 es una proyección lineal condicional no ponderada: minimiza la ",
+    "suma de residuos cuadrados en los estudiantes analíticos observados.\n",
+    "- M5 minimiza la suma de residuos cuadrados ponderada por fex_inev; ",
+    "bajo la validez del diseño y de los factores de expansión, apunta a la ",
+    "proyección lineal condicional de la población representada por INEVAL.\n",
+    "- M4 y M5 conservan muestra, outcome, controles y efectos fijos; ",
+    "difieren en la contribución relativa de cada observación. Ninguno es ",
+    "un efecto causal ni se selecciona por significancia estadística.\n",
+    "- Se reportan lado a lado magnitud, dirección e incertidumbre. ",
+    "Diferencias reflejan sensibilidad a composición y ponderación.\n",
     "- Dependencia agrupada principal: 64 celdas climáticas. El archivo ",
-    "contiene además 160 cantones y 25 provincias. Se reportan clústeres ",
-    "alternativos por cantón y provincia en la batería de robustez.\n",
+    "contiene además 160 cantones y 25 provincias; la robustez reagrupa ",
+    "alternativamente por cantón y provincia.\n",
     sep = ""
   )
   exposiciones_principales <- c(
@@ -562,16 +1008,49 @@ main <- function() {
     id <- paste0("A_", nombre, "_M4")
     ajustar(id, "A", "M4 preferido: FE celda + ciclo_regimen y clima",
       datos, "z_inev_ciclo",
-      formula_m4(exposicion))
+      formula_m4(exposicion),
+      diagnosticar_regimen = TRUE,
+      exposicion_diagnostico = exposicion)
     ids <- c(ids, id)
     id <- paste0("A_", nombre, "_M5_ponderado")
     ajustar(id, "A", "M5: M4 ponderado por fex_inev",
       datos, "z_inev_ciclo",
-      formula_m4(exposicion), peso = "fex_inev")
+      formula_m4(exposicion), peso = "fex_inev",
+      diagnosticar_regimen = TRUE,
+      exposicion_diagnostico = exposicion)
     ids <- c(ids, id)
     ids_a <- c(ids_a, ids)
   }
-  registrar_grupo_etable("Bloque A — cinco especificaciones por exposición", ids_a)
+  registrar_grupo_etable("Bloque A — M1-M5 principales", ids_a)
+  ids_sensibilidad <- character()
+  exposiciones_sensibilidad <- c(
+    anom_tmax_pre2021 = "anom_tmax_pre2021_lectivo",
+    dias_p90_pre2021 = "dias_p90_pre2021_10_lectivo"
+  )
+  for (nombre in names(exposiciones_sensibilidad)) {
+    exposicion <- exposiciones_sensibilidad[[nombre]]
+    id <- paste0("A_sens_", nombre, "_M4")
+    ajustar(
+      id, "A", paste("Sensibilidad 2015-2020 M4", nombre),
+      datos, "z_inev_ciclo", formula_m4(exposicion),
+      diagnosticar_regimen = TRUE,
+      exposicion_diagnostico = exposicion
+    )
+    ids_sensibilidad <- c(ids_sensibilidad, id)
+    id <- paste0("A_sens_", nombre, "_M5_ponderado")
+    ajustar(
+      id, "A", paste("Sensibilidad 2015-2020 M5 ponderado", nombre),
+      datos, "z_inev_ciclo", formula_m4(exposicion),
+      peso = "fex_inev",
+      diagnosticar_regimen = TRUE,
+      exposicion_diagnostico = exposicion
+    )
+    ids_sensibilidad <- c(ids_sensibilidad, id)
+  }
+  registrar_grupo_etable(
+    "Bloque A — sensibilidad con referencia 2015-2020",
+    ids_sensibilidad
+  )
 
   scopes <- list(
     Nacional = NULL,
@@ -621,9 +1100,7 @@ main <- function() {
   asignaturas <- list(
     inev = c(outcome = "z_inev_ciclo", peso = "fex_inev"),
     imat = c(outcome = "z_imat_ciclo", peso = "fex_imat"),
-    ilyl = c(outcome = "z_ilyl_ciclo", peso = "fex_ilyl"),
-    icn = c(outcome = "z_icn_ciclo", peso = "fex_icn"),
-    ies = c(outcome = "z_ies_ciclo", peso = "fex_ies")
+    ilyl = c(outcome = "z_ilyl_ciclo", peso = "fex_ilyl")
   )
   ids_b_asignatura <- list()
   for (asignatura in names(asignaturas)) {
@@ -659,6 +1136,24 @@ main <- function() {
       )
     }
   }
+  ids_b_secundarios <- character()
+  for (asignatura in resultados_secundarios) {
+    outcome <- paste0("z_", asignatura, "_ciclo")
+    for (nombre_exp in names(exposiciones_principales)) {
+      exposicion <- exposiciones_principales[[nombre_exp]]
+      id <- paste("B_secundario", asignatura, nombre_exp, sep = "_")
+      ajustar(
+        id, "B", paste("Secundario exploratorio sin ponderar",
+          asignatura, nombre_exp),
+        datos, outcome, formula_m4(exposicion)
+      )
+      ids_b_secundarios <- c(ids_b_secundarios, id)
+    }
+  }
+  registrar_grupo_etable(
+    "Bloque B — subdominios secundarios exploratorios, sin ponderar",
+    ids_b_secundarios
+  )
 
   seccion("4. BLOQUE C — BINS, VENTANAS Y PLACEBO")
   ids_c <- character()
@@ -918,6 +1413,47 @@ main <- function() {
     use.names = TRUE,
     fill = TRUE
   )
+  diagnostico_muestra <- data.table::rbindlist(
+    diagnosticos_muestra_regimen,
+    use.names = TRUE,
+    fill = TRUE
+  )
+  data.table::setorder(diagnostico_muestra, model_id, regimen)
+  ids_modelos_nacionales <- c(
+    "A_anom_tmax_M4", "A_anom_tmax_M5_ponderado",
+    "A_dias_p90_M4", "A_dias_p90_M5_ponderado"
+  )
+  modelos_nacionales <- meta_completa[model_id %in% ids_modelos_nacionales]
+  if (
+    nrow(modelos_nacionales) != length(ids_modelos_nacionales) ||
+      any(modelos_nacionales$N != nrow(datos)) ||
+      any(modelos_nacionales$n_clusters != data.table::uniqueN(datos$cell_id))
+  ) {
+    stop(
+      "Los M4/M5 principales no usan la muestra nacional completa y todas ",
+      "las celdas climáticas: N esperado=", nrow(datos),
+      ", celdas esperadas=", data.table::uniqueN(datos$cell_id), ".",
+      call. = FALSE
+    )
+  }
+  ids_modelos_sensibilidad <- paste0(
+    "A_sens_", rep(names(exposiciones_sensibilidad), each = 2L),
+    c("_M4", "_M5_ponderado")
+  )
+  if (!all(ids_modelos_sensibilidad %in% diagnostico_muestra$model_id)) {
+    stop(
+      "Falta el diagnóstico de muestra de algún modelo de sensibilidad ",
+      "2015-2020.",
+      call. = FALSE
+    )
+  }
+  cat("\nDiagnóstico nacional por modelo y régimen:\n")
+  print(diagnostico_muestra)
+  cat(
+    "\nM4/M5 principales validados: N=", nrow(datos),
+    ", celdas climáticas=", data.table::uniqueN(datos$cell_id), ".\n",
+    sep = ""
+  )
   tablas_bloque <- list(
     A = file.path(dir_tablas, "tabla1_principal.csv"),
     B = file.path(dir_tablas, "tabla2_regimen_materias.csv"),
@@ -946,6 +1482,47 @@ main <- function() {
     file.path(dir_tablas, "diagnostico_variacion_residual.csv"),
     na = "NA"
   )
+  data.table::fwrite(
+    diagnostico_muestra,
+    file.path(dir_tablas, "diagnostico_muestra_modelos_principales.csv"),
+    na = "NA"
+  )
+  inferencia_wildcluster_completa <- data.table::rbindlist(
+    inferencia_wildcluster_provincia,
+    use.names = TRUE,
+    fill = TRUE
+  )
+  ids_wildcluster_esperados <- c(
+    "E_R6_cluster_dpa_prov_anom_tmax",
+    "E_R6_cluster_dpa_prov_dias_p90"
+  )
+  if (!setequal(
+    inferencia_wildcluster_completa$model_id,
+    ids_wildcluster_esperados
+  ) ||
+      nrow(inferencia_wildcluster_completa) !=
+        length(ids_wildcluster_esperados) ||
+      any(!is.finite(inferencia_wildcluster_completa$std.error)) ||
+      any(!is.finite(inferencia_wildcluster_completa$df_clusters)) ||
+      any(!is.finite(inferencia_wildcluster_completa$p.value)) ||
+      any(inferencia_wildcluster_completa$bootstrap_repeticiones != 9999L)) {
+    stop(
+      "El wild cluster bootstrap provincial no produjo resultados finitos para ",
+      "las dos exposiciones principales.",
+      call. = FALSE
+    )
+  }
+  data.table::fwrite(
+    inferencia_wildcluster_completa,
+    file.path(dir_tablas, "inferencia_wildcluster_provincia.csv"),
+    na = "NA"
+  )
+  cat(
+    "\nInferencia provincial de pocos clústeres: wild cluster restricted-t ",
+    "con pesos Rademacher y 9.999 repeticiones, 25 provincias:\n",
+    sep = ""
+  )
+  print(inferencia_wildcluster_completa)
   if (length(modelos_no_estimables) > 0) {
     cat("\nModelos no estimables por falta de observaciones completas:\n")
     for (id in names(modelos_no_estimables)) {
@@ -972,7 +1549,12 @@ main <- function() {
     list(
       estimados = modelos,
       no_estimables = modelos_no_estimables,
-      metadatos = meta_completa
+      metadatos = meta_completa,
+      diagnostico_muestra_regimen = diagnostico_muestra,
+      auditoria_subdominios = auditoria_puntajes,
+      diagnostico_subdominios = diagnostico_subdominios,
+      inferencia_wildcluster_provincia = inferencia_wildcluster_completa,
+      auditoria_diseno_muestral = auditoria_diseno_muestral
     ),
     archivo_modelos
   )

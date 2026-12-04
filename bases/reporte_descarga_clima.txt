@@ -1,5 +1,5 @@
 REPORTE DE DESCARGA NASA POWER
-Fecha de ejecución: 2026-12-01 13:25:21
+Fecha de ejecución: 2026-12-03 18:39:29
 Rango solicitado: 2015-01-01 a 2025-12-31 (diario)
 
 Distribución de escuelas por nivel geográfico:
