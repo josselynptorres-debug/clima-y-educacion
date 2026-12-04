@@ -817,6 +817,34 @@ main <- function() {
     mmdd_inicio = as.integer(format(fecha_inicio, "%m%d")),
     mmdd_fin = as.integer(format(fecha_fin, "%m%d"))
   )]
+
+  # Comprobación explícita de unicidad en la tabla intermedia de referencia.
+  # La clave de la tabla es (cell_id, ciclo, es_regeva, ventana). La
+  # comprobación de la serie climática diaria (cell_id, fecha) no cubre por sí
+  # sola esta tabla.
+  if (anyDuplicated(
+    tabla_ventanas,
+    by = c("cell_id", "ciclo", "es_regeva", "ventana")
+  )) {
+    filas_dup <- tabla_ventanas[
+      duplicated(
+        tabla_ventanas,
+        by = c("cell_id", "ciclo", "es_regeva", "ventana")
+      )
+    ]
+    stop(
+      "La tabla intermedia de ventanas tiene filas duplicadas por cell_id, ",
+      "ciclo, es_regeva y ventana; ", nrow(filas_dup),
+      " fila(s) duplicada(s). Ejemplos: ",
+      paste(head(
+        paste(filas_dup$cell_id, filas_dup$ciclo, filas_dup$es_regeva,
+              filas_dup$ventana, filas_dup$fecha_inicio,
+              filas_dup$fecha_fin, sep = " / ")
+      ), collapse = "; "),
+      call. = FALSE
+    )
+  }
+
   ciclo_regimen_aplicacion <- copy(fechas_aplicacion)
   ciclo_regimen_aplicacion[, es_regeva := ifelse(
     regimen == "Costa-Galapagos", "1", "2"
@@ -869,6 +897,26 @@ main <- function() {
     (mmdd_inicio <= mmdd_fin & mmdd >= mmdd_inicio & mmdd <= mmdd_fin) |
       (mmdd_inicio > mmdd_fin & (mmdd >= mmdd_inicio | mmdd <= mmdd_fin))
   ]
+
+  # Cada (cell_id, ciclo, es_regeva, ventana, fecha) debe aparecer una sola
+  # vez en hist_ventana antes del agregamiento de las observaciones diarias.
+  if (anyDuplicated(
+    hist_ventana,
+    by = c("cell_id", "ciclo", "es_regeva", "ventana", "fecha")
+  )) {
+    filas_dup <- hist_ventana[
+      duplicated(
+        hist_ventana,
+        by = c("cell_id", "ciclo", "es_regeva", "ventana", "fecha")
+      )
+    ]
+    stop(
+      "hist_ventana tiene filas duplicadas por cell_id, ciclo, es_regeva, ",
+      "ventana y fecha; ", nrow(filas_dup), " fila(s) duplicada(s).",
+      call. = FALSE
+    )
+  }
+
   hist_ventana <- hist_ventana[, .(
     n_hist_tmax_validos = sum(is.finite(T2M_MAX)),
     n_hist_tmean_validos = sum(is.finite(T2M)),
@@ -877,11 +925,11 @@ main <- function() {
     hist_mean_tmean_win = media_valida(T2M),
     p90_tmax = percentil_valido(T2M_MAX, 0.90),
     p95_tmax = percentil_valido(T2M_MAX, 0.95)
-  ), by = .(cell_id, es_regeva, ventana)]
+  ), by = .(cell_id, ciclo, es_regeva, ventana)]
   hist_ventana <- merge(
-    unique(tabla_ventanas[, .(cell_id, es_regeva, ventana)]),
+    unique(tabla_ventanas[, .(cell_id, ciclo, es_regeva, ventana)]),
     hist_ventana,
-    by = c("cell_id", "es_regeva", "ventana"),
+    by = c("cell_id", "ciclo", "es_regeva", "ventana"),
     all.x = TRUE,
     sort = FALSE
   )
@@ -908,7 +956,7 @@ main <- function() {
     )
   }
   ventanas_referencia_pre2021 <- unique(tabla_ventanas[, .(
-    cell_id, es_regeva, ventana, mmdd_inicio, mmdd_fin
+    cell_id, ciclo, es_regeva, ventana, mmdd_inicio, mmdd_fin
   )])
   hist_ventana_pre2021 <- merge(
     ventanas_referencia_pre2021,
@@ -921,16 +969,38 @@ main <- function() {
     (mmdd_inicio <= mmdd_fin & mmdd >= mmdd_inicio & mmdd <= mmdd_fin) |
       (mmdd_inicio > mmdd_fin & (mmdd >= mmdd_inicio | mmdd <= mmdd_fin))
   ]
+
+  # Cada (cell_id, ciclo, es_regeva, ventana, fecha) debe aparecer una sola
+  # vez en hist_ventana_pre2021 antes del agregamiento de las observaciones
+  # diarias.
+  if (anyDuplicated(
+    hist_ventana_pre2021,
+    by = c("cell_id", "ciclo", "es_regeva", "ventana", "fecha")
+  )) {
+    filas_dup <- hist_ventana_pre2021[
+      duplicated(
+        hist_ventana_pre2021,
+        by = c("cell_id", "ciclo", "es_regeva", "ventana", "fecha")
+      )
+    ]
+    stop(
+      "hist_ventana_pre2021 tiene filas duplicadas por cell_id, ciclo, ",
+      "es_regeva, ventana y fecha; ", nrow(filas_dup), " fila(s) ",
+      "duplicada(s).",
+      call. = FALSE
+    )
+  }
+
   hist_ventana_pre2021 <- hist_ventana_pre2021[, .(
     n_hist_tmax_validos_pre2021 = sum(is.finite(T2M_MAX)),
     hist_mean_tmax_win_pre2021 = media_valida(T2M_MAX),
     hist_sd_tmax_win_pre2021 = sd_valida(T2M_MAX),
     p90_tmax_pre2021 = percentil_valido(T2M_MAX, 0.90)
-  ), by = .(cell_id, es_regeva, ventana)]
+  ), by = .(cell_id, ciclo, es_regeva, ventana)]
   hist_ventana_pre2021 <- merge(
-    unique(tabla_ventanas[, .(cell_id, es_regeva, ventana)]),
+    unique(tabla_ventanas[, .(cell_id, ciclo, es_regeva, ventana)]),
     hist_ventana_pre2021,
-    by = c("cell_id", "es_regeva", "ventana"),
+    by = c("cell_id", "ciclo", "es_regeva", "ventana"),
     all.x = TRUE,
     sort = FALSE
   )
@@ -985,14 +1055,14 @@ main <- function() {
     seleccion <- merge(
       seleccion,
       hist_actual,
-      by = c("cell_id", "es_regeva", "ventana"),
+      by = c("cell_id", "ciclo", "es_regeva", "ventana"),
       all.x = TRUE,
       sort = FALSE
     )
     seleccion <- merge(
       seleccion,
       hist_ventana_pre2021[get("ventana") == ventana_actual],
-      by = c("cell_id", "es_regeva", "ventana"),
+      by = c("cell_id", "ciclo", "es_regeva", "ventana"),
       all.x = TRUE,
       sort = FALSE
     )

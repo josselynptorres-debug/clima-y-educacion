@@ -1,5 +1,5 @@
 PREPARACIÓN DE BASE MAESTRA: TERCERO DE BACHILLERATO
-Fecha de ejecución: 2026-12-03 18:39:54
+Fecha de ejecución: 2026-12-03 22:46:19
 Carpeta de datos: C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases
 
 ==============================================================================
@@ -431,7 +431,7 @@ ADVERTENCIA: 2021-2022 / Costa-Galapagos usa fecha aproximada 19160.
 ADVERTENCIA: 2021-2022 / Sierra-Amazonia usa fecha aproximada 19160.
 
 Tabla de aplicación y ventanas principales:
-Índice: <regimen__ciclo>
+Index: <regimen__ciclo>
        ciclo         regimen fecha_inicio  fecha_fin    estatus
       <char>          <char>       <Date>     <Date>     <char>
 1: 2021-2022 Costa-Galapagos   2022-06-09 2022-06-17 aproximado
@@ -442,16 +442,16 @@ Tabla de aplicación y ventanas principales:
 6: 2023-2024 Sierra-Amazonia   2024-05-01 2024-06-18    oficial
 7: 2024-2025 Costa-Galapagos   2024-10-22 2024-11-19    oficial
 8: 2024-2025 Sierra-Amazonia   2025-05-06 2025-05-30    oficial
-                                                                    fuente
-                                                                    <char>
-1:          INEVAL nacional; folleto junio-julio, sin desglose por regimen
-2:          INEVAL nacional; folleto junio-julio, sin desglose por regimen
-3:                                                       evaluacion.gob.ec
-4:                                                       evaluacion.gob.ec
-5:                                                       evaluacion.gob.ec
-6:                                                       evaluacion.gob.ec
-7:                                                       evaluacion.gob.ec
-8: evaluacion.gob.ec; cierre del 30 de mayo; otra fuente indica 22 de mayo
+                                                                                                                                                                        fuente
+                                                                                                                                                                        <char>
+1:                                                                                                              INEVAL nacional; folleto junio-julio, sin desglose por regimen
+2:                                                                                                              INEVAL nacional; folleto junio-julio, sin desglose por regimen
+3:                                                                                                                                                           evaluacion.gob.ec
+4:                                                                                                                                                           evaluacion.gob.ec
+5:                                                                                                                                                           evaluacion.gob.ec
+6: evaluacion.gob.ec - cronograma INEVAL: 1-17 mayo 2024; rendicion de cuentas: cierre hasta 18 junio 2024; se adopta este cierre institucional; fecha individual no observada
+7:                                                                                                                                                           evaluacion.gob.ec
+8:         evaluacion.gob.ec - cronograma INEVAL: hasta 22 mayo 2025; extension oficial hasta 30 mayo 2025; se adopta este cierre institucional; fecha individual no observada
 Calculando ventana lectivo ...
 Calculando ventana cierre_3m ...
 Calculando ventana cierre_2m ...
@@ -536,24 +536,24 @@ Resumen por ciclo y régimen:
 8:   689.5132 46.45090                 17.85228              3.674830
    anom_tmax_lectivo_media anom_tmax_lectivo_sd dias_gt_p90_lectivo_media
                      <num>                <num>                     <num>
-1:             -1.22551620            0.4801912                  8.867133
-2:             -0.42720359            0.1622306                 11.092769
-3:             -0.52596118            0.1575262                 11.110024
-4:             -0.24838114            0.1861444                 17.104100
-5:              0.61984337            0.3573037                 44.025157
-6:              0.64931467            0.2642084                 56.424347
-7:              1.14029135            0.5385471                 50.848283
-8:              0.01994395            0.1516022                 31.615308
+1:             -0.17541118            0.4715030                  56.62821
+2:             -0.39720008            0.1639005                  11.39683
+3:             -0.44599954            0.1565058                  11.66490
+4:             -0.26092666            0.1840938                  17.10669
+5:              0.43987269            0.4395743                  41.45607
+6:              0.68591322            0.2630959                  57.58863
+7:              0.93923645            0.4074084                  45.50941
+8:             -0.03900733            0.1515398                  30.76081
    dias_gt_p90_lectivo_sd dias_gt_30_lectivo_media dias_gt_30_lectivo_sd
                     <num>                    <num>                 <num>
-1:               5.643116               91.4584305            101.239360
-2:               7.070684                1.7749559              7.680558
-3:               7.427644               87.5704840             84.756199
-4:               6.989121                0.9026672              4.690785
-5:              16.988709              106.8218029             68.123537
-6:               7.864454                2.9305076             15.961966
-7:              15.026193              115.1698044             73.834517
-8:               8.326878                1.8688552              9.052440
+1:              39.824982               91.4584305            101.239360
+2:               7.305864                1.7749559              7.680558
+3:               7.587034               87.5704840             84.756199
+4:               6.984195                0.9026672              4.690785
+5:              20.045153              106.8218029             68.123537
+6:               8.155548                2.9305076             15.961966
+7:              12.249016              115.1698044             73.834517
+8:               8.464520                1.8688552              9.052440
    prec_media_lectivo_media prec_media_lectivo_sd
                       <num>                 <num>
 1:                 3.042058             0.8800053
@@ -582,14 +582,14 @@ Variación within: desviación estándar de cada celda entre ciclos, resumida po
 12: Sierra-Amazonia     32                    28                   28
     media_sd_within mediana_sd_within                    variable
               <num>             <num>                      <char>
- 1:       1.0363396         1.0689371           anom_tmax_lectivo
- 2:       0.5439168         0.4956903           anom_tmax_lectivo
- 3:       1.0363396         1.0689371   anom_tmax_pre2021_lectivo
- 4:       0.5439168         0.4956903   anom_tmax_pre2021_lectivo
- 5:      24.7852274        24.5407824         dias_gt_p90_lectivo
- 6:      21.2041497        20.3447525         dias_gt_p90_lectivo
- 7:      25.5600478        24.5085019 dias_gt_p90_pre2021_lectivo
- 8:      21.5793121        21.1476840 dias_gt_p90_pre2021_lectivo
+ 1:       0.8104622         0.6706679           anom_tmax_lectivo
+ 2:       0.5508702         0.5079253           anom_tmax_lectivo
+ 3:       0.8349524         0.7119001   anom_tmax_pre2021_lectivo
+ 4:       0.5508770         0.5068902   anom_tmax_pre2021_lectivo
+ 5:      31.7640868        25.2504125         dias_gt_p90_lectivo
+ 6:      21.6321722        20.6346505         dias_gt_p90_lectivo
+ 7:      34.1628294        26.3106442 dias_gt_p90_pre2021_lectivo
+ 8:      21.9564699        22.6889374 dias_gt_p90_pre2021_lectivo
  9:       1.6737271         1.6587600        tmax_media_cierre_3m
 10:       0.6625033         0.5429284        tmax_media_cierre_3m
 11:       1.0363396         1.0689371          tmax_media_lectivo
@@ -598,16 +598,16 @@ Variación within: desviación estándar de cada celda entre ciclos, resumida po
 Conteo de celdas con variación válida en indicadores principales:
            regimen            variable celdas_con_variacion media_sd_within
             <char>              <char>                <int>           <num>
-1: Costa-Galapagos   anom_tmax_lectivo                   37       1.0363396
-2: Sierra-Amazonia   anom_tmax_lectivo                   28       0.5439168
-3: Costa-Galapagos dias_gt_p90_lectivo                   37      24.7852274
-4: Sierra-Amazonia dias_gt_p90_lectivo                   28      21.2041497
+1: Costa-Galapagos   anom_tmax_lectivo                   37       0.8104622
+2: Sierra-Amazonia   anom_tmax_lectivo                   28       0.5508702
+3: Costa-Galapagos dias_gt_p90_lectivo                   37      31.7640868
+4: Sierra-Amazonia dias_gt_p90_lectivo                   28      21.6321722
    mediana_sd_within
                <num>
-1:         1.0689371
-2:         0.4956903
-3:        24.5407824
-4:        20.3447525
+1:         0.6706679
+2:         0.5079253
+3:        25.2504125
+4:        20.6346505
 
 Archivos finales guardados:
   C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/base_maestra_bachillerato.rds

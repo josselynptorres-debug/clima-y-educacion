@@ -1,5 +1,5 @@
 AUDITORÍA INICIAL DE BASES: CLIMA Y EDUCACIÓN EN ECUADOR
-Fecha de ejecución: 2026-12-03 18:35:45
+Fecha de ejecución: 2026-12-03 22:44:48
 Carpeta auditada: C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases
 
 ==============================================================================
