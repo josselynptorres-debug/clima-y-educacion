@@ -20,6 +20,24 @@ if (!file.exists(archivo_resumen)) {
   )
 }
 resumen_manuscrito <- readRDS(archivo_resumen)
+metadatos_resultados <- resumen_manuscrito$metadatos
+muestra_regimen <- as.data.frame(resumen_manuscrito$muestra_ciclo_regimen)
+muestra_por_regimen <- aggregate(N ~ regimen, muestra_regimen, sum)
+n_costa <- muestra_por_regimen$N[
+  muestra_por_regimen$regimen == "Costa-Galapagos"
+]
+n_sierra <- muestra_por_regimen$N[
+  muestra_por_regimen$regimen == "Sierra-Amazonia"
+]
+inferencia_wild_meta <- as.data.frame(
+  resumen_manuscrito$inferencia_wildcluster_provincia
+)
+repeticiones_wild <- unique(inferencia_wild_meta$bootstrap_repeticiones)
+gl_wild <- unique(inferencia_wild_meta$df_clusters)
+if (length(n_costa) != 1L || length(n_sierra) != 1L ||
+    length(repeticiones_wild) != 1L || length(gl_wild) != 1L) {
+  stop("Los metadatos de muestra o wild cluster no son consistentes.")
+}
 filas_principales <- as.data.frame(resumen_manuscrito$modelos_principales)
 filas_principales <- filas_principales[
   ,
@@ -33,6 +51,13 @@ filas_principales$estimate <- round(filas_principales$estimate, 3)
 filas_principales$std.error <- round(filas_principales$std.error, 3)
 filas_principales$p.value <- signif(filas_principales$p.value, 3)
 filas_principales$r2_within <- round(filas_principales$r2_within, 3)
+formatear_estadistico <- function(id, variable) {
+  valor <- filas_principales[
+    filas_principales$model_id == id,
+    variable
+  ][[1]]
+  formatC(valor, format = "f", digits = 3, decimal.mark = ",")
+}
 
 knitr::kable(
   filas_principales,
@@ -48,8 +73,10 @@ knitr::kable(
 ciclo, en desviaciones estándar. Exposiciones: anomalía en °C y días sobre p90
 en incrementos de diez días. M4 no pondera; M5 usa `fex_inev`. Ambas incluyen
 efectos fijos de celda y ciclo-régimen, controles individuales e institucionales
-y clima lectivo. Errores agrupados por 64 celdas. N=37.028: Costa-Galápagos
-17.020; Sierra-Amazonía 20.008.
+y clima lectivo. Errores agrupados por `r metadatos_resultados$n_celdas`
+celdas. N=`r format(metadatos_resultados$n_observaciones, big.mark = ".", decimal.mark = ",", scientific = FALSE)`:
+Costa-Galápagos `r format(n_costa, big.mark = ".", decimal.mark = ",", scientific = FALSE)`;
+Sierra-Amazonía `r format(n_sierra, big.mark = ".", decimal.mark = ",", scientific = FALSE)`.
 
 El resultado es el puntaje global estandarizado dentro del ciclo. El coeficiente
 de la anomalía corresponde a un grado Celsius; el de días sobre el percentil
@@ -59,15 +86,94 @@ climáticos; M5 añade la ponderación por el factor de expansión de INEVAL. Lo
 errores estándar se agrupan por celda. La tabla presenta asociaciones
 condicionales, no efectos causales.
 
-En la ejecución nacional actual, M4 estima para la anomalía máxima un
-coeficiente de 0,042 (EE 0,093; p=0,655) y M5 uno de 0,238 (EE 0,146;
-p=0,108). Para días sobre p90, M4 estima 0,012 (EE 0,015; p=0,458) y M5
-0,004 (EE 0,027; p=0,878). Ninguna estimación principal se distingue
-estadísticamente de cero al 5 %. Los dos regímenes aportan observación y
-variación: Costa-Galápagos tiene 17.020 estudiantes y variación dentro de celda
-en 37 de 40 celdas; Sierra-Amazonía tiene 20.008 y variación en 28 de 32.
-La diferencia M4/M5 se interpreta como sensibilidad a la ponderación, no como
-evidencia causal ni como selección entre especificaciones por p-valor.
+Los productos guardados antes de los cambios de calendario y diagnóstico
+reportan para la anomalía máxima M4 =
+`r formatear_estadistico("A_anom_tmax_M4", "estimate")`
+(EE `r formatear_estadistico("A_anom_tmax_M4", "std.error")`;
+p=`r formatear_estadistico("A_anom_tmax_M4", "p.value")`) y M5 =
+`r formatear_estadistico("A_anom_tmax_M5_ponderado", "estimate")`
+(EE `r formatear_estadistico("A_anom_tmax_M5_ponderado", "std.error")`;
+p=`r formatear_estadistico("A_anom_tmax_M5_ponderado", "p.value")`).
+Para días sobre p90, M4 =
+`r formatear_estadistico("A_dias_p90_M4", "estimate")`
+(EE `r formatear_estadistico("A_dias_p90_M4", "std.error")`;
+p=`r formatear_estadistico("A_dias_p90_M4", "p.value")`) y M5 =
+`r formatear_estadistico("A_dias_p90_M5_ponderado", "estimate")`
+(EE `r formatear_estadistico("A_dias_p90_M5_ponderado", "std.error")`;
+p=`r formatear_estadistico("A_dias_p90_M5_ponderado", "p.value")`).
+Ninguna estimación principal se distingue estadísticamente de cero al 5 % en
+esos productos. Estos valores aún deben reproducirse después de regenerar la
+base maestra y los modelos con las ventanas corregidas. La diferencia M4/M5 se interpreta como
+sensibilidad a la ponderación, no como evidencia causal ni como selección
+entre especificaciones por p-valor. La variación bruta observada en una celda
+no demuestra que la exposición conserve variación útil después de absorber
+los efectos fijos y controles; los diagnósticos siguientes cuantifican ambas
+cosas por separado.
+
+## Sensibilidad a umbrales alternativos
+
+El paso econométrico también estima M4 y M5 para días sobre p95 y días por
+encima de 30 °C, manteniendo la muestra y los demás componentes de las
+especificaciones principales. No se reemplaza el p90 principal ni se elige un
+umbral por significancia.
+
+```{r sensibilidad-umbrales, echo=FALSE}
+archivo_sensibilidad_umbrales <- file.path(
+  "resultados", "tablas", "modelos_sensibilidad_umbrales.csv"
+)
+if (file.exists(archivo_sensibilidad_umbrales)) {
+  sensibilidad_umbrales <- read.csv(
+    archivo_sensibilidad_umbrales,
+    check.names = FALSE
+  )
+  columnas_sensibilidad <- c(
+    "model_id", "term", "estimate", "std.error", "p.value", "N", "n_clusters"
+  )
+  modelos_sensibilidad_esperados <- c(
+    "A_sens_umbral_dias_p95_M4",
+    "A_sens_umbral_dias_p95_M5_ponderado",
+    "A_sens_umbral_dias_30_M4",
+    "A_sens_umbral_dias_30_M5_ponderado"
+  )
+  if (!all(columnas_sensibilidad %in% names(sensibilidad_umbrales)) ||
+      nrow(sensibilidad_umbrales) != 4L ||
+      !setequal(
+        sensibilidad_umbrales$model_id,
+        modelos_sensibilidad_esperados
+      ) ||
+      !setequal(
+        unique(sensibilidad_umbrales$term),
+        c("dias_p95_10_lectivo", "dias_30_10_lectivo")
+      ) ||
+      any(!is.finite(sensibilidad_umbrales$estimate)) ||
+      any(!is.finite(sensibilidad_umbrales$std.error)) ||
+      any(!is.finite(sensibilidad_umbrales$p.value))) {
+    stop("La tabla de sensibilidad de umbrales está incompleta o no es válida.")
+  }
+  sensibilidad_umbrales <- sensibilidad_umbrales[
+    ,
+    columnas_sensibilidad,
+    drop = FALSE
+  ]
+  sensibilidad_umbrales$estimate <- round(sensibilidad_umbrales$estimate, 3)
+  sensibilidad_umbrales$std.error <- round(sensibilidad_umbrales$std.error, 3)
+  sensibilidad_umbrales$p.value <- signif(sensibilidad_umbrales$p.value, 3)
+  knitr::kable(
+    sensibilidad_umbrales,
+    col.names = c(
+      "Modelo", "Exposición", "Coeficiente", "Error estándar",
+      "Valor p", "N", "Celdas"
+    ),
+    caption = "Sensibilidad M4/M5 a p95 y al umbral absoluto de 30 °C"
+  )
+} else {
+  knitr::asis_output(paste0(
+    "**Pendiente de reproducción:** `scripts/04_modelos_econometricos.R` aún no ha generado ",
+    "`modelos_sensibilidad_umbrales.csv`; no se muestran estimaciones p95 o ",
+    "30 °C hasta que el modelo las produzca."
+  ))
+}
+```
 
 M4 es la proyección lineal condicional no ponderada en la muestra observada:
 cada estudiante válido contribuye por igual al criterio de mínimos cuadrados.
@@ -103,22 +209,181 @@ knitr::kable(
   diagnostico_modelos,
   col.names = c(
     "Modelo", "Régimen", "Observaciones", "Celdas",
-    "SD de la exposición", "Celdas con variación"
+    "SD bruta de exposición", "Celdas con SD bruta > 0"
   ),
-  caption = "Cobertura nacional y variación por régimen en M4/M5"
+  caption = "Cobertura de muestra y dispersión bruta en M4/M5"
 )
 ```
 
 **Nota estadística uniforme:** diagnóstico de la misma muestra M4/M5,
-37.028 observaciones; variación dentro de la celda de anomalía máxima y días
-sobre p90. No se muestran ponderadores ni inferencia en esta tabla.
+`r format(metadatos_resultados$n_observaciones, big.mark = ".", decimal.mark = ",", scientific = FALSE)`
+observaciones; dispersión de la exposición antes de absorber efectos fijos. No
+se muestran ponderadores ni inferencia y esta tabla no mide variación residual.
 
-Los cuatro modelos usan `r format(resumen_manuscrito$metadatos$n_observaciones, big.mark = ".", decimal.mark = ",", scientific = FALSE)`
-observaciones y agrupan los errores por 64 celdas climáticas. Costa-Galápagos aporta observaciones de 40 celdas, con variación within-celda
-en 37; Sierra-Amazonía aporta observaciones de 32 celdas, con variación en 28.
-La base identifica además 160 cantones y 25 provincias, utilizados como
-agrupamientos alternativos en robustez. Los recuentos de celdas por régimen
-pueden solaparse; 64 es el total de identificadores únicos nacional.
+Los cuatro modelos usan `r format(metadatos_resultados$n_observaciones, big.mark = ".", decimal.mark = ",", scientific = FALSE)`
+observaciones y agrupan los errores por `r metadatos_resultados$n_celdas`
+celdas climáticas. La base identifica además
+`r metadatos_resultados$n_cantones` cantones y
+`r metadatos_resultados$n_provincias` provincias. Los recuentos de celdas por régimen pueden
+solaparse; 64 es el total de identificadores únicos nacional. La proporción
+bruta por celda no equivale a variación residual ni a suficientes unidades
+independientes para una interpretación causal.
+
+## Variación residual y colinealidad
+
+Las siguientes tablas distinguen la dispersión original de la dispersión
+residual al absorber efectos fijos de celda y ciclo-régimen, efectos de
+provincia y ciclo-régimen, y controles completos de M4. Las estadísticas por
+grupo se resumen sobre régimen, régimen-ciclo, régimen-celda y
+régimen-provincia; el archivo CSV correspondiente conserva el diagnóstico de
+cada grupo. La proporción de celdas se calcula entre las que tienen al menos
+dos ciclos observados y conserva una desviación positiva en los residuos
+promedio de celda-ciclo, tanto tras retirar FE de celda y ciclo-régimen como
+tras añadir los controles de M4.
+
+```{r diagnostico-variacion-residual, echo=FALSE}
+variacion_residual <- as.data.frame(
+  resumen_manuscrito$diagnostico_variacion_residual
+)
+variacion_residual <- variacion_residual[
+  variacion_residual$variable %in% c(
+    "anom_tmax_lectivo", "dias_p90_10_lectivo"
+  ) & variacion_residual$efectos_fijos %in% c(
+    "celda_ciclo", "provincia_ciclo",
+    "M4_controles_celda_ciclo_regimen"
+  ),
+  c("variable", "efectos_fijos", "n", "sd_original", "sd_residuo"),
+  drop = FALSE
+]
+variacion_residual$variable <- ifelse(
+  variacion_residual$variable == "anom_tmax_lectivo",
+  "Anomalía Tmax (°C)",
+  "Días sobre p90 (por 10 días)"
+)
+variacion_residual$efectos_fijos <- c(
+  celda_ciclo = "Celda + ciclo-régimen",
+  provincia_ciclo = "Provincia + ciclo-régimen",
+  M4_controles_celda_ciclo_regimen = "M4: FE + controles"
+)[variacion_residual$efectos_fijos]
+variacion_residual$sd_original <- round(
+  variacion_residual$sd_original, 3
+)
+variacion_residual$sd_residuo <- round(
+  variacion_residual$sd_residuo, 3
+)
+knitr::kable(
+  variacion_residual,
+  col.names = c(
+    "Exposición", "Absorción", "N", "SD original", "SD residual"
+  ),
+  caption = "Desviación estándar antes y después de absorber efectos fijos"
+)
+```
+
+**Nota estadística uniforme:** desviaciones estándar de las dos exposiciones
+en la muestra analítica; la columna residual corresponde a la regresión de
+cada exposición sobre los efectos fijos indicados o, en M4, sobre efectos fijos
+y controles. No es un coeficiente de rendimiento ni prueba por sí sola
+identificación causal.
+
+```{r variacion-por-grupos-y-celdas, echo=FALSE}
+variacion_grupos <- as.data.frame(
+  resumen_manuscrito$resumen_variacion_grupos
+)
+variacion_grupos$exposicion <- ifelse(
+  variacion_grupos$exposicion == "anom_tmax_lectivo",
+  "Anomalía Tmax (°C)",
+  "Días sobre p90 (por 10 días)"
+)
+variacion_grupos$unidad <- c(
+  regimen = "Régimen",
+  ciclo = "Régimen y ciclo",
+  celda = "Régimen y celda",
+  provincia = "Régimen y provincia"
+)[variacion_grupos$unidad]
+columnas_sd <- c(
+  "sd_original_mediana", "sd_residuo_fe_mediana", "sd_residuo_m4_mediana"
+)
+variacion_grupos[, columnas_sd] <- lapply(
+  variacion_grupos[, columnas_sd, drop = FALSE],
+  function(x) round(x, 3)
+)
+knitr::kable(
+  variacion_grupos,
+  col.names = c(
+    "Exposición", "Nivel", "Grupos", "SD residual FE disponible",
+    "Mediana SD original", "Mediana SD residual FE",
+    "Mediana SD residual M4"
+  ),
+  caption = "Variación de las exposiciones por régimen, ciclo, celda y provincia"
+)
+
+proporcion_celdas <- as.data.frame(
+  resumen_manuscrito$diagnostico_variacion_celdas
+)
+proporcion_celdas$exposicion <- ifelse(
+  proporcion_celdas$exposicion == "anom_tmax_lectivo",
+  "Anomalía Tmax (°C)",
+  "Días sobre p90 (por 10 días)"
+)
+proporcion_celdas$porcentaje_fe <- round(
+  100 * proporcion_celdas$proporcion_celdas_con_variacion_fe, 1
+)
+proporcion_celdas$porcentaje_m4 <- round(
+  100 * proporcion_celdas$proporcion_celdas_con_variacion_m4, 1
+)
+knitr::kable(
+  proporcion_celdas[
+    ,
+    c(
+      "exposicion", "regimen", "celdas_evaluadas",
+      "celdas_con_variacion_fe", "porcentaje_fe",
+      "celdas_con_variacion_m4", "porcentaje_m4"
+    )
+  ],
+  col.names = c(
+    "Exposición", "Régimen", "Celdas evaluables (≥2 ciclos)",
+    "Con variación tras FE", "Con variación tras FE (%)",
+    "Con variación tras M4", "Con variación tras M4 (%)"
+  ),
+  caption = "Celdas con variación residual después de FE y controles M4"
+)
+```
+
+**Nota estadística uniforme:** ambas proporciones se calculan con desviaciones
+estándar entre ciclos de las medias residuales celda-ciclo dentro de régimen;
+solo entran celdas con dos o más ciclos. La segunda residualiza exposición
+también respecto de los controles M4. Son comprobaciones de variación, no
+pruebas de ausencia de confusión.
+
+```{r colinealidad-modelos-principales, echo=FALSE}
+colinealidad <- as.data.frame(resumen_manuscrito$diagnostico_colinealidad)
+ids_identificacion <- c(
+  paste0("A_anom_tmax_", c("M1", "M2", "M3", "M4", "M5_ponderado")),
+  paste0("A_dias_p90_", c("M1", "M2", "M3", "M4", "M5_ponderado"))
+)
+colinealidad <- colinealidad[
+  colinealidad$model_id %in% ids_identificacion,
+  c(
+    "model_id", "exposicion_requerida", "exposicion_estimable",
+    "terminos_colineales"
+  ),
+  drop = FALSE
+]
+knitr::kable(
+  colinealidad,
+  col.names = c(
+    "Modelo", "Exposición requerida", "Exposición estimable",
+    "Regresores retirados por colinealidad"
+  ),
+  caption = "Estimabilidad de exposición y colinealidad en M1–M5"
+)
+```
+
+**Nota estadística uniforme:** la tabla registra si `fixest` conservó el
+coeficiente requerido y qué regresores descartó por colinealidad; una
+exposición estimable no prueba que los supuestos de identificación causal se
+cumplan.
 
 ## Sensibilidad de inferencia con pocos clústeres
 
@@ -158,17 +423,21 @@ knitr::kable(
 
 **Nota estadística uniforme:** M4 sin ponderar, efectos fijos de celda y
 ciclo-régimen, controles completos y exposición climática. Error wild cluster
-restricted-t por 25 provincias, con 9.999 repeticiones Rademacher y referencia
-de 24 grados de libertad; unidades según la tabla. N=37.028.
+restricted-t por `r metadatos_resultados$n_provincias` provincias, con
+`r format(repeticiones_wild, big.mark = ".", decimal.mark = ",", scientific = FALSE)`
+repeticiones Rademacher y referencia de `r gl_wild` grados de libertad; unidades
+según la tabla. N=`r format(metadatos_resultados$n_observaciones, big.mark = ".", decimal.mark = ",", scientific = FALSE)`.
 
-La prueba wild cluster restricted-t usa pesos Rademacher, 9.999 repeticiones,
-la hipótesis nula impuesta y 24 grados de libertad de referencia. Los
-coeficientes coinciden con M4; la tabla reporta el valor p bootstrap, el error
-estándar agrupado por provincia y los intervalos t con 24 grados de libertad.
+La prueba wild cluster restricted-t usa pesos Rademacher,
+`r format(repeticiones_wild, big.mark = ".", decimal.mark = ",", scientific = FALSE)`
+repeticiones, la hipótesis nula impuesta y `r gl_wild` grados de libertad de
+referencia. Los coeficientes coinciden con M4; la tabla reporta el valor p
+bootstrap, el error estándar agrupado por provincia y los intervalos t con
+`r gl_wild` grados de libertad.
 Es una sensibilidad a pocos clústeres para la especificación no ponderada, no
 un estimador basado en diseño muestral: los microdatos públicos no identifican
-estratos ni UPM/PSU/conglomerados. La inferencia principal agrupada por las 64
-celdas y esta sensibilidad provincial se reportan juntas, sin escoger entre
+estratos ni UPM/PSU/conglomerados. La inferencia principal agrupada por las
+`r metadatos_resultados$n_celdas` celdas y esta sensibilidad provincial se reportan juntas, sin escoger entre
 ellas por significancia.
 
 ## Sensibilidad a la referencia climatológica
@@ -204,8 +473,9 @@ knitr::kable(
 **Nota estadística uniforme:** M4 sin ponderar y M5 con `fex_inev`;
 efectos fijos de celda y ciclo-régimen, controles individuales e
 institucionales y clima lectivo. Exposiciones en °C o diez días sobre p90.
-Errores agrupados por 64 celdas; N=37.028 y referencia estrictamente
-2015–2020.
+Errores agrupados por `r metadatos_resultados$n_celdas` celdas;
+N=`r format(metadatos_resultados$n_observaciones, big.mark = ".", decimal.mark = ",", scientific = FALSE)`
+y referencia estrictamente 2015–2020.
 
 La comparación de referencia es una prueba de sensibilidad y no un criterio
 para elegir el resultado más significativo.
@@ -237,7 +507,8 @@ knitr::kable(
 ```
 
 **Nota estadística uniforme:** conteo descriptivo de puntajes válidos sobre
-37.028 estudiantes, sin efectos fijos, ponderadores ni agrupación inferencial.
+`r format(metadatos_resultados$n_observaciones, big.mark = ".", decimal.mark = ",", scientific = FALSE)`
+estudiantes, sin efectos fijos, ponderadores ni agrupación inferencial.
 
 ```{r cobertura-subdominios-resultados, echo=FALSE}
 cobertura_subdominios <- read.csv(
@@ -292,9 +563,11 @@ aislados. La prueba de Ciencias Naturales está desagregada en Física (`ifis`),
 Química (`iqui`) y Biología (`ibio`); la de Estudios Sociales, en Historia
 (`ihis`), Filosofía (`ifil`) y Educación para la Ciudadanía (`ied`).
 
-Los seis puntajes específicos están completos (37.028 observaciones válidas,
-100% por ciclo) y se estiman como resultados secundarios exploratorios no
-ponderados. No hay factores de expansión específicos para ellos en la base
+Los seis puntajes específicos están completos en la muestra analítica (cada
+uno con `r format(metadatos_resultados$n_observaciones, big.mark = ".", decimal.mark = ",", scientific = FALSE)`
+observaciones válidas en total, con cobertura por ciclo documentada en las
+tablas) y se estiman como resultados secundarios exploratorios no ponderados.
+No hay factores de expansión específicos para ellos en la base
 armonizada, por lo que no se les atribuye el estimando poblacional de M5. La
 cobertura no demuestra por sí sola comparabilidad psicométrica entre ciclos;
 los resultados secundarios se interpretan como exploratorios y no se seleccionan
@@ -324,9 +597,10 @@ knitr::kable(
 ```
 
 **Nota estadística uniforme:** modelos secundarios M4 sin ponderar sobre
-37.028 observaciones, efectos fijos de celda y ciclo-régimen, controles
-completos y errores agrupados por 64 celdas. Exposiciones en °C o diez días
-sobre p90; resultados en puntajes secundarios estandarizados.
+`r format(metadatos_resultados$n_observaciones, big.mark = ".", decimal.mark = ",", scientific = FALSE)`
+observaciones, efectos fijos de celda y ciclo-régimen, controles completos y
+errores agrupados por `r metadatos_resultados$n_celdas` celdas. Exposiciones en
+°C o diez días sobre p90; resultados en puntajes secundarios estandarizados.
 
 El diagnóstico por ciclo muestra que `icn` e `ies` tienen cero observaciones
 válidas en 3.º de Bachillerato. Esto excluye esas áreas agregadas, no porque
@@ -337,8 +611,10 @@ puntajes evaluados en cada ciclo, pero su inclusión secundaria exige verificar
 estabilidad y reglas de ponderación por materia. El análisis principal se
 restringe de forma preespecificada a `inev`, `imat` e `ilyl`.
 
-La inferencia principal usa clústeres por 64 celdas climáticas. La base
-también identifica 160 cantones y 25 provincias; por ello, las tablas de
+La inferencia principal usa clústeres por
+`r metadatos_resultados$n_celdas` celdas climáticas. La base también identifica
+`r metadatos_resultados$n_cantones` cantones y
+`r metadatos_resultados$n_provincias` provincias; por ello, las tablas de
 robustez presentan estimaciones agrupando alternativamente por cantón y
 provincia. El número de estudiantes no es el número efectivo de clústeres:
 en un diseño con exposiciones compartidas dentro de celdas o áreas
@@ -346,8 +622,10 @@ administrativas, la incertidumbre debe reflejar esa dependencia espacial.
 
 ## Figuras
 
-Las figuras también se regeneran a partir de la base analítica y de las
-estimaciones del pipeline.
+El pipeline genera las figuras a partir de la base analítica y de las
+estimaciones.
+Las imágenes presentes en el checkout proceden de una ejecución anterior y no
+se actualizaron con los cambios temporales y econométricos recientes.
 
 ![Medias descriptivas del puntaje global estandarizado y de la anomalía de temperatura máxima por ciclo y régimen; no representan efectos causales.](../resultados/figuras/figura_resumen_ciclo_regimen.png)
 
@@ -389,7 +667,8 @@ knitr::kable(
 ```
 
 **Nota de apéndice:** M4 sin ponderar y M5 con `fex_inev`; efectos fijos de
-celda y ciclo-régimen; errores agrupados por 64 celdas; N=37.028. Las
+celda y ciclo-régimen; errores agrupados por
+`r metadatos_resultados$n_celdas` celdas; N=`r format(metadatos_resultados$n_observaciones, big.mark = ".", decimal.mark = ",", scientific = FALSE)`. Las
 exposiciones están en °C o diez días sobre p90. Estos modelos no sustituyen
 la especificación principal ni seleccionan resultados por p-valor.
 

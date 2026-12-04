@@ -589,6 +589,190 @@ main <- function() {
       sep = " + "
     )
   }
+  diagnostico_variacion_grupos <- list()
+  diagnostico_variacion_celdas <- list()
+  exposiciones_diagnostico <- c(
+    "anom_tmax_lectivo",
+    "dias_p90_10_lectivo"
+  )
+  for (exposicion in exposiciones_diagnostico) {
+    rhs_m4 <- formula_m4(exposicion)
+    controles_m4 <- setdiff(
+      strsplit(rhs_m4, " + ", fixed = TRUE)[[1]],
+      exposicion
+    )
+    variables_muestra <- unique(c(
+      "z_inev_ciclo",
+      all.vars(stats::as.formula(paste("~", rhs_m4))),
+      "cell_id", "ciclo_regimen", "regimen", "ciclo", "dpa_prov"
+    ))
+    faltantes_muestra <- setdiff(variables_muestra, names(datos))
+    if (length(faltantes_muestra) > 0L) {
+      stop(
+        "No se puede diagnosticar la variación de ", exposicion,
+        "; faltan columnas: ", paste(faltantes_muestra, collapse = ", "),
+        call. = FALSE
+      )
+    }
+    muestra_variacion <- data.table::copy(datos)
+    muestra_variacion <- muestra_variacion[
+      stats::complete.cases(muestra_variacion[, ..variables_muestra])
+    ]
+    numericas_muestra <- variables_muestra[vapply(
+      muestra_variacion[, ..variables_muestra],
+      is.numeric,
+      logical(1)
+    )]
+    for (variable in numericas_muestra) {
+      muestra_variacion <- muestra_variacion[is.finite(get(variable))]
+    }
+    if (nrow(muestra_variacion) == 0L) {
+      stop(
+        "No hay observaciones completas para diagnosticar ",
+        exposicion, ".",
+        call. = FALSE
+      )
+    }
+
+    rhs_controles <- paste(controles_m4, collapse = " + ")
+    ajuste_celda <- fixest::feols(
+      stats::as.formula(paste(exposicion, "~ 1 | cell_id + ciclo_regimen")),
+      data = muestra_variacion
+    )
+    ajuste_provincia <- fixest::feols(
+      stats::as.formula(paste(exposicion, "~ 1 | dpa_prov + ciclo_regimen")),
+      data = muestra_variacion
+    )
+    ajuste_m4_exposicion <- fixest::feols(
+      stats::as.formula(paste(
+        exposicion, "~", rhs_controles, "| cell_id + ciclo_regimen"
+      )),
+      data = muestra_variacion
+    )
+    residuo_celda <- as.numeric(stats::residuals(ajuste_celda))
+    residuo_provincia <- as.numeric(stats::residuals(ajuste_provincia))
+    residuo_m4 <- as.numeric(stats::residuals(ajuste_m4_exposicion))
+    if (any(vapply(
+      list(residuo_celda, residuo_provincia, residuo_m4),
+      function(x) length(x) != nrow(muestra_variacion) || any(!is.finite(x)),
+      logical(1)
+    ))) {
+      stop(
+        "La residualización de ", exposicion,
+        " produjo valores incompletos o no finitos.",
+        call. = FALSE
+      )
+    }
+
+    diagnostico_residual <- data.table::rbindlist(list(
+      diagnostico_residual,
+      data.table::data.table(
+        variable = exposicion,
+        efectos_fijos = "M4_controles_celda_ciclo_regimen",
+        n = stats::nobs(ajuste_m4_exposicion),
+        sd_original = stats::sd(muestra_variacion[[exposicion]]),
+        sd_residuo = stats::sd(residuo_m4)
+      )
+    ), use.names = TRUE, fill = TRUE)
+
+    muestra_variacion[, residuo_fe_celda := residuo_celda]
+    muestra_variacion[, residuo_fe_provincia := residuo_provincia]
+    muestra_variacion[, residuo_m4 := residuo_m4]
+    unidades <- list(
+      regimen = list(columnas = "regimen", residual = "residuo_fe_celda"),
+      ciclo = list(
+        columnas = c("regimen", "ciclo"),
+        residual = "residuo_fe_celda"
+      ),
+      celda = list(
+        columnas = c("regimen", "cell_id"),
+        residual = "residuo_fe_celda"
+      ),
+      provincia = list(
+        columnas = c("regimen", "dpa_prov"),
+        residual = "residuo_fe_provincia"
+      )
+    )
+    for (unidad in names(unidades)) {
+      especificacion <- unidades[[unidad]]
+      tabla <- muestra_variacion[, .(
+        N = .N,
+        n_ciclos = data.table::uniqueN(ciclo),
+        n_celdas = data.table::uniqueN(cell_id),
+        n_provincias = data.table::uniqueN(dpa_prov),
+        sd_original = stats::sd(get(exposicion)),
+        sd_residuo_fe = stats::sd(get(especificacion$residual)),
+        sd_residuo_m4 = stats::sd(get("residuo_m4"))
+      ), by = especificacion$columnas]
+      tabla[, `:=`(
+        exposicion = exposicion,
+        unidad = unidad
+      )]
+      diagnostico_variacion_grupos[[length(diagnostico_variacion_grupos) + 1L]] <-
+        tabla
+    }
+
+    panel_exposicion <- muestra_variacion[, .(
+      residuo_fe_celda = mean(residuo_fe_celda),
+      residuo_m4 = mean(residuo_m4)
+    ), by = .(regimen, ciclo, cell_id)]
+    variacion_panel <- panel_exposicion[, .(
+      ciclos_observados = data.table::uniqueN(ciclo),
+      sd_residuo_fe_ciclos = sd_segura(residuo_fe_celda),
+      sd_residuo_m4_ciclos = sd_segura(residuo_m4)
+    ), by = .(regimen, cell_id)]
+    resumen_celdas <- variacion_panel[, .(
+      celdas_evaluadas = sum(ciclos_observados >= 2L),
+      celdas_con_variacion_fe = sum(
+        ciclos_observados >= 2L &
+          is.finite(sd_residuo_fe_ciclos) &
+          sd_residuo_fe_ciclos > sqrt(.Machine$double.eps)
+      ),
+      proporcion_celdas_con_variacion_fe =
+        if (sum(ciclos_observados >= 2L) > 0L) {
+          sum(
+            ciclos_observados >= 2L &
+              is.finite(sd_residuo_fe_ciclos) &
+              sd_residuo_fe_ciclos > sqrt(.Machine$double.eps)
+          ) / sum(ciclos_observados >= 2L)
+        } else {
+          NA_real_
+        },
+      celdas_con_variacion_m4 = sum(
+        ciclos_observados >= 2L &
+          is.finite(sd_residuo_m4_ciclos) &
+          sd_residuo_m4_ciclos > sqrt(.Machine$double.eps)
+      ),
+      proporcion_celdas_con_variacion_m4 =
+        if (sum(ciclos_observados >= 2L) > 0L) {
+          sum(
+            ciclos_observados >= 2L &
+              is.finite(sd_residuo_m4_ciclos) &
+              sd_residuo_m4_ciclos > sqrt(.Machine$double.eps)
+          ) / sum(ciclos_observados >= 2L)
+        } else {
+          NA_real_
+        }
+    ), by = "regimen"]
+    resumen_celdas[, exposicion := exposicion]
+    diagnostico_variacion_celdas[[length(diagnostico_variacion_celdas) + 1L]] <-
+      resumen_celdas
+  }
+  diagnostico_variacion_grupos <- data.table::rbindlist(
+    diagnostico_variacion_grupos,
+    use.names = TRUE,
+    fill = TRUE
+  )
+  diagnostico_variacion_celdas <- data.table::rbindlist(
+    diagnostico_variacion_celdas,
+    use.names = TRUE,
+    fill = TRUE
+  )
+  cat("\nVariación residual por régimen, ciclo, celda y provincia:\n")
+  print(diagnostico_variacion_grupos)
+  cat("\nProporción de celdas con variación entre ciclos:\n")
+  print(diagnostico_variacion_celdas)
+
   wild_cluster_test <- function(
     muestra,
     outcome,
@@ -699,9 +883,14 @@ main <- function() {
       ajuste_grupos * rowSums(score_bootstrap^2) / denominador^2
     )
     t_bootstrap <- beta_bootstrap / se_bootstrap
-    p_bootstrap <- (
-      1 + sum(abs(t_bootstrap[is.finite(t_bootstrap)]) >= abs(statistic))
-    ) / (B + 1)
+    if (length(t_bootstrap) != B || any(!is.finite(t_bootstrap))) {
+      stop(
+        "El wild cluster bootstrap produjo estadísticos no finitos; ",
+        "no se reportará un valor p con repeticiones incompletas.",
+        call. = FALSE
+      )
+    }
+    p_bootstrap <- (1 + sum(abs(t_bootstrap) >= abs(statistic))) / (B + 1)
     data.table::data.table(
       term = exposicion,
       estimate = estimate_fwl,
@@ -727,7 +916,8 @@ main <- function() {
     cluster = "cell_id",
     peso = NULL,
     diagnosticar_regimen = FALSE,
-    exposicion_diagnostico = NULL
+    exposicion_diagnostico = NULL,
+    exposicion_requerida = NULL
   ) {
     if (id %in% names(modelos)) {
       stop("Identificador de modelo duplicado: ", id, call. = FALSE)
@@ -782,6 +972,13 @@ main <- function() {
         N = 0L,
         r2_within = NA_real_,
         n_clusters = 0L,
+        exposicion_requerida = if (is.null(exposicion_requerida)) {
+          NA_character_
+        } else {
+          exposicion_requerida
+        },
+        exposicion_estimable = FALSE,
+        terminos_colineales = NA_character_,
         estado = motivo
       )
       tidy_modelos[[id]] <<- data.table::data.table(
@@ -896,6 +1093,24 @@ main <- function() {
         call. = FALSE
       )
     }
+    coeficientes <- stats::coef(ajuste)
+    exposicion_estimable <- if (is.null(exposicion_requerida)) {
+      NA
+    } else {
+      exposicion_requerida %in% names(coeficientes)
+    }
+    if (identical(exposicion_estimable, FALSE)) {
+      stop(
+        "La exposición requerida '", exposicion_requerida,
+        "' fue absorbida o es colineal en el modelo ", id, ".",
+        call. = FALSE
+      )
+    }
+    terminos_colineales <- ajuste$collin.var
+    if (is.null(terminos_colineales)) {
+      terminos_colineales <- character()
+    }
+    terminos_colineales <- paste(terminos_colineales, collapse = "; ")
     r2_within <- as.numeric(fixest::fitstat(
       ajuste, "wr2", simplify = TRUE
     ))[1]
@@ -952,6 +1167,13 @@ main <- function() {
       N = n_modelo,
       r2_within = r2_within,
       n_clusters = n_clusters,
+      exposicion_requerida = if (is.null(exposicion_requerida)) {
+        NA_character_
+      } else {
+        exposicion_requerida
+      },
+      exposicion_estimable = exposicion_estimable,
+      terminos_colineales = terminos_colineales,
       estado = "estimado"
     )
     tidy_modelos[[id]] <<- tidy
@@ -992,32 +1214,37 @@ main <- function() {
     ids <- character()
     id <- paste0("A_", nombre, "_M1")
     ajustar(id, "A", "M1: FE ciclo_regimen", datos, "z_inev_ciclo",
-      exposicion, fe = "ciclo_regimen")
+      exposicion, fe = "ciclo_regimen",
+      exposicion_requerida = exposicion)
     ids <- c(ids, id)
     id <- paste0("A_", nombre, "_M2")
     ajustar(id, "A", "M2: FE provincia + ciclo_regimen, controles individuales",
       datos, "z_inev_ciclo",
       paste(exposicion, controles_ind, sep = " + "),
-      fe = "dpa_prov + ciclo_regimen")
+      fe = "dpa_prov + ciclo_regimen",
+      exposicion_requerida = exposicion)
     ids <- c(ids, id)
     id <- paste0("A_", nombre, "_M3")
     ajustar(id, "A", "M3: FE celda + ciclo_regimen, controles individuales",
       datos, "z_inev_ciclo",
-      paste(exposicion, controles_ind, sep = " + "))
+      paste(exposicion, controles_ind, sep = " + "),
+      exposicion_requerida = exposicion)
     ids <- c(ids, id)
     id <- paste0("A_", nombre, "_M4")
     ajustar(id, "A", "M4 preferido: FE celda + ciclo_regimen y clima",
       datos, "z_inev_ciclo",
       formula_m4(exposicion),
       diagnosticar_regimen = TRUE,
-      exposicion_diagnostico = exposicion)
+      exposicion_diagnostico = exposicion,
+      exposicion_requerida = exposicion)
     ids <- c(ids, id)
     id <- paste0("A_", nombre, "_M5_ponderado")
     ajustar(id, "A", "M5: M4 ponderado por fex_inev",
       datos, "z_inev_ciclo",
       formula_m4(exposicion), peso = "fex_inev",
       diagnosticar_regimen = TRUE,
-      exposicion_diagnostico = exposicion)
+      exposicion_diagnostico = exposicion,
+      exposicion_requerida = exposicion)
     ids <- c(ids, id)
     ids_a <- c(ids_a, ids)
   }
@@ -1034,7 +1261,8 @@ main <- function() {
       id, "A", paste("Sensibilidad 2015-2020 M4", nombre),
       datos, "z_inev_ciclo", formula_m4(exposicion),
       diagnosticar_regimen = TRUE,
-      exposicion_diagnostico = exposicion
+      exposicion_diagnostico = exposicion,
+      exposicion_requerida = exposicion
     )
     ids_sensibilidad <- c(ids_sensibilidad, id)
     id <- paste0("A_sens_", nombre, "_M5_ponderado")
@@ -1043,13 +1271,43 @@ main <- function() {
       datos, "z_inev_ciclo", formula_m4(exposicion),
       peso = "fex_inev",
       diagnosticar_regimen = TRUE,
-      exposicion_diagnostico = exposicion
+      exposicion_diagnostico = exposicion,
+      exposicion_requerida = exposicion
     )
     ids_sensibilidad <- c(ids_sensibilidad, id)
   }
   registrar_grupo_etable(
     "Bloque A — sensibilidad con referencia 2015-2020",
     ids_sensibilidad
+  )
+  exposiciones_umbral <- c(
+    dias_p95 = "dias_p95_10_lectivo",
+    dias_30 = "dias_30_10_lectivo"
+  )
+  ids_sensibilidad_umbrales <- character()
+  for (nombre in names(exposiciones_umbral)) {
+    exposicion <- exposiciones_umbral[[nombre]]
+    for (ponderado in c(FALSE, TRUE)) {
+      estimador <- if (ponderado) "M5_ponderado" else "M4"
+      id <- paste0("A_sens_umbral_", nombre, "_", estimador)
+      ajustar(
+        id,
+        "A",
+        paste("Sensibilidad umbral", nombre, estimador),
+        datos,
+        "z_inev_ciclo",
+        formula_m4(exposicion),
+        peso = if (ponderado) "fex_inev" else NULL,
+        diagnosticar_regimen = TRUE,
+        exposicion_diagnostico = exposicion,
+        exposicion_requerida = exposicion
+      )
+      ids_sensibilidad_umbrales <- c(ids_sensibilidad_umbrales, id)
+    }
+  }
+  registrar_grupo_etable(
+    "Bloque A — sensibilidad de umbrales p95 y 30 C",
+    ids_sensibilidad_umbrales
   )
 
   scopes <- list(
@@ -1408,11 +1666,68 @@ main <- function() {
     use.names = TRUE,
     fill = TRUE
   )
+  sensibilidad_umbrales <- tidy_completo[
+    model_id %in% ids_sensibilidad_umbrales &
+      term %in% unname(exposiciones_umbral)
+  ]
+  if (
+    length(unique(sensibilidad_umbrales$model_id)) !=
+      length(ids_sensibilidad_umbrales) ||
+      any(!is.finite(sensibilidad_umbrales$estimate)) ||
+      any(!is.finite(sensibilidad_umbrales$std.error)) ||
+      any(!is.finite(sensibilidad_umbrales$p.value))
+  ) {
+    stop(
+      "La sensibilidad M4/M5 con umbrales p95 y 30 C no produjo cuatro ",
+      "estimaciones finitas. Revise identificación y colinealidad.",
+      call. = FALSE
+    )
+  }
+  archivo_sensibilidad_umbrales <- file.path(
+    dir_tablas, "modelos_sensibilidad_umbrales.csv"
+  )
+  data.table::fwrite(
+    sensibilidad_umbrales,
+    archivo_sensibilidad_umbrales,
+    na = "NA"
+  )
+  cat(
+    "\nSensibilidad de umbrales p95 y 30 C: ",
+    archivo_sensibilidad_umbrales,
+    " (misma fórmula M4/M5, sin cambiar la especificación principal).\n",
+    sep = ""
+  )
   meta_completa <- data.table::rbindlist(
     metadatos,
     use.names = TRUE,
     fill = TRUE
   )
+  ids_modelos_identificacion <- unlist(lapply(
+    c("anom_tmax", "dias_p90"),
+    function(nombre) {
+      c(
+        paste0("A_", nombre, "_M1"),
+        paste0("A_", nombre, "_M2"),
+        paste0("A_", nombre, "_M3"),
+        paste0("A_", nombre, "_M4"),
+        paste0("A_", nombre, "_M5_ponderado")
+      )
+    }
+  ), use.names = FALSE)
+  diagnostico_identificacion <- meta_completa[
+    model_id %in% ids_modelos_identificacion
+  ]
+  if (
+    nrow(diagnostico_identificacion) != length(ids_modelos_identificacion) ||
+      any(diagnostico_identificacion$estado != "estimado") ||
+      any(!diagnostico_identificacion$exposicion_estimable)
+  ) {
+    stop(
+      "M1-M5 deben estimarse y conservar una exposición identificable; ",
+      "revise observaciones y colinealidad antes de reportar resultados.",
+      call. = FALSE
+    )
+  }
   diagnostico_muestra <- data.table::rbindlist(
     diagnosticos_muestra_regimen,
     use.names = TRUE,
@@ -1480,6 +1795,27 @@ main <- function() {
   data.table::fwrite(
     diagnostico_residual,
     file.path(dir_tablas, "diagnostico_variacion_residual.csv"),
+    na = "NA"
+  )
+  data.table::fwrite(
+    diagnostico_variacion_grupos,
+    file.path(dir_tablas, "diagnostico_variacion_grupos.csv"),
+    na = "NA"
+  )
+  data.table::fwrite(
+    diagnostico_variacion_celdas,
+    file.path(dir_tablas, "diagnostico_variacion_celdas.csv"),
+    na = "NA"
+  )
+  diagnostico_colinealidad <- meta_completa[, .(
+    model_id,
+    exposicion_requerida,
+    exposicion_estimable,
+    terminos_colineales
+  )]
+  data.table::fwrite(
+    diagnostico_colinealidad,
+    file.path(dir_tablas, "diagnostico_colinealidad.csv"),
     na = "NA"
   )
   data.table::fwrite(

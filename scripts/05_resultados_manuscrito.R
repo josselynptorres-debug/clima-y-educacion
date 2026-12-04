@@ -61,9 +61,23 @@ main <- function() {
     dir_tablas, "inferencia_wildcluster_provincia.csv"
   )
   archivo_diseno <- file.path(dir_tablas, "auditoria_diseno_muestral.csv")
+  archivo_variacion_residual <- file.path(
+    dir_tablas, "diagnostico_variacion_residual.csv"
+  )
+  archivo_variacion_grupos <- file.path(
+    dir_tablas, "diagnostico_variacion_grupos.csv"
+  )
+  archivo_variacion_celdas <- file.path(
+    dir_tablas, "diagnostico_variacion_celdas.csv"
+  )
+  archivo_colinealidad <- file.path(
+    dir_tablas, "diagnostico_colinealidad.csv"
+  )
   for (archivo in c(
     archivo_base, archivo_clima, archivo_modelos, archivo_modelos_materias,
-    archivo_diagnostico, archivo_wildcluster, archivo_diseno
+    archivo_diagnostico, archivo_wildcluster, archivo_diseno,
+    archivo_variacion_residual, archivo_variacion_grupos,
+    archivo_variacion_celdas, archivo_colinealidad
   )) {
     if (!file.exists(archivo)) {
       stop(
@@ -77,6 +91,22 @@ main <- function() {
 
   base <- data.table::as.data.table(readRDS(archivo_base))
   clima <- data.table::as.data.table(readRDS(archivo_clima))
+  diagnostico_variacion_residual <- data.table::fread(
+    archivo_variacion_residual,
+    na.strings = c("", "NA")
+  )
+  diagnostico_variacion_grupos <- data.table::fread(
+    archivo_variacion_grupos,
+    na.strings = c("", "NA")
+  )
+  diagnostico_variacion_celdas <- data.table::fread(
+    archivo_variacion_celdas,
+    na.strings = c("", "NA")
+  )
+  diagnostico_colinealidad <- data.table::fread(
+    archivo_colinealidad,
+    na.strings = c("", "NA")
+  )
   columnas_base <- c(
     "ciclo", "regimen", "inev", "imat", "ilyl", "icn", "ies",
     "cell_id", "amie_norm", "inev_z_ciclo", "anom_tmax_lectivo",
@@ -704,6 +734,135 @@ main <- function() {
   cat("\nDiagnóstico de muestra nacional por modelo y régimen:\n")
   print(diagnostico_muestra[order(model_id, regimen)])
 
+  exposiciones_identificacion <- c(
+    "anom_tmax_lectivo",
+    "dias_p90_10_lectivo"
+  )
+  efectos_residuales_requeridos <- c(
+    "celda_ciclo",
+    "provincia_ciclo",
+    "M4_controles_celda_ciclo_regimen"
+  )
+  diagnostico_residual_clave <- diagnostico_variacion_residual[
+    variable %in% exposiciones_identificacion &
+      efectos_fijos %in% efectos_residuales_requeridos
+  ]
+  if (
+    nrow(diagnostico_residual_clave) !=
+      length(exposiciones_identificacion) *
+        length(efectos_residuales_requeridos) ||
+      any(!is.finite(diagnostico_residual_clave$n)) ||
+      any(!is.finite(diagnostico_residual_clave$sd_original)) ||
+      any(!is.finite(diagnostico_residual_clave$sd_residuo))
+  ) {
+    stop(
+      "El diagnóstico de variación residual no cubre exposiciones y efectos ",
+      "fijos requeridos, o contiene estadísticas no finitas.",
+      call. = FALSE
+    )
+  }
+  unidades_identificacion <- c("regimen", "ciclo", "celda", "provincia")
+  for (exposicion in exposiciones_identificacion) {
+    unidades_disponibles <- unique(
+      diagnostico_variacion_grupos$unidad[
+        diagnostico_variacion_grupos$exposicion == exposicion
+      ]
+    )
+    if (!all(unidades_identificacion %in% unidades_disponibles)) {
+      stop(
+        "Falta el diagnóstico por régimen, ciclo, celda o provincia para ",
+        exposicion, ".",
+        call. = FALSE
+      )
+    }
+  }
+  celdas_requeridas <- diagnostico_variacion_celdas[
+    exposicion %in% exposiciones_identificacion
+  ]
+  llaves_celdas_esperadas <- data.table::CJ(
+    exposicion = exposiciones_identificacion,
+    regimen = regimenes_requeridos
+  )
+  llaves_celdas_observadas <- unique(celdas_requeridas[, .(
+    exposicion,
+    regimen
+  )])
+  claves <- function(datos) {
+    paste(datos$exposicion, datos$regimen, sep = "::")
+  }
+  if (
+    nrow(celdas_requeridas) !=
+      length(exposiciones_identificacion) * length(regimenes_requeridos) ||
+      anyDuplicated(claves(celdas_requeridas)) ||
+      !setequal(
+        claves(llaves_celdas_esperadas),
+        claves(llaves_celdas_observadas)
+      ) ||
+      any(!is.finite(celdas_requeridas$celdas_evaluadas)) ||
+      any(celdas_requeridas$celdas_evaluadas <= 0) ||
+      any(celdas_requeridas$celdas_con_variacion_fe >
+        celdas_requeridas$celdas_evaluadas) ||
+      any(celdas_requeridas$celdas_con_variacion_m4 >
+        celdas_requeridas$celdas_evaluadas) ||
+      any(!is.finite(
+        celdas_requeridas$proporcion_celdas_con_variacion_fe
+      )) ||
+      any(!is.finite(
+        celdas_requeridas$proporcion_celdas_con_variacion_m4
+      )) ||
+      any(celdas_requeridas$proporcion_celdas_con_variacion_fe < 0 |
+        celdas_requeridas$proporcion_celdas_con_variacion_fe > 1) ||
+      any(celdas_requeridas$proporcion_celdas_con_variacion_m4 < 0 |
+        celdas_requeridas$proporcion_celdas_con_variacion_m4 > 1)
+  ) {
+    stop(
+      "La proporción de celdas con variación residual no es válida por ",
+      "exposición y régimen.",
+      call. = FALSE
+    )
+  }
+  ids_identificacion_esperados <- unlist(lapply(
+    c("anom_tmax", "dias_p90"),
+    function(nombre) {
+      c(
+        paste0("A_", nombre, "_M1"),
+        paste0("A_", nombre, "_M2"),
+        paste0("A_", nombre, "_M3"),
+        paste0("A_", nombre, "_M4"),
+        paste0("A_", nombre, "_M5_ponderado")
+      )
+    }
+  ), use.names = FALSE)
+  colinealidad_principal <- diagnostico_colinealidad[
+    model_id %in% ids_identificacion_esperados
+  ]
+  if (
+    nrow(colinealidad_principal) != length(ids_identificacion_esperados) ||
+      any(!as.logical(colinealidad_principal$exposicion_estimable))
+  ) {
+    stop(
+      "M1-M5 no conservan una exposición estimable en todos los modelos; ",
+      "no se puede generar el resumen de identificación.",
+      call. = FALSE
+    )
+  }
+  mediana_finita <- function(x) {
+    x <- x[is.finite(x)]
+    if (length(x) == 0L) NA_real_ else stats::median(x)
+  }
+  resumen_variacion_grupos <- diagnostico_variacion_grupos[
+    exposicion %in% exposiciones_identificacion &
+      unidad %in% unidades_identificacion,
+    .(
+      n_grupos = .N,
+      n_sd_residuo_fe_finita = sum(is.finite(sd_residuo_fe)),
+      sd_original_mediana = mediana_finita(sd_original),
+      sd_residuo_fe_mediana = mediana_finita(sd_residuo_fe),
+      sd_residuo_m4_mediana = mediana_finita(sd_residuo_m4)
+    ),
+    by = .(exposicion, unidad)
+  ]
+
   resumen <- list(
     metadatos = metadatos,
     muestra_ciclo_regimen = muestra_ciclo_regimen,
@@ -715,6 +874,11 @@ main <- function() {
     modelos_sensibilidad = modelos_sensibilidad,
     modelos_secundarios = modelos_secundarios,
     diagnostico_muestra_regimen = diagnostico_muestra,
+    diagnostico_variacion_residual = diagnostico_variacion_residual,
+    diagnostico_variacion_grupos = diagnostico_variacion_grupos,
+    resumen_variacion_grupos = resumen_variacion_grupos,
+    diagnostico_variacion_celdas = diagnostico_variacion_celdas,
+    diagnostico_colinealidad = diagnostico_colinealidad,
     inferencia_wildcluster_provincia = inferencia_wildcluster,
     auditoria_diseno_muestral = auditoria_diseno_muestral
   )

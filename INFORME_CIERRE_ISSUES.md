@@ -1,0 +1,196 @@
+# Informe de cierre de Issues
+
+**Fecha:** 4 de diciembre de 2026
+**Alcance:** cambios y evidencia del checkout raíz hasta la Fase 5. Este
+informe no modifica el estado de Issues en GitHub.
+
+## Dictamen ejecutivo
+
+| Issue | Estado | Motivo |
+|---|---|---|
+| Issue #1 — Metodología e identificación | **PARCIAL** | Se corrigió la lógica temporal y se añadieron pruebas y diagnósticos, pero no se ejecutaron con R ni se regeneraron las estimaciones. |
+| Issue #2 — Datos INEVAL y NASA POWER | **BLOQUEADO** | Se auditó la serie climática disponible y se añadieron controles; faltan los microdatos autorizados para reconstruir y validar la muestra. |
+| Issue #3 — Reproducibilidad y manuscrito | **BLOQUEADO** | Se corrigieron documentación, sincronización y metadatos; faltan R, Quarto, insumos de datos y un render completo. |
+
+**Recomendación:** no cerrar ninguno de los Issues todavía. No están cumplidos
+todos sus criterios de cierre. Los estados de este informe usan exclusivamente
+**CUMPLIDO**, **PARCIAL**, **PENDIENTE** y **BLOQUEADO**.
+
+## Issue #1 — Metodología e identificación
+
+### Estado anterior
+
+**PARCIAL.** Existían ventanas, modelos y resultados reportados, pero la regla
+que recortaba indiscriminadamente el fin de las ventanas con la fecha final de
+evaluación podía truncar el placebo. No había evidencia ejecutada en este
+checkout de la variación residual con los efectos fijos y controles propuestos.
+
+### Criterios de cierre y evidencia
+
+| Criterio | Estado | Resultado y evidencia verificable |
+|---|---|---|
+| Ventanas lectivas y de cierre terminan en la fecha institucional; ventanas previas preceden al inicio; fechas aproximadas e institucionales se identifican como tales. | **PARCIAL** | Se implementaron verificaciones en `bases/funciones_ventanas.R` y `tests/test_ventanas_temporales.R`, y se aclaró en el capítulo metodológico que las fechas no son individuales. La prueba no se pudo ejecutar y la base no se reconstruyó. |
+| Placebo empieza después de la evaluación, conserva su límite estacional y tiene cobertura suficiente. | **PARCIAL** | Se corrigió el recorte por `fecha_fin` y se añadieron casos de prueba para placebo Costa/Sierra y cobertura. No se ejecutó la prueba ni se regeneraron las ventanas de la muestra. |
+| Variación original y residual de las exposiciones y colinealidad se informan por grupo relevante, sin inferir identificación por mera presencia de ambos regímenes. | **PARCIAL** | Se implementaron diagnósticos para régimen, ciclo, celda y provincia, además de medidas con efectos fijos y controles. Los nuevos diagnósticos dependen de ejecutar los modelos; no se generaron en este checkout. |
+| M1–M5, ponderación, errores agrupados por celda e inferencia por provincia quedan reproducidos y coherentes con sus supuestos. | **PARCIAL** | Se reforzaron guardas de estimabilidad y validaciones del wild cluster bootstrap, incluida semilla fija y controles de consistencia. No se ejecutó el bootstrap ni se verificó la reproducción de sus resultados. |
+| Interpretaciones distinguen asociación de causalidad y no atribuyen perjuicio al calor sin evidencia suficiente. | **PARCIAL** | Se actualizaron resultados y discusión para calificar las cifras disponibles como históricas y evitar afirmaciones causales no respaldadas. La interpretación no se pudo sincronizar con estimaciones nuevas. |
+
+### Correcciones realizadas y archivos modificados
+
+- Ventanas, calendario y comprobaciones: `bases/funciones_ventanas.R`
+  (nuevo), `bases/03_preparacion_base_maestra.R` y
+  `tests/test_ventanas_temporales.R` (nuevo).
+- Diagnósticos de exposición, especificaciones e inferencia:
+  `scripts/04_modelos_econometricos.R` y
+  `scripts/05_resultados_manuscrito.R`.
+- Interpretación y límites: `capitulos/metodologia_y_datos.qmd`,
+  `capitulos/resultados.qmd` y
+  `capitulos/discusion_conclusiones.qmd`.
+
+### Pruebas ejecutadas y resultados
+
+- **CUMPLIDO:** `git diff --check` terminó sin errores.
+- **PARCIAL:** la prueba temporal y las verificaciones de cobertura están
+  escritas, pero no ejecutadas. No se encontró un ejecutable `R.exe` ni
+  `Rscript.exe`; el comando `R` disponible en PowerShell es un alias, no R.
+- **BLOQUEADO:** no se ejecutaron M1–M5 ni el bootstrap; falta la base
+  analítica y no hay entorno R utilizable.
+
+### Limitaciones restantes
+
+Se requiere R 4.6.2 y la base analítica reconstruida para comprobar variación
+residual, colinealidad, número efectivo de unidades de exposición y
+reproducibilidad de la inferencia provincial. Los resultados guardados
+preceden a las correcciones y no validan el código modificado.
+
+## Issue #2 — Datos INEVAL y NASA POWER
+
+### Estado anterior
+
+**BLOQUEADO.** Los CSV de microdatos INEVAL no estaban en el checkout; por
+tanto, los conteos de muestra y resultados disponibles eran reportes
+históricos, no una reconstrucción desde los archivos fuente. La serie climática
+estaba disponible, pero necesitaba una auditoría de cobertura más completa.
+
+### Criterios de cierre y evidencia
+
+| Criterio | Estado | Resultado y evidencia verificable |
+|---|---|---|
+| Procedencia y etiquetas por ciclo INEVAL, incluidos puntajes, régimen, provincia, sexo, área y sostenimiento, se verifican contra los microdatos y sus diccionarios. | **BLOQUEADO** | Los cuatro diccionarios XLSX están presentes y sus nombres/versiones se documentaron. Faltan los cuatro CSV de microdatos para confirmar procedencia, versión, fecha de consulta y códigos usados. |
+| La muestra se reconstruye y reconcilia, incluida la diferencia entre 10.818 y 37.028 registros. | **BLOQUEADO** | El código y la documentación describen las reglas y distinguen los conteos históricos: 40.259 iniciales, 37.028 finales y una selección anterior de 10.818. No se reprodujeron desde los microdatos ausentes. |
+| La serie diaria y la cobertura de cada ventana se auditan por celda. | **CUMPLIDO** | Para los CSV climáticos disponibles, la auditoría independiente registró 64 celdas × 4.018 días = 257.152 filas, sin duplicados, faltantes, interrupciones ni valores meteorológicos inválidos. Las 3.072 combinaciones celda-aplicación-ventana mostraron cobertura del 100% en las cinco variables. Esta comprobación aplica a los archivos presentes; no prueba que el script los regenere igual. |
+| La auditoría diaria y de ventanas queda integrada y reproducible desde el pipeline. | **PARCIAL** | Se añadieron `bases/auditoria_series_diarias.csv`, `bases/auditoria_ventanas_climaticas.csv` y lógica en `bases/02_descarga_clima_nasa.R` y `bases/03_preparacion_base_maestra.R`. No se regeneraron con R. |
+| La asignación espacial, distancias y sensibilidad a geocodificaciones se verifican con una muestra comparable. | **PARCIAL** | Se documentan niveles AMIE/parroquia/cantón/provincia y medidas de distancia históricas; la sensibilidad disponible cambia la composición de muestra y no se reprodujo sobre una muestra común. |
+| Umbrales >30 °C, p90, p95, anomalías, denominadores y ventanas se comparan sin selección por significancia. | **PARCIAL** | Se añadieron sensibilidades p95/30 °C al código y una presentación condicional en el manuscrito. Falta `resultados/tablas/modelos_sensibilidad_umbrales.csv`; las estimaciones no se ejecutaron. |
+| Los archivos sensibles no se versionan y los productos rastreados se inspeccionan antes de publicar. | **PARCIAL** | `git ls-files` no mostró CSV INEVAL ni `base_maestra_bachillerato.rds/.csv`, y `.gitignore` los excluye. El resumen RDS y el catálogo escolar sí están rastreados; su contenido binario/granularidad y las condiciones de distribución no se pudieron confirmar con R y autorización institucional. |
+
+### Correcciones realizadas y archivos modificados
+
+- Descarga, metadatos NASA y controles de cobertura: `bases/02_descarga_clima_nasa.R`.
+- Preparación temporal, espacial y de la muestra: `bases/03_preparacion_base_maestra.R` y `bases/funciones_ventanas.R`.
+- Auditorías generadas: `bases/auditoria_series_diarias.csv` y
+  `bases/auditoria_ventanas_climaticas.csv`.
+- Sensibilidades y resultados: `scripts/04_modelos_econometricos.R`,
+  `scripts/05_resultados_manuscrito.R` y
+  `capitulos/resultados.qmd`.
+- Fuentes, privacidad y reconstrucción: `README.md` y
+  `capitulos/metodologia_y_datos.qmd`.
+
+### Pruebas ejecutadas y resultados
+
+- **CUMPLIDO:** `git ls-files` no encontró los CSV `SEST*.csv` ni la base
+  individual derivada versionados.
+- **CUMPLIDO:** la auditoría independiente de los CSV climáticos presentes
+  obtuvo la cobertura diaria y por ventana descrita arriba.
+- **PARCIAL:** se implementaron las auditorías automatizadas, pero la prueba
+  R que las recorre no se ejecutó por falta de R/Rscript.
+- **BLOQUEADO:** no se reconstruyeron la muestra ni los modelos sin los
+  microdatos. No se probó acceso a NASA POWER; la descarga será necesaria si la
+  caché no satisface los nodos requeridos.
+
+### Limitaciones restantes
+
+Se requiere provisionar los cuatro CSV desde una fuente autorizada, mantenerlos
+fuera de Git, cotejar cada archivo con su diccionario y registrar versiones,
+fechas y hashes sin publicar filas. También se requiere autorización para
+distribuir los datos espaciales correspondientes. Las métricas históricas de
+muestra y modelos no sustituyen esa reconstrucción.
+
+## Issue #3 — Reproducibilidad y manuscrito
+
+### Estado anterior
+
+**PARCIAL.** El libro raíz tenía estructura y resultados, pero el directorio
+HTML visible estaba incompleto, el lockfile y el render no se pudieron validar
+en este entorno, varias cifras estaban escritas manualmente y la bibliografía
+tenía metadatos por completar.
+
+### Criterios de cierre y evidencia
+
+| Criterio | Estado | Resultado y evidencia verificable |
+|---|---|---|
+| El README describe el orden real, las entradas y salidas del pipeline. | **CUMPLIDO** | Se corrigió para documentar las dependencias de los pasos 1–5, los insumos privados del modelo, el requisito de Quarto CLI y que el render consume resultados, pero no estima modelos. La concordancia se verificó estáticamente contra los scripts; no mediante una ejecución. |
+| `renv` puede restaurarse y el libro renderiza desde la raíz con todas las páginas, tablas, figuras y referencias. | **BLOQUEADO** | `_quarto.yml` enumera las ocho páginas esperadas y el lockfile declara R 4.6.2; el JSON se parsea correctamente. No hay `Rscript` ni Quarto CLI, y `_book/` contiene solo tres páginas HTML. No se ejecutaron `renv::restore()`, `renv::status()` ni `quarto render`. |
+| Las cifras, tablas, figuras e interpretaciones provienen de una misma ejecución. | **PARCIAL** | Varias cifras de muestra y clústeres ahora se leen de objetos del pipeline; las sensibilidades faltantes se marcan como pendientes y se advierte que las figuras actuales son históricas. Los productos no se regeneraron ni se compararon con nuevas estimaciones. |
+| Bibliografía completa, sin claves duplicadas, faltantes o entradas sin uso. | **CUMPLIDO** | La revisión estática registra nueve entradas, nueve claves citadas, cero duplicadas, cero citadas faltantes y cero entradas vigentes sin uso. |
+| Metadatos de todas las referencias cotejados con fuentes editoriales/institucionales y salida bibliográfica renderizada. | **PARCIAL** | Se corrigió el DOI de Cameron et al.; se completaron volumen, suplemento y páginas de Cho, y la ficha institucional de Hoffmann. Park (2020), Cho y Hoffmann se cotejaron directamente con AEA, ScienceDirect y BID; seis referencias restantes se contrastaron con Crossref/DOI, pero falta cotejo directo. Sin render, no se verificó la bibliografía producida por Quarto. |
+| No existen rutas rotas y citas/referencias cruzadas resuelven en el libro generado. | **PARCIAL** | Los recursos CSV/PNG de resultados inspeccionados están presentes; la tabla de sensibilidades ausente se consume condicionalmente. No se pudo hacer una comprobación completa de enlaces, referencias cruzadas y activos en HTML sin Quarto. |
+| El manuscrito describe el estudio ejecutado y no presenta resultados históricos como actuales. | **PARCIAL** | Se actualizaron capítulos para distinguir resultados archivados, asociación y causalidad, y para advertir que las figuras no se regeneraron. La coherencia final solo puede verificarse tras una ejecución única y un render completo. |
+
+### Correcciones realizadas y archivos modificados
+
+- Pipeline y requisitos: `README.md`.
+- Cifras, resultados y límites interpretativos:
+  `capitulos/02-evidencia_empirica.qmd`,
+  `capitulos/metodologia_y_datos.qmd`, `capitulos/resultados.qmd` y
+  `capitulos/discusion_conclusiones.qmd`.
+- Generación y sincronización de productos:
+  `scripts/05_resultados_manuscrito.R`.
+- Referencias: `references.bib` y `references_auditoria.md`.
+- Evidencia consolidada: `AUDITORIA_CIERRE_ISSUES.md`.
+
+`_quarto.yml`, `references.qmd`, `renv.lock`, `.Rprofile` y `.renvignore` se
+revisaron, pero no se modificaron. La carpeta no rastreada
+`issue-3-reproducibilidad/` contiene otro manuscrito/proyecto; se conservó sin
+cambios y fuera del libro raíz.
+
+### Pruebas ejecutadas y resultados
+
+- **CUMPLIDO:** `git diff --check` terminó sin errores.
+- **CUMPLIDO:** `renv.lock` se pudo parsear como JSON y declara R 4.6.2.
+- **CUMPLIDO:** las verificaciones estáticas registradas para las nueve claves
+  bibliográficas no encontraron faltantes, duplicados ni entradas sin uso.
+- **PARCIAL:** se inspeccionaron los recursos enlazados de tablas y figuras;
+  no se validó el conjunto completo de rutas en un sitio generado.
+- **BLOQUEADO:** sin R/Quarto y con entradas analíticas ausentes no fue posible
+  restaurar el entorno, renderizar el libro ni cotejar los artefactos nuevos.
+
+### Limitaciones restantes
+
+Instalar R 4.6.2 y Quarto, provisionar los insumos autorizados y ejecutar el
+pipeline completo desde la raíz. Después, comparar RDS, CSV, cifras, tablas,
+figuras y texto de esa misma ejecución; revisar las ocho páginas HTML y todas
+las citas, referencias cruzadas y rutas. Completar el cotejo editorial directo
+de seis referencias y confirmar las condiciones de publicación de los
+artefactos rastreados antes de distribuir el manuscrito.
+
+## Condiciones para reconsiderar el cierre
+
+1. Disponer de los microdatos INEVAL por un canal autorizado y verificar los
+   diccionarios correspondientes, manteniendo los archivos individuales fuera
+   de Git.
+2. Ejecutar `Rscript tests/test_ventanas_temporales.R` y después los pasos
+   `02_descarga_clima_nasa.R`, `03_preparacion_base_maestra.R`,
+   `04_modelos_econometricos.R` y `05_resultados_manuscrito.R`.
+3. Si la caché climática no es suficiente, verificar acceso a NASA POWER y
+   regenerar/validar sus salidas.
+4. Cotejar muestras, diagnósticos, M1–M5, bootstrap, sensibilidades, CSV, RDS,
+   figuras y conclusiones con esa única ejecución; no usar significancia para
+   elegir especificaciones.
+5. Ejecutar `renv::restore()`, `renv::status()` y `quarto render`; confirmar
+   ocho páginas, recursos, referencias y ausencia de rutas rotas.
+6. Completar las revisiones bibliográficas y de privacidad pendientes.
+
+Hasta completar esas verificaciones, el estado del proyecto es **BLOQUEADO**
+para cierre reproducible; este informe no cierra ni cambia ningún Issue en
+GitHub.

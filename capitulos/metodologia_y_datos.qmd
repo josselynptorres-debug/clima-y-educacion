@@ -13,12 +13,36 @@ if (!file.exists(archivo_resumen)) {
 }
 resumen_manuscrito <- readRDS(archivo_resumen)
 metadatos <- resumen_manuscrito$metadatos
+muestra_regimen <- as.data.frame(resumen_manuscrito$muestra_ciclo_regimen)
+muestra_ciclo <- aggregate(N ~ ciclo, muestra_regimen, sum)
 disponibilidad <- as.data.frame(resumen_manuscrito$disponibilidad_puntajes)
 diagnostico_puntajes <- as.data.frame(
   resumen_manuscrito$diagnostico_subdominios
 )
 n_ciencias <- disponibilidad$n_observado[disponibilidad$variable == "icn"]
 n_sociales <- disponibilidad$n_observado[disponibilidad$variable == "ies"]
+formatear_recuento <- function(x) {
+  format(x, big.mark = ".", decimal.mark = ",", scientific = FALSE)
+}
+muestra_por_ciclo_texto <- paste(
+  paste0(muestra_ciclo$ciclo, ": ", formatear_recuento(muestra_ciclo$N)),
+  collapse = "; "
+)
+puntajes_especificos <- c("ifis", "iqui", "ibio", "ihis", "ifil", "ied")
+validos_especificos <- diagnostico_puntajes$validos_total[
+  match(puntajes_especificos, diagnostico_puntajes$variable)
+]
+if (anyNA(validos_especificos)) {
+  stop("Faltan diagnósticos de cobertura para puntajes específicos.")
+}
+inferencia_wild_meta <- as.data.frame(
+  resumen_manuscrito$inferencia_wildcluster_provincia
+)
+repeticiones_wild <- unique(inferencia_wild_meta$bootstrap_repeticiones)
+gl_wild <- unique(inferencia_wild_meta$df_clusters)
+if (length(repeticiones_wild) != 1L || length(gl_wild) != 1L) {
+  stop("Los metadatos de wild cluster no son consistentes.")
+}
 ```
 
 ## Diseño y población de estudio
@@ -73,14 +97,16 @@ condiciones de acceso ni una revisión jurídica.
 
 ## Trazabilidad de la muestra analítica
 
-El script toma `grado == "3"` de los cuatro ciclos: 6.181 registros en
-2021-2022, 9.817 en 2022-2023, 12.112 en 2023-2024 y 12.149 en 2024-2025;
-total, 40.259 registros iniciales de tercero de Bachillerato. Después de
-convertir los códigos especiales de puntaje a faltantes, conserva las filas
-con `estado_eval == "2"` (Evaluado) y `inev` finito. Se excluyen 1.009 filas
-no evaluadas o sin etiqueta de evaluación y 2.222 filas evaluadas con `inev`
-faltante o no válido. Así se obtiene
-`40.259 - 1.009 - 2.222 = 37.028` observaciones.
+El script toma `grado == "3"` de los cuatro ciclos y conserva las filas con
+`estado_eval == "2"` (Evaluado) y `inev` finito, después de convertir los
+códigos especiales de puntaje a faltantes. El reporte de una ejecución
+histórica registra 40.259 filas iniciales, 1.009 registros sin estado evaluado
+válido y 2.222 evaluados con `inev` faltante o no válido, para 37.028 finales.
+Estos conteos de flujo no se reconstruyeron desde los microdatos en este
+checkout. El resumen guardado del análisis reporta
+`r formatear_recuento(metadatos$n_observaciones)` observaciones analíticas:
+`r muestra_por_ciclo_texto`. Ese artefacto también es histórico y no equivale a
+una nueva ejecución.
 
 Los 10.818 registros mencionados en el [Issue #2](https://github.com/josselynptorres-debug/clima-y-educacion/issues/2)
 son una cifra preliminar de una selección de un solo ciclo (2024-2025). La
@@ -88,7 +114,8 @@ selección anterior exigía además régimen conocido y puntajes válidos de
 `inev` y `imat`, ambos no mayores que 1.000; aplicada al archivo de ese ciclo
 produce 10.818 filas. La base vigente incorpora cuatro ciclos y no exige
 puntaje válido de Matemáticas para incluir una observación. Por ello, 10.818 y
-37.028 no son denominadores directamente comparables.
+`r formatear_recuento(metadatos$n_observaciones)` no son denominadores
+directamente comparables.
 
 ## Ubicación de los establecimientos
 
@@ -138,8 +165,9 @@ o establecimientos con clasificación geográfica disponible.
 
 **Nota metodológica uniforme:** tablas de precisión espacial sin estimación
 econométrica ni ponderadores; las unidades son estudiantes, establecimientos,
-porcentajes y kilómetros. La dependencia geográfica se refiere a 64 celdas,
-160 cantones y 25 provincias.
+porcentajes y kilómetros. La dependencia geográfica se refiere a
+`r metadatos$n_celdas` celdas, `r metadatos$n_cantones` cantones y
+`r metadatos$n_provincias` provincias.
 
 ## Información climática y exposiciones
 
@@ -199,9 +227,23 @@ ventana lectiva va de mayo a febrero; para Sierra-Amazonía, de septiembre a
 junio. En Costa-Galápagos, las ventanas de cierre de tres y dos meses abarcan
 de diciembre a febrero y de enero a febrero; en Sierra-Amazonía, de abril a
 junio y de mayo a junio. El placebo cubre de marzo a agosto para el primer
-régimen y de julio a diciembre para el segundo. Las fechas exactas, incluidos
-los años bisiestos, se determinan con el ciclo lectivo y se calculan en el
-script.
+régimen y de julio a diciembre para el segundo, pero su inicio se desplaza al
+día posterior al cierre de evaluación cuando el inicio estacional natural cae
+antes de ese cierre. Por tanto, el placebo nunca incorpora días anteriores o
+iguales a la evaluación, y no se recorta con la fecha final de evaluación.
+Para Costa-Galápagos 2021–2022, por ejemplo, va del 18 de junio al 31 de
+agosto de 2022; para Sierra-Amazonía 2021–2022 va del 1 de julio al 31 de
+diciembre. Las fechas exactas, incluidos los años bisiestos, se determinan
+con el ciclo lectivo y se calculan en el script.
+
+Las ventanas previas de 30 y 90 días terminan el día anterior al inicio
+institucional de aplicación. La fecha aproximada de 2021–2022 se marca en los
+metadatos y no se interpreta como una fecha individual. Antes de agregar las
+mediciones, el pipeline verifica para cada celda, ciclo y ventana la cobertura
+diaria de temperatura, precipitación y humedad: se exige al menos 80% de los
+días esperados y un mínimo de 30 días, limitado a la duración de ventanas más
+cortas. Si no se alcanza el umbral, la preparación se detiene con el contexto
+de la ventana incompleta.
 
 La referencia histórica usa los días de `r metadatos$fecha_clima_inicio` a
 `r metadatos$fecha_clima_fin` en los meses correspondientes a cada ventana y
@@ -246,6 +288,18 @@ ponderadas, regímenes, materias, ventanas, bins de exposición, interacciones y
 especificaciones de robustez. El detalle de las fórmulas y diagnósticos se
 encuentra en `scripts/04_modelos_econometricos.R`.
 
+La secuencia principal mantiene el resultado y la exposición comparables:
+M1 incluye efectos fijos de ciclo-régimen; M2 añade efectos fijos de provincia
+y controles individuales; M3 sustituye provincia por efectos fijos de celda
+climática; M4 conserva los efectos fijos de M3 y agrega controles climáticos
+de precipitación y humedad; M5 conserva la especificación M4 y pondera por
+`fex_inev`. M1–M3 permiten ver cuánto cambia la asociación al controlar
+composición y ubicación; M4 es la especificación ajustada no ponderada y M5
+expresa sensibilidad a los factores de expansión. Ninguna se selecciona por
+significancia estadística. El diseño no tiene asignación aleatoria ni una
+fuente exógena de exposición; por eso esta secuencia no debe presentarse como
+identificación causal.
+
 En los modelos principales, M4 utiliza como resultado el puntaje global
 estandarizado dentro del ciclo y controla por sexo, edad y su cuadrado, área,
 sostenimiento, precipitación media y su cuadrado, y humedad relativa. Incluye
@@ -277,18 +331,30 @@ interpretación debe considerar la resolución espacial del producto climático,
 la cobertura desigual de los resultados por materia y el número de celdas
 independientes para la inferencia agrupada.
 
-La dependencia principal se agrupa por celda climática, con 64 celdas únicas
-NASA POWER observadas en la muestra. Como niveles administrativos adicionales,
-la base contiene 160 cantones y 25 provincias. El informe principal usa
+La dependencia principal se agrupa por celda climática, con
+`r metadatos$n_celdas` celdas únicas NASA POWER observadas en la muestra. Como
+niveles administrativos adicionales, la base contiene
+`r metadatos$n_cantones` cantones y `r metadatos$n_provincias` provincias. El informe principal usa
 clústeres por celda; las especificaciones de robustez reestiman la inferencia
 por cantón y provincia. Como la matriz de exposición climática se deriva de
 una malla gruesa y los estudiantes se agrupan por áreas administrativas, el
 agrupamiento por celdas no elimina toda correlación espacial; los clústeres
 alternativos permiten evaluar esa sensibilidad sin confundir número de
 observaciones individuales con número efectivo de grupos independientes.
-El modelo nacional utiliza los mismos 64 clústeres para M4 y M5; cantón y
+El modelo nacional utiliza los mismos `r metadatos$n_celdas` clústeres para M4 y M5; cantón y
 provincia son alternativas de agrupamiento, no unidades que se suman a las
 celdas ni observaciones adicionales.
+
+La identificación estadística depende de cuánta exposición queda tras
+absorber efectos fijos, no solo de que existan estudiantes en ambos regímenes.
+Por eso se reportan desviaciones estándar originales y residuales, diagnósticos
+por régimen, ciclo, celda y provincia, proporción de celdas con variación
+residual entre ciclos y términos eliminados por colinealidad. La exposición
+se comparte dentro de celdas y ciclos; con
+`r metadatos$n_ciclos` ciclos lectivos y fechas
+institucionales que no identifican el día individual de cada examen, estos
+diagnósticos describen estimabilidad algebraica, pero no establecen
+exogeneidad ni suficiencia de identificación causal.
 
 La revisión de encabezados y diccionarios públicos de SEST22–SEST25 identifica
 factores de expansión (`fex_*`), pero no variables explícitas de estrato,
@@ -300,16 +366,18 @@ la agrupación espacial descrita arriba y no debe interpretarse como inferencia
 de encuesta.
 
 Como sensibilidad al número limitado de grupos, se implementa para M4 un
-wild cluster restricted-t agrupado por las 25 provincias, con pesos
-Rademacher, hipótesis nula impuesta y 9.999 repeticiones
+wild cluster restricted-t agrupado por las `r metadatos$n_provincias`
+provincias, con pesos Rademacher, hipótesis nula impuesta y
+`r formatear_recuento(repeticiones_wild)` repeticiones
 [@cameron2008bootstrap]. El estadístico se studentiza con una varianza
-agrupada por provincia y usa 24 grados de libertad como referencia de pequeña
-muestra; la exposición y el resultado se residualizan respecto a los controles
+agrupada por provincia y usa `r gl_wild` grados de libertad como referencia de
+pequeña muestra; la exposición y el resultado se residualizan respecto a los controles
 y efectos fijos antes del bootstrap. Una comprobación FWL exige que la
 estimación puntual reproduzca el coeficiente M4. El valor p bootstrap se
 presenta junto a la inferencia agrupada por celda, sin sustituir el estimando
-ni convertir el diseño observacional en causal. Veinticinco provincias siguen
-siendo un número modesto de clústeres y los resultados se interpretan con
+ni convertir el diseño observacional en causal.
+`r metadatos$n_provincias` provincias siguen siendo un número modesto de
+clústeres y los resultados se interpretan con
 cautela.
 
 ```{r auditoria-diseno-muestral, echo=FALSE}
@@ -358,8 +426,9 @@ knitr::kable(
 )
 ```
 
-**Nota metodológica uniforme:** conteos por estudiante y ciclo sobre 37.028
-observaciones nacionales; `inev`, `imat` e `ilyl` usan factores INEVAL
+**Nota metodológica uniforme:** conteos por estudiante y ciclo sobre
+`r formatear_recuento(metadatos$n_observaciones)` observaciones nacionales;
+`inev`, `imat` e `ilyl` usan factores INEVAL
 correspondientes, mientras que los subdominios específicos no tienen
 ponderadores publicados. La tabla no estima asociaciones ni aplica clústeres.
 
@@ -393,10 +462,13 @@ y Biología (`ibio`); Estudios Sociales se desagrega en Historia (`ihis`),
 Filosofía (`ifil`) y Educación para la Ciudadanía (`ied`). Por ello, no se
 estiman los agregados `icn` e `ies`.
 
-Los seis puntajes específicos cuentan con 37.028 observaciones válidas en cada
-ciclo (100% de la muestra analítica) y se estiman como resultados secundarios
-exploratorios sin ponderar. La base armonizada no contiene factores de expansión
-específicos para esos seis resultados; no se les atribuye un estimando
+Los seis puntajes específicos registran entre
+`r formatear_recuento(min(validos_especificos))` y
+`r formatear_recuento(max(validos_especificos))` observaciones válidas por
+puntaje en total, según el resumen guardado; la tabla anterior muestra su
+cobertura por ciclo. Se estiman como resultados secundarios exploratorios sin ponderar. La base
+armonizada no contiene factores de expansión específicos para esos seis
+resultados; no se les atribuye un estimando
 poblacional M5. La cobertura completa permite estimarlos, pero no demuestra por
 sí sola comparabilidad psicométrica entre ciclos. Se interpretan con cautela y
 como una familia exploratoria, no como resultados confirmatorios independientes.

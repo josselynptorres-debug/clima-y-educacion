@@ -4,9 +4,11 @@ Libro Quarto sobre exposición a calor y desempeño educativo en Ecuador.
 
 ## Requisitos
 
-- R 4.6.2, la versión registrada en `renv.lock`.
-- Quarto CLI instalado en el sistema (el render del proyecto se verificó con
-  Quarto 1.11.9). Quarto no se instala con `renv`; consulte
+- R 4.6.2, la versión registrada en `renv.lock`. `renv` restaura paquetes,
+  pero no instala ni verifica la versión de R.
+- Quarto CLI instalado por separado; no forma parte de `renv.lock`. Un reporte
+  anterior menciona Quarto 1.11.9, pero esa versión y el render no se han
+  vuelto a verificar en este checkout. Consulte
   <https://quarto.org/docs/get-started/>.
 
 ## Restaurar el entorno y renderizar
@@ -16,8 +18,10 @@ Desde la raíz del proyecto:
 ```r
 install.packages("renv") # solo si renv todavía no está disponible
 renv::restore()
+renv::status()
 ```
 
+Confirme que `renv::status()` no reporte diferencias antes de renderizar.
 Después de restaurar los paquetes:
 
 ```sh
@@ -38,9 +42,9 @@ generan insumos del libro.
 | Paso | Script y entradas | Productos |
 | --- | --- | --- |
 | 1. Descarga y georreferenciación | `bases/02_descarga_clima_nasa.R`; archivos INEVAL `SEST22`–`SEST25`, `bases/establecimientos_educativos.csv` y acceso a NASA POWER | Catálogo en `bases/catalogo_escuelas_geo.rds`/`.csv`, caché por nodo en `bases/cache_nasa/` y clima diario crudo en `bases/clima_nasa_diario_nodos.rds`/`.csv` |
-| 2. Base analítica e indicadores climáticos | `bases/03_preparacion_base_maestra.R`; microdatos, diccionarios, catálogo y clima diario del paso 1 | Indicadores diarios agregados a ventanas (anomalías, días extremos y controles) en `bases/clima_ventanas_nodos.rds`; base de estudiantes en `bases/base_maestra_bachillerato.rds`/`.csv` |
-| 3. Modelos econométricos | `scripts/04_modelos_econometricos.R`; base maestra del paso 2 | Modelos en `resultados/modelos_econometricos.rds`, tablas `tabla1`–`tabla5`, diagnóstico de variación y reporte econométrico |
-| 4. Insumos del manuscrito | `scripts/05_resultados_manuscrito.R`; base maestra, clima diario y `tabla1_principal.csv` del paso 3 | `resultados/resumen_manuscrito.rds`, tablas descriptivas/de cobertura y figuras en `resultados/figuras/` |
+| 2. Base analítica e indicadores climáticos | `bases/03_preparacion_base_maestra.R`; microdatos, diccionarios, catálogo, clima diario del paso 1 y `data/fechas_aplicacion_sest.csv` | Auditorías `bases/auditoria_series_diarias.csv` (por celda) y `bases/auditoria_ventanas_climaticas.csv` (por celda, ciclo, régimen y ventana); indicadores en `bases/clima_ventanas_nodos.rds`; base individual protegida en `bases/base_maestra_bachillerato.rds`/`.csv` |
+| 3. Modelos econométricos | `scripts/04_modelos_econometricos.R`; base maestra del paso 2, cuatro CSV de microdatos SEST22–SEST25 y sus diccionarios para auditar el diseño muestral | `resultados/modelos_econometricos.rds`, `resultados/tablas/tabla1_principal.csv`–`tabla5_robustez.csv`, sensibilidades de umbrales, referencia 2015–2020 y diagnósticos de muestra, variación, colinealidad, diseño muestral e inferencia provincial; reporte econométrico |
+| 4. Insumos del manuscrito | `scripts/05_resultados_manuscrito.R`; base maestra, clima diario y las salidas requeridas del paso 3: tablas 1–2, diagnósticos de muestra/variación/colinealidad, auditoría de diseño e inferencia wild-cluster | `resultados/resumen_manuscrito.rds`, tablas descriptivas/de cobertura y figuras en `resultados/figuras/` |
 | 5. Render del libro | `quarto render`; insumos de los pasos anteriores | Libro HTML en `_book/` |
 
 **Los indicadores climáticos diarios derivados se construyen en el paso 2**,
@@ -50,6 +54,14 @@ observaciones a las ventanas lectivas, de cierre y placebo. El paso 1 descarga
 y conserva las mediciones meteorológicas diarias; el paso 3 estima los
 modelos; el paso 4 produce los resúmenes, tablas y gráficos usados por el
 manuscrito.
+
+Las fechas agregadas de evaluación provienen de
+`data/fechas_aplicacion_sest.csv`; no se interpretan como fechas individuales
+de los estudiantes. Las ventanas lectivas y de cierre terminan en la fecha
+institucional final inclusiva; las previas terminan el día anterior al inicio
+de aplicación. El placebo empieza después de la evaluación, conserva su fin
+estacional natural y valida cobertura diaria mínima. Las fechas aproximadas
+están identificadas en los metadatos de aplicación.
 
 El capítulo `capitulos/resultados.qmd` presenta esos productos; no es un script
 de análisis. El generador de tablas econométricas es
@@ -61,6 +73,7 @@ Para reproducir todo el flujo (requiere los microdatos/diccionarios INEVAL,
 el archivo de establecimientos y conexión a NASA POWER):
 
 ```sh
+Rscript tests/test_ventanas_temporales.R
 Rscript bases/02_descarga_clima_nasa.R
 Rscript bases/03_preparacion_base_maestra.R
 Rscript scripts/04_modelos_econometricos.R
@@ -70,7 +83,9 @@ quarto render
 
 Si ya existe una caché climática vigente, el paso 1 reutiliza sus nodos y
 descarga únicamente los faltantes. El render no vuelve a descargar datos ni a
-estimar modelos: consume los objetos generados por el pipeline.
+estimar modelos: consume los objetos generados por el pipeline. Las tablas de
+sensibilidad a p95 y 30 °C se generan en el paso 3; no se deben interpretar
+hasta que ese paso haya terminado correctamente.
 
 ## Fuente, acceso y protección de microdatos INEVAL
 

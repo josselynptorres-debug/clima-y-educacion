@@ -13,6 +13,17 @@ if (!file.exists(archivo_resumen)) {
 }
 resumen_manuscrito <- readRDS(archivo_resumen)
 modelos <- as.data.frame(resumen_manuscrito$modelos_principales)
+muestra_regimen <- as.data.frame(resumen_manuscrito$muestra_ciclo_regimen)
+muestra_por_regimen <- aggregate(N ~ regimen, muestra_regimen, sum)
+n_costa <- muestra_por_regimen$N[
+  muestra_por_regimen$regimen == "Costa-Galapagos"
+]
+n_sierra <- muestra_por_regimen$N[
+  muestra_por_regimen$regimen == "Sierra-Amazonia"
+]
+if (length(n_costa) != 1L || length(n_sierra) != 1L) {
+  stop("El resumen no contiene una muestra completa para ambos regímenes.")
+}
 modelo_anom_m4 <- modelos[modelos$model_id == "A_anom_tmax_M4", ]
 modelo_anom_m5 <- modelos[modelos$model_id == "A_anom_tmax_M5_ponderado", ]
 modelo_p90_m4 <- modelos[modelos$model_id == "A_dias_p90_M4", ]
@@ -54,6 +65,13 @@ n_sociales <- disponibilidad$n_observado[disponibilidad$variable == "ies"]
 
 ## Discusión
 
+Las cifras de esta sección se leen del resumen guardado antes de corregir las
+ventanas temporales y añadir los diagnósticos de variación. No se pudieron
+reproducir en esta sesión porque no hay `Rscript` ni los microdatos privados
+necesarios; deben actualizarse después de ejecutar de nuevo los pasos 03–05.
+Por ello, se interpretan como estimaciones previamente registradas y no como
+una verificación de la ejecución corregida.
+
 En M4, el coeficiente de la anomalía de temperatura máxima es
 `r formatear_numero(modelo_anom_m4$estimate)` (EE =
 `r formatear_numero(modelo_anom_m4$std.error)`; p =
@@ -91,17 +109,21 @@ La referencia climatológica de
 `r substr(resumen_manuscrito$metadatos$fecha_clima_fin, 1, 4)` incluye años del
 periodo escolar analizado. Por ello, las anomalías y percentiles son
 comparaciones con una distribución histórica local que se solapa parcialmente
-con la muestra, y no una medida construida solo con años previos. Una
-comprobación con una línea base estrictamente anterior ya está disponible:
-la referencia 2015–2020 produce resultados similares a los principales y no
-cambia la conclusión de ausencia de asociación distinguible al 5 %. Además,
-el complemento leave-one-cycle-out puede seguir usándose en futuras
+con la muestra, y no una medida construida solo con años previos. Una tabla
+guardada contiene la comprobación con una línea base estrictamente anterior
+(2015–2020), pero sus resultados también deben reproducirse con la versión
+corregida antes de afirmar que son similares a los principales. El
+complemento leave-one-cycle-out puede seguir usándose en futuras
 reproducciones.
 
-La muestra completa mantiene cobertura nacional y variación real en ambos
-regímenes: Costa-Galápagos aporta 17.020 estudiantes y Sierra-Amazonía
-20.008. En la inferencia provincial de pocos clústeres, el wild cluster
-restricted-t arroja p=`r formatear_p(wild_anom$p.value)` para la anomalía y
+La muestra almacenada incluye ambos regímenes: Costa-Galápagos aporta
+`r format(n_costa, big.mark = ".", decimal.mark = ",", scientific = FALSE)`
+estudiantes y Sierra-Amazonía
+`r format(n_sierra, big.mark = ".", decimal.mark = ",", scientific = FALSE)`.
+Estos recuentos no demuestran variación residual útil; esta debe evaluarse con los diagnósticos por FE y celda que se
+generarán al reproducir el pipeline. En la inferencia provincial de pocos
+clústeres, el wild cluster restricted-t arroja
+p=`r formatear_p(wild_anom$p.value)` para la anomalía y
 p=`r formatear_p(wild_p90$p.value)` para días sobre p90. Ambos valores
 son coherentes con los intervalos principales y no aportan evidencia de una
 penalización estadísticamente distinguible.
@@ -115,11 +137,18 @@ las áreas con resultados disponibles y a la población y ciclos analizados.
 Este estudio integra microdatos educativos con series diarias de NASA POWER y
 construye indicadores de exposición térmica por escuela, ciclo y régimen. La
 batería estimada ofrece comparaciones por ventana, régimen, materia y
-ponderación. En esta ejecución, M4 y M5 no muestran asociaciones de la
-anomalía máxima estadísticamente distinguibles de cero al 5 % (0,042 frente
-a 0,238); los resultados tampoco son significativos para días sobre p90
-(0,012 frente a 0,004). La inferencia provincial produce p=0,673 para la
-anomalía y p=0,410 para p90 en 25 provincias.
+ponderación. Los productos previamente guardados, aún pendientes de
+reproducción tras los cambios, no muestran asociaciones de la anomalía máxima
+estadísticamente distinguibles de cero al 5 % (M4 =
+`r formatear_numero(modelo_anom_m4$estimate)`; M5 =
+`r formatear_numero(modelo_anom_m5$estimate)`); los resultados tampoco son
+significativos para días sobre p90 (M4 =
+`r formatear_numero(modelo_p90_m4$estimate)`; M5 =
+`r formatear_numero(modelo_p90_m5$estimate)`). La inferencia provincial
+guardada produce p=`r formatear_p(wild_anom$p.value)` para la anomalía y
+p=`r formatear_p(wild_p90$p.value)` para p90 en
+`r inferencia_wild$n_clusters[match("anom_tmax_lectivo", inferencia_wild$term)]`
+provincias.
 En conjunto, la sensibilidad a la ponderación y el diseño observacional no
 sustentan una conclusión causal ni una penalización general del calor sobre el
 aprendizaje.
@@ -129,3 +158,12 @@ incorporar mediciones de condiciones térmicas dentro de las aulas y ampliar la
 variación espacial o temporal disponible para la inferencia. Las estimaciones
 deben actualizarse cuando se disponga de esos datos y reportarse junto con sus
 incertidumbres y limitaciones.
+
+Con `r resumen_manuscrito$metadatos$n_ciclos` ciclos,
+`r resumen_manuscrito$metadatos$n_celdas` celdas climáticas compartidas y
+fechas institucionales que no identifican el día individual de aplicación, la variación residual no
+basta por sí sola para establecer exogeneidad. Hasta que se reproduzcan los
+diagnósticos y exista un diseño que justifique identificación causal, se
+recomienda presentar el estudio como descriptivo de asociaciones
+condicionales, no como evidencia de que el calor cause cambios en el
+rendimiento.

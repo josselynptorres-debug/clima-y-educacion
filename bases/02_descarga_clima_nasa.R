@@ -117,7 +117,12 @@ main <- function() {
   }
 
   cat("DESCARGA DE NASA POWER: ESCUELAS Y NODOS DIARIOS\n")
-  cat("Fecha de ejecución: ", format(Sys.time(), "%Y-%m-%d %H:%M:%S"), "\n", sep = "")
+  fecha_descarga_utc <- format(
+    as.POSIXct(Sys.time(), tz = "UTC"),
+    "%Y-%m-%d %H:%M:%S UTC",
+    tz = "UTC"
+  )
+  cat("Fecha de ejecución: ", fecha_descarga_utc, "\n", sep = "")
   cat("Carpeta de datos: ", bases_dir, "\n", sep = "")
 
   seccion("1. MEDIANAS ADMINISTRATIVAS DE ESTABLECIMIENTOS")
@@ -279,7 +284,16 @@ main <- function() {
     "cell_id", "lon_grid", "lat_grid", "YYYYMMDD", "YEAR", "MM", "DD",
     parametros
   )
+  metadatos_nasa <- list()
   normalizar_respuesta <- function(respuesta, nodo) {
+    metadatos_nasa[[nodo$cell_id]] <<- list(
+      info = attr(respuesta, "POWER.Info"),
+      fechas = attr(respuesta, "POWER.Dates"),
+      ubicacion = attr(respuesta, "POWER.Location"),
+      elevacion = attr(respuesta, "POWER.Elevation"),
+      valor_faltante = attr(respuesta, "POWER.Missing_value"),
+      parametros = attr(respuesta, "POWER.Parameters")
+    )
     respuesta <- data.table::as.data.table(respuesta)
     if (nrow(respuesta) == 0) {
       stop("NASA POWER devolvió una respuesta vacía para ", nodo$cell_id, call. = FALSE)
@@ -361,7 +375,8 @@ main <- function() {
             pars = parametros,
             dates = c("2015-01-01", "2025-12-31"),
             temporal_api = "daily",
-            lonlat = c(nodo$lon_grid, nodo$lat_grid)
+            lonlat = c(nodo$lon_grid, nodo$lat_grid),
+            time_standard = "LST"
           )
           normalizar_respuesta(respuesta, nodo)
         },
@@ -433,8 +448,40 @@ main <- function() {
   sink(reporte_path, split = TRUE)
   on.exit(sink(), add = TRUE)
   cat("REPORTE DE DESCARGA NASA POWER\n")
-  cat("Fecha de ejecución: ", format(Sys.time(), "%Y-%m-%d %H:%M:%S"), "\n", sep = "")
+  cat("Fecha de ejecución: ", fecha_descarga_utc, "\n", sep = "")
   cat("Rango solicitado: 2015-01-01 a 2025-12-31 (diario)\n")
+  cat("API: NASA POWER Daily, comunidad AG, tiempo LST\n")
+  cat("Paquete nasapower: ", as.character(utils::packageVersion("nasapower")), "\n", sep = "")
+  cat(
+    "Parámetros y unidades: T2M_MAX/T2M/T2M_MIN (°C); ",
+    "PRECTOTCORR (mm/día); RH2M (%).\n",
+    sep = ""
+  )
+  if (length(metadatos_nasa) > 0L) {
+    metadata <- metadatos_nasa[[1L]]
+    cat("Metadatos del encabezado POWER (primera respuesta de red):\n")
+    for (nombre in names(metadata)) {
+      cat(
+        "  ", nombre, ": ",
+        paste(metadata[[nombre]], collapse = "\n    "),
+        "\n",
+        sep = ""
+      )
+    }
+  } else {
+    cat(
+      "Metadatos del encabezado POWER: no disponibles en esta ejecución ",
+      "porque todas las celdas se resolvieron desde caché; la caché tabular ",
+      "no conserva esos atributos.\n",
+      sep = ""
+    )
+  }
+  cat(
+    "Resolución nativa meteorológica documentada por NASA POWER: ",
+    "0,5° latitud × 0,625° longitud. Las coordenadas consultadas por nodo ",
+    "se conservan en clima_nasa_diario_nodos.csv (lon_grid, lat_grid).\n",
+    sep = ""
+  )
   cat("\nDistribución de escuelas por nivel geográfico:\n")
   print(catalogo[, .(
     combinaciones_llaves = .N,

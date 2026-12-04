@@ -45,6 +45,7 @@ main <- function() {
       mustWork = TRUE
     )
   }
+  source(file.path(bases_dir, "funciones_ventanas.R"), local = TRUE)
 
   reporte_path <- file.path(bases_dir, "reporte_base_maestra.txt")
   sink(reporte_path, split = TRUE)
@@ -610,7 +611,7 @@ main <- function() {
   }
   clima <- data.table::as.data.table(readRDS(archivo_clima))
   columnas_clima <- c(
-    "cell_id", "YYYYMMDD", "YEAR", "MM", "DD",
+    "cell_id", "lon_grid", "lat_grid", "YYYYMMDD", "YEAR", "MM", "DD",
     "T2M_MAX", "T2M", "T2M_MIN", "PRECTOTCORR", "RH2M"
   )
   faltantes_clima <- setdiff(columnas_clima, names(clima))
@@ -634,6 +635,44 @@ main <- function() {
   for (variable in c("T2M_MAX", "T2M", "T2M_MIN", "PRECTOTCORR", "RH2M")) {
     clima[, (variable) := suppressWarnings(as.numeric(get(variable)))]
     clima[get(variable) == -999, (variable) := NA_real_]
+  }
+  parametros_clima <- c(
+    "T2M_MAX", "T2M", "T2M_MIN", "PRECTOTCORR", "RH2M"
+  )
+  auditoria_diaria <- auditar_serie_diaria(
+    datos = clima,
+    fecha_inicio = "2015-01-01",
+    fecha_fin = "2025-12-31",
+    variables = parametros_clima
+  )
+  archivo_auditoria_diaria <- file.path(
+    bases_dir, "auditoria_series_diarias.csv"
+  )
+  data.table::fwrite(auditoria_diaria, archivo_auditoria_diaria, na = "NA")
+  variables_invalidas <- paste0("invalidos_", parametros_clima)
+  problemas_diarios <- auditoria_diaria$fechas_invalidas > 0L |
+    auditoria_diaria$observaciones_fuera_periodo > 0L |
+    auditoria_diaria$coordenadas_distintas != 1L |
+    auditoria_diaria$duplicados > 0L |
+    auditoria_diaria$dias_faltantes > 0L |
+    auditoria_diaria$cobertura_pct < 100 |
+    rowSums(auditoria_diaria[, variables_invalidas, drop = FALSE]) > 0L |
+    auditoria_diaria$precipitacion_negativa > 0L |
+    auditoria_diaria$humedad_fuera_0_100 > 0L |
+    auditoria_diaria$orden_temperatura_invalido > 0L
+  cat(
+    "\nAuditoría diaria: ", nrow(auditoria_diaria), " celdas; calendario ",
+    "esperado 2015-01-01 a 2025-12-31; cobertura diaria exigida = 100%; ",
+    "sin imputación.\n",
+    sep = ""
+  )
+  cat("Detalle por celda: ", archivo_auditoria_diaria, "\n", sep = "")
+  if (any(problemas_diarios)) {
+    stop(
+      "La serie diaria incumple el calendario, unicidad, coordenadas o ",
+      "validaciones meteorológicas. Revise bases/auditoria_series_diarias.csv.",
+      call. = FALSE
+    )
   }
   clima <- clima[
     fecha >= as.Date("2015-01-01") & fecha <= as.Date("2025-12-31")
@@ -760,52 +799,53 @@ main <- function() {
       ciclo == clave$ciclo & regimen == clave$regimen,
       fecha_inicio_lectivo
     ]
-    fin_lectivo <- aplicacion$fecha_fin
-    cierre_3 <- max(inicio_lectivo, aplicacion$fecha_fin - 89L)
-    cierre_2 <- max(inicio_lectivo, aplicacion$fecha_fin - 59L)
     fecha_fin <- aplicacion$fecha_fin
-    fechas_nodo <- clima[
-      cell_id == clave$cell_id &
-        fecha >= inicio_lectivo &
-        fecha <= aplicacion$fecha_fin,
-      fecha
-    ]
-    stopifnot(length(fechas_nodo) > 0L)
-    fechas <- list(
-      lectivo = c(inicio_lectivo, fin_lectivo),
-      cierre_3m = c(cierre_3, fin_lectivo),
-      cierre_2m = c(cierre_2, fin_lectivo),
-      placebo_post6m = if (clave$regimen == "Costa-Galapagos") {
-        c(as.Date(paste0(substr(clave$ciclo, 6, 9), "-03-01")),
-          as.Date(paste0(substr(clave$ciclo, 6, 9), "-08-31")))
-      } else {
-        c(as.Date(paste0(substr(clave$ciclo, 6, 9), "-07-01")),
-          as.Date(paste0(substr(clave$ciclo, 6, 9), "-12-31")))
-      },
-      previo_30d = c(aplicacion$fecha_inicio - 30L, aplicacion$fecha_inicio - 1L),
-      previo_90d = c(aplicacion$fecha_inicio - 90L, aplicacion$fecha_inicio - 1L)
+    ventanas_clave <- construir_ventanas_aplicacion(
+      ciclo = clave$ciclo,
+      regimen = clave$regimen,
+      fecha_inicio_lectivo = inicio_lectivo,
+      fecha_inicio_evaluacion = aplicacion$fecha_inicio,
+      fecha_fin_evaluacion = fecha_fin,
+      estatus_aplicacion = aplicacion$estatus,
+      fuente_aplicacion = aplicacion$fuente
     )
-    for (ventana in ventanas) {
-      fechas[[ventana]][2] <- min(fechas[[ventana]][2], fecha_fin)
-      if (fechas[[ventana]][1] > fechas[[ventana]][2]) {
-        if (ventana == "placebo_post6m") {
-          next
-        }
-        stop(
-          "Ventana inválida ", ventana, " para ", clave$ciclo, " / ",
-          clave$regimen, ": ", fechas[[ventana]][1], " a ",
-          fechas[[ventana]][2], call. = FALSE
-        )
-      }
+    for (j in seq_len(nrow(ventanas_clave))) {
+      ventana <- ventanas_clave$ventana[j]
+      fecha_inicio_ventana <- ventanas_clave$fecha_inicio[j]
+      fecha_fin_ventana <- ventanas_clave$fecha_fin[j]
+      contexto_ventana <- paste(
+        clave$ciclo, clave$regimen, clave$cell_id, ventana,
+        sep = " / "
+      )
+      clima_ventana <- clima[
+        cell_id == clave$cell_id &
+          fecha >= fecha_inicio_ventana &
+          fecha <= fecha_fin_ventana
+      ]
+      cobertura_ventana <- validar_cobertura_ventana(
+        fecha_inicio = fecha_inicio_ventana,
+        fecha_fin = fecha_fin_ventana,
+        datos = clima_ventana,
+        variables = c("T2M_MAX", "T2M", "T2M_MIN", "PRECTOTCORR", "RH2M"),
+        contexto = contexto_ventana
+      )
       filas_ventanas[[posicion]] <- data.table::data.table(
         cell_id = clave$cell_id,
         ciclo = clave$ciclo,
         es_regeva = clave$es_regeva,
         ventana = ventana,
-        fecha_inicio = fechas[[ventana]][1],
-        fecha_fin = fechas[[ventana]][2],
-        estatus_aplicacion = aplicacion$estatus,
-        fuente_aplicacion = aplicacion$fuente
+        fecha_inicio = fecha_inicio_ventana,
+        fecha_fin = fecha_fin_ventana,
+        estatus_aplicacion = ventanas_clave$estatus_aplicacion[j],
+        fuente_aplicacion = ventanas_clave$fuente_aplicacion[j],
+        dias_esperados = cobertura_ventana$dias_esperados,
+        dias_disponibles = cobertura_ventana$dias_disponibles,
+        dias_minimos_requeridos = cobertura_ventana$dias_minimos_requeridos,
+        dias_validos_T2M_MAX = cobertura_ventana$T2M_MAX,
+        dias_validos_T2M = cobertura_ventana$T2M,
+        dias_validos_T2M_MIN = cobertura_ventana$T2M_MIN,
+        dias_validos_PRECTOTCORR = cobertura_ventana$PRECTOTCORR,
+        dias_validos_RH2M = cobertura_ventana$RH2M
       )
       posicion <- posicion + 1L
     }
@@ -817,6 +857,10 @@ main <- function() {
     mmdd_inicio = as.integer(format(fecha_inicio, "%m%d")),
     mmdd_fin = as.integer(format(fecha_fin, "%m%d"))
   )]
+  for (variable in parametros_clima) {
+    tabla_ventanas[, paste0("pct_dias_validos_", variable) :=
+      100 * get(variable) / dias_esperados]
+  }
 
   # Comprobación explícita de unicidad en la tabla intermedia de referencia.
   # La clave de la tabla es (cell_id, ciclo, es_regeva, ventana). La
@@ -844,6 +888,101 @@ main <- function() {
       call. = FALSE
     )
   }
+  celdas_auditoria <- sort(unique(clima$cell_id))
+  filas_auditoria_ventanas <- list()
+  posicion_auditoria_ventanas <- 1L
+  for (i in seq_len(nrow(fechas_aplicacion))) {
+    aplicacion <- fechas_aplicacion[i]
+    inicio_lectivo <- inicio_regimen[
+      ciclo == aplicacion$ciclo & regimen == aplicacion$regimen,
+      fecha_inicio_lectivo
+    ]
+    ventanas_aplicacion <- construir_ventanas_aplicacion(
+      ciclo = aplicacion$ciclo,
+      regimen = aplicacion$regimen,
+      fecha_inicio_lectivo = inicio_lectivo,
+      fecha_inicio_evaluacion = aplicacion$fecha_inicio,
+      fecha_fin_evaluacion = aplicacion$fecha_fin,
+      estatus_aplicacion = aplicacion$estatus,
+      fuente_aplicacion = aplicacion$fuente
+    )
+    for (nodo in celdas_auditoria) {
+      for (j in seq_len(nrow(ventanas_aplicacion))) {
+        ventana <- ventanas_aplicacion$ventana[j]
+        fecha_inicio_ventana <- ventanas_aplicacion$fecha_inicio[j]
+        fecha_fin_ventana <- ventanas_aplicacion$fecha_fin[j]
+        contexto <- paste(
+          aplicacion$ciclo, aplicacion$regimen, nodo, ventana,
+          sep = " / "
+        )
+        datos_ventana <- clima[
+          cell_id == nodo &
+            fecha >= fecha_inicio_ventana &
+            fecha <= fecha_fin_ventana
+        ]
+        cobertura <- validar_cobertura_ventana(
+          fecha_inicio = fecha_inicio_ventana,
+          fecha_fin = fecha_fin_ventana,
+          datos = datos_ventana,
+          variables = parametros_clima,
+          contexto = contexto
+        )
+        filas_auditoria_ventanas[[posicion_auditoria_ventanas]] <-
+          data.table::data.table(
+            cell_id = nodo,
+            ciclo = aplicacion$ciclo,
+            regimen = aplicacion$regimen,
+            ventana = ventana,
+            fecha_inicio = fecha_inicio_ventana,
+            fecha_fin = fecha_fin_ventana,
+            estatus_aplicacion = aplicacion$estatus,
+            fuente_aplicacion = aplicacion$fuente,
+            dias_esperados = cobertura$dias_esperados,
+            dias_observados = cobertura$dias_disponibles,
+            dias_minimos_requeridos = cobertura$dias_minimos_requeridos,
+            dias_validos_T2M_MAX = cobertura$T2M_MAX,
+            dias_validos_T2M = cobertura$T2M,
+            dias_validos_T2M_MIN = cobertura$T2M_MIN,
+            dias_validos_PRECTOTCORR = cobertura$PRECTOTCORR,
+            dias_validos_RH2M = cobertura$RH2M
+          )
+        posicion_auditoria_ventanas <- posicion_auditoria_ventanas + 1L
+      }
+    }
+  }
+  auditoria_ventanas <- data.table::rbindlist(filas_auditoria_ventanas)
+  for (variable in parametros_clima) {
+    auditoria_ventanas[, paste0("pct_dias_validos_", variable) :=
+      100 * get(paste0("dias_validos_", variable)) / dias_esperados]
+  }
+  if (
+    nrow(auditoria_ventanas) !=
+      nrow(fechas_aplicacion) * length(celdas_auditoria) * length(ventanas) ||
+      anyDuplicated(
+        auditoria_ventanas,
+        by = c("cell_id", "ciclo", "regimen", "ventana")
+      )
+  ) {
+    stop(
+      "La auditoría de ventanas no cubre exactamente todas las celdas, ",
+      "aplicaciones y ventanas.",
+      call. = FALSE
+    )
+  }
+  archivo_auditoria_ventanas <- file.path(
+    bases_dir, "auditoria_ventanas_climaticas.csv"
+  )
+  data.table::fwrite(
+    auditoria_ventanas,
+    archivo_auditoria_ventanas,
+    na = "NA"
+  )
+  cat(
+    "Auditoría por ventana/celda guardada en: ",
+    archivo_auditoria_ventanas,
+    "\n",
+    sep = ""
+  )
 
   ciclo_regimen_aplicacion <- copy(fechas_aplicacion)
   ciclo_regimen_aplicacion[, es_regeva := ifelse(
@@ -869,10 +1008,29 @@ main <- function() {
             fecha <= ventana$fecha_fin,
           fecha
         ]
-        stopifnot(
+        if (ventana$ventana == "placebo_post6m") {
+          if (
+            length(fechas_usadas) == 0L ||
+              min(fechas_usadas) <= fin ||
+              max(fechas_usadas) <= fin
+          ) {
+            stop(
+              "El placebo debe contener solo fechas posteriores a la evaluación: ",
+              clave$ciclo, " / ", clave$regimen, " / ", nodo, ".",
+              call. = FALSE
+            )
+          }
+        } else if (
           length(fechas_usadas) == 0L ||
-            max(fechas_usadas, na.rm = TRUE) <= fin
-        )
+            max(fechas_usadas, na.rm = TRUE) > fin
+        ) {
+          stop(
+            "La ventana observada incluye fechas posteriores a la evaluación: ",
+            clave$ciclo, " / ", clave$regimen, " / ",
+            ventana$ventana, " / ", nodo, ".",
+            call. = FALSE
+          )
+        }
       }
     }
     if (clave$estatus == "aproximado") {

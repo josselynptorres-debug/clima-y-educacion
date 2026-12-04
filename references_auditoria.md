@@ -1,5 +1,25 @@
 # Auditoría bibliográfica
 
+## Actualización del cotejo de metadatos
+
+La marca global `[VERIFICAR MANUALMENTE]` de la revisión inicial quedó
+desactualizada tras un cotejo posterior, y no debe interpretarse como que
+ninguna referencia se revisó. Se contrastaron los metadatos de las nueve
+entradas vigentes con registros Crossref/DOI depositados por editoriales; las
+páginas editoriales o institucionales consultadas directamente fueron AEA
+(`park2020heat`), ScienceDirect (`cho2017effects`) y BID
+(`hoffmann2023unequal`). En otras páginas editoriales no se pudo completar una
+verificación directa desde este entorno, por lo que Crossref/DOI no se presenta
+como sustituto de esa comprobación final.
+
+Correcciones verificadas: DOI de Cameron, Gelbach y Miller
+(`10.1162/rest.90.3.414`); volumen, suplemento C y páginas de Cho
+(83, C, 185–196); tipo, institución y autoría de Hoffmann et al.; y los
+iniciales de David P. Wyon en Lan et al. Las nueve claves vigentes se citan en
+el manuscrito; no hay duplicados ni entradas vigentes sin citar. Las filas
+históricas `[VERIFICAR MANUALMENTE]` de abajo describen el estado de la primera
+revisión, no el estado actualizado del cotejo de metadatos.
+
 ## Resultado del cruce de claves
 
 - Se encontraron **0 claves duplicadas** en `references.bib`.
