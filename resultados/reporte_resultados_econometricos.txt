@@ -1,0 +1,464 @@
+BATERÍA ECONOMÉTRICA: BASE MAESTRA DE BACHILLERATO
+Semilla: 2026
+Base de entrada: bases/base_maestra_bachillerato.rds
+Reporte: resultados/reporte_resultados_econometricos.txt
+Paquetes:
+  data.table 1.18.6.1
+  dplyr 1.2.1
+  fixest 0.14.2
+  broom 1.0.13
+  readxl 1.6.0
+
+Filas de entrada: 37028
+
+Auditoría de diseño muestral en microdatos y diccionarios públicos:
+    ciclo                  archivo_microdatos n_columnas_microdatos
+   <char>                              <char>                 <int>
+1: SEST22 SEST22_Micro_24795_20240220_CSV.csv                    53
+2: SEST23 SEST23_Micro_39339_20231214_CSV.csv                    58
+3: SEST24 SEST24_Micro_50545_20241216_CSV.csv                    76
+4: SEST25 SEST25_micro_50578_20251215_CSV.csv                    76
+   variables_diseno_microdatos
+                        <char>
+1:                            
+2:                            
+3:                            
+4:                            
+                                                                                                                                              ponderadores_publicados
+                                                                                                                                                               <char>
+1:                                                                                                        fex_inev; fex_imat; fex_ilyl; fex_icn; fex_ies; fex_rubrica
+2:                                             fex_inev; fex_imat; fex_ilyl; fex_icn; fex_ifis; fex_iqui; fex_ibio; fex_ies; fex_ihis; fex_ifil; fex_ied; fex_rubrica
+3: fex_inev; fex_imat; fex_ilyl; fex_icn; fex_ifis; fex_iqui; fex_ibio; fex_ies; fex_ihis; fex_ifil; fex_ied; fex_rubrica; fex_lista_cotejo; fex_honestidad_academica
+4: fex_inev; fex_imat; fex_ilyl; fex_icn; fex_ifis; fex_iqui; fex_ibio; fex_ies; fex_ihis; fex_ifil; fex_ied; fex_rubrica; fex_lista_cotejo; fex_honestidad_academica
+   variables_diseno_diccionario
+                         <char>
+1:                             
+2:                             
+3:                             
+4:                             
+No se identificaron estratos ni UPM/PSU/conglomerados explícitos; los diccionarios publican factores de expansión fex_*.
+
+Cobertura de subdominios por ciclo:
+        ciclo variable                     etiqueta validos faltantes
+       <char>   <char>                       <char>   <int>     <int>
+ 1: 2021-2022     ibio                     Biología    5409         0
+ 2: 2022-2023     ibio                     Biología    8805         0
+ 3: 2023-2024     ibio                     Biología   11334         0
+ 4: 2024-2025     ibio                     Biología   11480         0
+ 5: 2021-2022      icn           Ciencias Naturales       0      5409
+ 6: 2022-2023      icn           Ciencias Naturales       0      8805
+ 7: 2023-2024      icn           Ciencias Naturales       0     11334
+ 8: 2024-2025      icn           Ciencias Naturales       0     11480
+ 9: 2021-2022      ied Educación para la Ciudadanía    5409         0
+10: 2022-2023      ied Educación para la Ciudadanía    8805         0
+11: 2023-2024      ied Educación para la Ciudadanía   11334         0
+12: 2024-2025      ied Educación para la Ciudadanía   11480         0
+13: 2021-2022      ies            Estudios Sociales       0      5409
+14: 2022-2023      ies            Estudios Sociales       0      8805
+15: 2023-2024      ies            Estudios Sociales       0     11334
+16: 2024-2025      ies            Estudios Sociales       0     11480
+17: 2021-2022     ifil                    Filosofía    5409         0
+18: 2022-2023     ifil                    Filosofía    8805         0
+19: 2023-2024     ifil                    Filosofía   11334         0
+20: 2024-2025     ifil                    Filosofía   11480         0
+21: 2021-2022     ifis                       Física    5409         0
+22: 2022-2023     ifis                       Física    8805         0
+23: 2023-2024     ifis                       Física   11334         0
+24: 2024-2025     ifis                       Física   11480         0
+25: 2021-2022     ihis                     Historia    5409         0
+26: 2022-2023     ihis                     Historia    8805         0
+27: 2023-2024     ihis                     Historia   11334         0
+28: 2024-2025     ihis                     Historia   11480         0
+29: 2021-2022     ilyl          Lengua y Literatura    5409         0
+30: 2022-2023     ilyl          Lengua y Literatura    8805         0
+31: 2023-2024     ilyl          Lengua y Literatura   11334         0
+32: 2024-2025     ilyl          Lengua y Literatura   11480         0
+33: 2021-2022     imat                  Matemáticas    5409         0
+34: 2022-2023     imat                  Matemáticas    8805         0
+35: 2023-2024     imat                  Matemáticas   11334         0
+36: 2024-2025     imat                  Matemáticas   11480         0
+37: 2021-2022     inev               Puntaje global    5409         0
+38: 2022-2023     inev               Puntaje global    8805         0
+39: 2023-2024     inev               Puntaje global   11334         0
+40: 2024-2025     inev               Puntaje global   11480         0
+41: 2021-2022     iqui                      Química    5409         0
+42: 2022-2023     iqui                      Química    8805         0
+43: 2023-2024     iqui                      Química   11334         0
+44: 2024-2025     iqui                      Química   11480         0
+        ciclo variable                     etiqueta validos faltantes
+       <char>   <char>                       <char>   <int>     <int>
+    pct_validos factor_expansion ponderador_positivo
+          <num>           <char>               <int>
+ 1:         100    No disponible                  NA
+ 2:         100    No disponible                  NA
+ 3:         100    No disponible                  NA
+ 4:         100    No disponible                  NA
+ 5:           0          fex_icn                5409
+ 6:           0          fex_icn                   0
+ 7:           0          fex_icn                   0
+ 8:           0          fex_icn                   0
+ 9:         100    No disponible                  NA
+10:         100    No disponible                  NA
+11:         100    No disponible                  NA
+12:         100    No disponible                  NA
+13:           0          fex_ies                5409
+14:           0          fex_ies                   0
+15:           0          fex_ies                   0
+16:           0          fex_ies                   0
+17:         100    No disponible                  NA
+18:         100    No disponible                  NA
+19:         100    No disponible                  NA
+20:         100    No disponible                  NA
+21:         100    No disponible                  NA
+22:         100    No disponible                  NA
+23:         100    No disponible                  NA
+24:         100    No disponible                  NA
+25:         100    No disponible                  NA
+26:         100    No disponible                  NA
+27:         100    No disponible                  NA
+28:         100    No disponible                  NA
+29:         100         fex_ilyl                5409
+30:         100         fex_ilyl                8805
+31:         100         fex_ilyl               11334
+32:         100         fex_ilyl               11480
+33:         100         fex_imat                5409
+34:         100         fex_imat                8805
+35:         100         fex_imat               11334
+36:         100         fex_imat               11480
+37:         100         fex_inev                5409
+38:         100         fex_inev                8805
+39:         100         fex_inev               11334
+40:         100         fex_inev               11480
+41:         100    No disponible                  NA
+42:         100    No disponible                  NA
+43:         100    No disponible                  NA
+44:         100    No disponible                  NA
+    pct_validos factor_expansion ponderador_positivo
+          <num>           <char>               <int>
+                                                                                                                                    diagnostico_curricular
+                                                                                                                                                    <char>
+ 1:                                                                                                              Puntaje registrado en la base armonizada.
+ 2:                                                                                                              Puntaje registrado en la base armonizada.
+ 3:                                                                                                              Puntaje registrado en la base armonizada.
+ 4:                                                                                                              Puntaje registrado en la base armonizada.
+ 5:                        Puntaje agregado no reportado en 3.º de Bachillerato; Ciencias Naturales se presenta desagregada en Física, Química y Biología.
+ 6:                        Puntaje agregado no reportado en 3.º de Bachillerato; Ciencias Naturales se presenta desagregada en Física, Química y Biología.
+ 7:                        Puntaje agregado no reportado en 3.º de Bachillerato; Ciencias Naturales se presenta desagregada en Física, Química y Biología.
+ 8:                        Puntaje agregado no reportado en 3.º de Bachillerato; Ciencias Naturales se presenta desagregada en Física, Química y Biología.
+ 9:                                                                                                              Puntaje registrado en la base armonizada.
+10:                                                                                                              Puntaje registrado en la base armonizada.
+11:                                                                                                              Puntaje registrado en la base armonizada.
+12:                                                                                                              Puntaje registrado en la base armonizada.
+13: Puntaje agregado no reportado en 3.º de Bachillerato; Estudios Sociales se presenta desagregado en Historia, Filosofía y Educación para la Ciudadanía.
+14: Puntaje agregado no reportado en 3.º de Bachillerato; Estudios Sociales se presenta desagregado en Historia, Filosofía y Educación para la Ciudadanía.
+15: Puntaje agregado no reportado en 3.º de Bachillerato; Estudios Sociales se presenta desagregado en Historia, Filosofía y Educación para la Ciudadanía.
+16: Puntaje agregado no reportado en 3.º de Bachillerato; Estudios Sociales se presenta desagregado en Historia, Filosofía y Educación para la Ciudadanía.
+17:                                                                                                              Puntaje registrado en la base armonizada.
+18:                                                                                                              Puntaje registrado en la base armonizada.
+19:                                                                                                              Puntaje registrado en la base armonizada.
+20:                                                                                                              Puntaje registrado en la base armonizada.
+21:                                                                                                              Puntaje registrado en la base armonizada.
+22:                                                                                                              Puntaje registrado en la base armonizada.
+23:                                                                                                              Puntaje registrado en la base armonizada.
+24:                                                                                                              Puntaje registrado en la base armonizada.
+25:                                                                                                              Puntaje registrado en la base armonizada.
+26:                                                                                                              Puntaje registrado en la base armonizada.
+27:                                                                                                              Puntaje registrado en la base armonizada.
+28:                                                                                                              Puntaje registrado en la base armonizada.
+29:                                                                                                              Puntaje registrado en la base armonizada.
+30:                                                                                                              Puntaje registrado en la base armonizada.
+31:                                                                                                              Puntaje registrado en la base armonizada.
+32:                                                                                                              Puntaje registrado en la base armonizada.
+33:                                                                                                              Puntaje registrado en la base armonizada.
+34:                                                                                                              Puntaje registrado en la base armonizada.
+35:                                                                                                              Puntaje registrado en la base armonizada.
+36:                                                                                                              Puntaje registrado en la base armonizada.
+37:                                                                                                              Puntaje registrado en la base armonizada.
+38:                                                                                                              Puntaje registrado en la base armonizada.
+39:                                                                                                              Puntaje registrado en la base armonizada.
+40:                                                                                                              Puntaje registrado en la base armonizada.
+41:                                                                                                              Puntaje registrado en la base armonizada.
+42:                                                                                                              Puntaje registrado en la base armonizada.
+43:                                                                                                              Puntaje registrado en la base armonizada.
+44:                                                                                                              Puntaje registrado en la base armonizada.
+                                                                                                                                    diagnostico_curricular
+                                                                                                                                                    <char>
+                                                                                                       decision_analitica
+                                                                                                                   <char>
+ 1: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+ 2: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+ 3: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+ 4: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+ 5:                                                                No estimar: ausencia estructural del puntaje agregado.
+ 6:                                                                No estimar: ausencia estructural del puntaje agregado.
+ 7:                                                                No estimar: ausencia estructural del puntaje agregado.
+ 8:                                                                No estimar: ausencia estructural del puntaje agregado.
+ 9: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+10: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+11: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+12: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+13:                                                                No estimar: ausencia estructural del puntaje agregado.
+14:                                                                No estimar: ausencia estructural del puntaje agregado.
+15:                                                                No estimar: ausencia estructural del puntaje agregado.
+16:                                                                No estimar: ausencia estructural del puntaje agregado.
+17: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+18: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+19: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+20: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+21: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+22: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+23: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+24: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+25: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+26: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+27: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+28: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+29:                                                       Resultado principal; factor de expansión específico disponible.
+30:                                                       Resultado principal; factor de expansión específico disponible.
+31:                                                       Resultado principal; factor de expansión específico disponible.
+32:                                                       Resultado principal; factor de expansión específico disponible.
+33:                                                       Resultado principal; factor de expansión específico disponible.
+34:                                                       Resultado principal; factor de expansión específico disponible.
+35:                                                       Resultado principal; factor de expansión específico disponible.
+36:                                                       Resultado principal; factor de expansión específico disponible.
+37:                                                       Resultado principal; factor de expansión específico disponible.
+38:                                                       Resultado principal; factor de expansión específico disponible.
+39:                                                       Resultado principal; factor de expansión específico disponible.
+40:                                                       Resultado principal; factor de expansión específico disponible.
+41: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+42: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+43: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+44: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+                                                                                                       decision_analitica
+                                                                                                                   <char>
+
+Diagnóstico curricular y decisión analítica por puntaje:
+    variable                     etiqueta ciclos_evaluados
+      <char>                       <char>            <int>
+ 1:     ibio                     Biología                4
+ 2:      icn           Ciencias Naturales                4
+ 3:      ied Educación para la Ciudadanía                4
+ 4:      ies            Estudios Sociales                4
+ 5:     ifil                    Filosofía                4
+ 6:     ifis                       Física                4
+ 7:     ihis                     Historia                4
+ 8:     ilyl          Lengua y Literatura                4
+ 9:     imat                  Matemáticas                4
+10:     inev               Puntaje global                4
+11:     iqui                      Química                4
+    ciclos_cobertura_completa validos_total faltantes_total pct_validos_total
+                        <int>         <int>           <int>             <num>
+ 1:                         4         37028               0               100
+ 2:                         0             0           37028                 0
+ 3:                         4         37028               0               100
+ 4:                         0             0           37028                 0
+ 5:                         4         37028               0               100
+ 6:                         4         37028               0               100
+ 7:                         4         37028               0               100
+ 8:                         4         37028               0               100
+ 9:                         4         37028               0               100
+10:                         4         37028               0               100
+11:                         4         37028               0               100
+    factor_expansion ponderador_positivo_total
+              <char>                     <num>
+ 1:    No disponible                        NA
+ 2:          fex_icn                      5409
+ 3:    No disponible                        NA
+ 4:          fex_ies                      5409
+ 5:    No disponible                        NA
+ 6:    No disponible                        NA
+ 7:    No disponible                        NA
+ 8:         fex_ilyl                     37028
+ 9:         fex_imat                     37028
+10:         fex_inev                     37028
+11:    No disponible                        NA
+                                                                                                                                    diagnostico_curricular
+                                                                                                                                                    <char>
+ 1:                                                                                                              Puntaje registrado en la base armonizada.
+ 2:                        Puntaje agregado no reportado en 3.º de Bachillerato; Ciencias Naturales se presenta desagregada en Física, Química y Biología.
+ 3:                                                                                                              Puntaje registrado en la base armonizada.
+ 4: Puntaje agregado no reportado en 3.º de Bachillerato; Estudios Sociales se presenta desagregado en Historia, Filosofía y Educación para la Ciudadanía.
+ 5:                                                                                                              Puntaje registrado en la base armonizada.
+ 6:                                                                                                              Puntaje registrado en la base armonizada.
+ 7:                                                                                                              Puntaje registrado en la base armonizada.
+ 8:                                                                                                              Puntaje registrado en la base armonizada.
+ 9:                                                                                                              Puntaje registrado en la base armonizada.
+10:                                                                                                              Puntaje registrado en la base armonizada.
+11:                                                                                                              Puntaje registrado en la base armonizada.
+                                                                                                       decision_analitica
+                                                                                                                   <char>
+ 1: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+ 2:                                                                No estimar: ausencia estructural del puntaje agregado.
+ 3: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+ 4:                                                                No estimar: ausencia estructural del puntaje agregado.
+ 5: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+ 6: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+ 7: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+ 8:                                                       Resultado principal; factor de expansión específico disponible.
+ 9:                                                       Resultado principal; factor de expansión específico disponible.
+10:                                                       Resultado principal; factor de expansión específico disponible.
+11: Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada.
+
+========================================================================================
+1. PREPARACIÓN ANALÍTICA Y DIAGNÓSTICO DE IDENTIFICACIÓN
+========================================================================================
+Observaciones analíticas: 37028 | ciclos: 4 | regímenes: 2 | celdas: 64 | cantones: 160 | provincias: 25 | escuelas: 878
+Escuelas que aparecen en 2 o más ciclos: 226
+
+Verificación de z-scores por ciclo:
+       ciclo n_validos         media desviacion
+      <fctr>     <int>         <num>      <num>
+1: 2021-2022      5409  7.899282e-16          1
+2: 2022-2023      8805  2.425026e-15          1
+3: 2023-2024     11334  3.370741e-16          1
+4: 2024-2025     11480 -2.534631e-15          1
+
+Desviación estándar original y residual tras absorber efectos fijos:
+              variable   efectos_fijos     n sd_original sd_residuo
+                <char>          <char> <int>       <num>      <num>
+1:   anom_tmax_lectivo provincia_ciclo 37028   0.5795894  0.2726378
+2:   anom_tmax_lectivo     celda_ciclo 37028   0.5795894  0.2558458
+3:   anom_tmax_lectivo   escuela_ciclo 37028   0.5795894  0.1870886
+4: dias_p90_10_lectivo provincia_ciclo 37028   2.2612278  1.4116171
+5: dias_p90_10_lectivo     celda_ciclo 37028   2.2612278  1.3483746
+6: dias_p90_10_lectivo   escuela_ciclo 37028   2.2612278  0.9686624
+7: anom_tmax_cierre_3m provincia_ciclo 37028   0.6893497  0.2627276
+8: anom_tmax_cierre_3m     celda_ciclo 37028   0.6893497  0.2469901
+9: anom_tmax_cierre_3m   escuela_ciclo 37028   0.6893497  0.1811038
+
+========================================================================================
+2. BLOQUE A — MODELOS PRINCIPALES
+========================================================================================
+
+Interpretación M4/M5:
+- M4 es una proyección lineal condicional no ponderada: minimiza la suma de residuos cuadrados en los estudiantes analíticos observados.
+- M5 minimiza la suma de residuos cuadrados ponderada por fex_inev; bajo la validez del diseño y de los factores de expansión, apunta a la proyección lineal condicional de la población representada por INEVAL.
+- M4 y M5 conservan muestra, outcome, controles y efectos fijos; difieren en la contribución relativa de cada observación. Ninguno es un efecto causal ni se selecciona por significancia estadística.
+- Se reportan lado a lado magnitud, dirección e incertidumbre. Diferencias reflejan sensibilidad a composición y ponderación.
+- Dependencia agrupada principal: 64 celdas climáticas. El archivo contiene además 160 cantones y 25 provincias; la robustez reagrupa alternativamente por cantón y provincia.
+  A_anom_tmax_M1: N=37028, R2 within=4.8671e-05, clústeres=64
+  A_anom_tmax_M2: N=37028, R2 within=0.12972, clústeres=64
+  A_anom_tmax_M3: N=37028, R2 within=0.11891, clústeres=64
+  A_anom_tmax_M4: N=37028, R2 within=0.11996, clústeres=64
+  A_anom_tmax_M5_ponderado: N=37028, R2 within=0.12106, clústeres=64
+  A_dias_p90_M1: N=37028, R2 within=0.00044343, clústeres=64
+  A_dias_p90_M2: N=37028, R2 within=0.12981, clústeres=64
+  A_dias_p90_M3: N=37028, R2 within=0.11894, clústeres=64
+  A_dias_p90_M4: N=37028, R2 within=0.12, clústeres=64
+  A_dias_p90_M5_ponderado: N=37028, R2 within=0.12069, clústeres=64
+  A_sens_anom_tmax_pre2021_M4: N=37028, R2 within=0.11997, clústeres=64
+  A_sens_anom_tmax_pre2021_M5_ponderado: N=37028, R2 within=0.12104, clústeres=64
+  A_sens_dias_p90_pre2021_M4: N=37028, R2 within=0.12002, clústeres=64
+  A_sens_dias_p90_pre2021_M5_ponderado: N=37028, R2 within=0.12065, clústeres=64
+
+========================================================================================
+3. BLOQUE B — REGÍMENES Y ASIGNATURAS
+========================================================================================
+  B_regimen_costa_galapagos_anom_tmax_sin_peso: N=17020, R2 within=0.13711, clústeres=40
+  B_regimen_costa_galapagos_anom_tmax_ponderado: N=17020, R2 within=0.12358, clústeres=40
+  B_regimen_costa_galapagos_dias_p90_sin_peso: N=17020, R2 within=0.1371, clústeres=40
+  B_regimen_costa_galapagos_dias_p90_ponderado: N=17020, R2 within=0.12291, clústeres=40
+  B_regimen_costa_galapagos_dias_30_sin_peso: N=17020, R2 within=0.13796, clústeres=40
+  B_regimen_costa_galapagos_dias_30_ponderado: N=17020, R2 within=0.12334, clústeres=40
+  B_regimen_sierra_amazonia_anom_tmax_sin_peso: N=20008, R2 within=0.11991, clústeres=32
+  B_regimen_sierra_amazonia_anom_tmax_ponderado: N=20008, R2 within=0.12474, clústeres=32
+  B_regimen_sierra_amazonia_dias_p90_sin_peso: N=20008, R2 within=0.11949, clústeres=32
+  B_regimen_sierra_amazonia_dias_p90_ponderado: N=20008, R2 within=0.12441, clústeres=32
+  B_regimen_sierra_amazonia_dias_30_sin_peso: N=20008, R2 within=0.1195, clústeres=32
+  B_regimen_sierra_amazonia_dias_30_ponderado: N=20008, R2 within=0.12459, clústeres=32
+  B_asignatura_inev_nacional_anom_tmax_sin_peso: N=37028, R2 within=0.11996, clústeres=64
+  B_asignatura_inev_nacional_anom_tmax_ponderado: N=37028, R2 within=0.12106, clústeres=64
+  B_asignatura_inev_nacional_dias_p90_sin_peso: N=37028, R2 within=0.12, clústeres=64
+  B_asignatura_inev_nacional_dias_p90_ponderado: N=37028, R2 within=0.12069, clústeres=64
+  B_asignatura_inev_costa_galapagos_anom_tmax_sin_peso: N=17020, R2 within=0.13711, clústeres=40
+  B_asignatura_inev_costa_galapagos_anom_tmax_ponderado: N=17020, R2 within=0.12358, clústeres=40
+  B_asignatura_inev_costa_galapagos_dias_p90_sin_peso: N=17020, R2 within=0.1371, clústeres=40
+  B_asignatura_inev_costa_galapagos_dias_p90_ponderado: N=17020, R2 within=0.12291, clústeres=40
+  B_asignatura_inev_sierra_amazonia_anom_tmax_sin_peso: N=20008, R2 within=0.11991, clústeres=32
+  B_asignatura_inev_sierra_amazonia_anom_tmax_ponderado: N=20008, R2 within=0.12474, clústeres=32
+  B_asignatura_inev_sierra_amazonia_dias_p90_sin_peso: N=20008, R2 within=0.11949, clústeres=32
+  B_asignatura_inev_sierra_amazonia_dias_p90_ponderado: N=20008, R2 within=0.12441, clústeres=32
+  B_asignatura_imat_nacional_anom_tmax_sin_peso: N=37028, R2 within=0.012055, clústeres=64
+  B_asignatura_imat_nacional_anom_tmax_ponderado: N=37028, R2 within=0.010156, clústeres=64
+  B_asignatura_imat_nacional_dias_p90_sin_peso: N=37028, R2 within=0.012039, clústeres=64
+  B_asignatura_imat_nacional_dias_p90_ponderado: N=37028, R2 within=0.0099827, clústeres=64
+  B_asignatura_imat_costa_galapagos_anom_tmax_sin_peso: N=17020, R2 within=0.012335, clústeres=40
+  B_asignatura_imat_costa_galapagos_anom_tmax_ponderado: N=17020, R2 within=0.009488, clústeres=40
+  B_asignatura_imat_costa_galapagos_dias_p90_sin_peso: N=17020, R2 within=0.012237, clústeres=40
+  B_asignatura_imat_costa_galapagos_dias_p90_ponderado: N=17020, R2 within=0.0091729, clústeres=40
+  B_asignatura_imat_sierra_amazonia_anom_tmax_sin_peso: N=20008, R2 within=0.01585, clústeres=32
+  B_asignatura_imat_sierra_amazonia_anom_tmax_ponderado: N=20008, R2 within=0.013509, clústeres=32
+  B_asignatura_imat_sierra_amazonia_dias_p90_sin_peso: N=20008, R2 within=0.015775, clústeres=32
+  B_asignatura_imat_sierra_amazonia_dias_p90_ponderado: N=20008, R2 within=0.013492, clústeres=32
+  B_asignatura_ilyl_nacional_anom_tmax_sin_peso: N=37028, R2 within=0.11322, clústeres=64
+  B_asignatura_ilyl_nacional_anom_tmax_ponderado: N=37028, R2 within=0.10733, clústeres=64
+  B_asignatura_ilyl_nacional_dias_p90_sin_peso: N=37028, R2 within=0.11328, clústeres=64
+  B_asignatura_ilyl_nacional_dias_p90_ponderado: N=37028, R2 within=0.1083, clústeres=64
+  B_asignatura_ilyl_costa_galapagos_anom_tmax_sin_peso: N=17020, R2 within=0.11722, clústeres=40
+  B_asignatura_ilyl_costa_galapagos_anom_tmax_ponderado: N=17020, R2 within=0.09749, clústeres=40
+  B_asignatura_ilyl_costa_galapagos_dias_p90_sin_peso: N=17020, R2 within=0.11733, clústeres=40
+  B_asignatura_ilyl_costa_galapagos_dias_p90_ponderado: N=17020, R2 within=0.099122, clústeres=40
+  B_asignatura_ilyl_sierra_amazonia_anom_tmax_sin_peso: N=20008, R2 within=0.11929, clústeres=32
+  B_asignatura_ilyl_sierra_amazonia_anom_tmax_ponderado: N=20008, R2 within=0.12871, clústeres=32
+  B_asignatura_ilyl_sierra_amazonia_dias_p90_sin_peso: N=20008, R2 within=0.11929, clústeres=32
+  B_asignatura_ilyl_sierra_amazonia_dias_p90_ponderado: N=20008, R2 within=0.12862, clústeres=32
+  B_secundario_ifis_anom_tmax: N=37028, R2 within=0.026864, clústeres=64
+  B_secundario_ifis_dias_p90: N=37028, R2 within=0.026859, clústeres=64
+  B_secundario_iqui_anom_tmax: N=37028, R2 within=0.035391, clústeres=64
+  B_secundario_iqui_dias_p90: N=37028, R2 within=0.035483, clústeres=64
+  B_secundario_ibio_anom_tmax: N=37028, R2 within=0.052576, clústeres=64
+  B_secundario_ibio_dias_p90: N=37028, R2 within=0.052521, clústeres=64
+  B_secundario_ihis_anom_tmax: N=37028, R2 within=0.042632, clústeres=64
+  B_secundario_ihis_dias_p90: N=37028, R2 within=0.04261, clústeres=64
+  B_secundario_ifil_anom_tmax: N=37028, R2 within=0.044491, clústeres=64
+  B_secundario_ifil_dias_p90: N=37028, R2 within=0.044617, clústeres=64
+  B_secundario_ied_anom_tmax: N=37028, R2 within=0.036322, clústeres=64
+  B_secundario_ied_dias_p90: N=37028, R2 within=0.036315, clústeres=64
+
+========================================================================================
+4. BLOQUE C — BINS, VENTANAS Y PLACEBO
+========================================================================================
+  C_bins_relativos_nacional: N=37028, R2 within=0.12042, clústeres=64
+  C_bins_relativos_costa_galapagos: N=17020, R2 within=0.13906, clústeres=40
+  C_bins_relativos_sierra_amazonia: N=20008, R2 within=0.1196, clústeres=32
+  C_bins_absolutos_nacional: N=37028, R2 within=0.1207, clústeres=64
+  C_bins_absolutos_costa_galapagos: N=17020, R2 within=0.13913, clústeres=40
+  C_bins_absolutos_sierra_amazonia: N=20008, R2 within=0.11964, clústeres=32
+  C_ventana_anom_tmax_lectivo_nacional: N=37028, R2 within=0.11996, clústeres=64
+  C_ventana_anom_tmax_cierre_3m_nacional: N=37028, R2 within=0.11936, clústeres=64
+  C_ventana_anom_tmax_cierre_2m_nacional: N=37028, R2 within=0.1194, clústeres=64
+  C_ventana_anom_tmax_placebo_post6m_nacional: N=2574, R2 within=0.16654, clústeres=33
+  C_ventana_anom_tmax_lectivo_mas_placebo_nacional: N=2574, R2 within=0.16654, clústeres=33
+  C_ventana_anom_tmax_lectivo_costa_galapagos: N=17020, R2 within=0.13711, clústeres=40
+  C_ventana_anom_tmax_cierre_3m_costa_galapagos: N=17020, R2 within=0.13559, clústeres=40
+  C_ventana_anom_tmax_cierre_2m_costa_galapagos: N=17020, R2 within=0.13665, clústeres=40
+  C_ventana_anom_tmax_placebo_post6m_costa_galapagos: N=2574, R2 within=0.16654, clústeres=33
+  C_ventana_anom_tmax_lectivo_mas_placebo_costa_galapagos: N=2574, R2 within=0.16654, clústeres=33
+  C_ventana_anom_tmax_lectivo_sierra_amazonia: N=20008, R2 within=0.11991, clústeres=32
+  C_ventana_anom_tmax_cierre_3m_sierra_amazonia: N=20008, R2 within=0.11919, clústeres=32
+  C_ventana_anom_tmax_cierre_2m_sierra_amazonia: N=20008, R2 within=0.11918, clústeres=32
+  C_ventana_anom_tmax_placebo_post6m_sierra_amazonia: No estimable: cero observaciones completas para outcome, controles, exposición y ponderador requeridos.
+  C_ventana_anom_tmax_lectivo_mas_placebo_sierra_amazonia: No estimable: cero observaciones completas para outcome, controles, exposición y ponderador requeridos.
+  C_ventana_dias_p90_lectivo_nacional: N=37028, R2 within=0.12, clústeres=64
+  C_ventana_dias_p90_cierre_3m_nacional: N=37028, R2 within=0.11973, clústeres=64
+  C_ventana_dias_p90_cierre_2m_nacional: N=37028, R2 within=0.1195, clústeres=64
+  C_ventana_dias_p90_placebo_post6m_nacional: N=2574, R2 within=0.16654, clústeres=33
+  C_ventana_dias_p90_lectivo_mas_placebo_nacional: N=2574, R2 within=0.16654, clústeres=33
+  C_ventana_dias_p90_lectivo_costa_galapagos: N=17020, R2 within=0.1371, clústeres=40
+  C_ventana_dias_p90_cierre_3m_costa_galapagos: N=17020, R2 within=0.13652, clústeres=40
+  C_ventana_dias_p90_cierre_2m_costa_galapagos: N=17020, R2 within=0.13724, clústeres=40
+  C_ventana_dias_p90_placebo_post6m_costa_galapagos: N=2574, R2 within=0.16654, clústeres=33
+  C_ventana_dias_p90_lectivo_mas_placebo_costa_galapagos: N=2574, R2 within=0.16654, clústeres=33
+  C_ventana_dias_p90_lectivo_sierra_amazonia: N=20008, R2 within=0.11949, clústeres=32
+  C_ventana_dias_p90_cierre_3m_sierra_amazonia: N=20008, R2 within=0.11912, clústeres=32
+  C_ventana_dias_p90_cierre_2m_sierra_amazonia: N=20008, R2 within=0.1193, clústeres=32
+  C_ventana_dias_p90_placebo_post6m_sierra_amazonia: No estimable: cero observaciones completas para outcome, controles, exposición y ponderador requeridos.
+  C_ventana_dias_p90_lectivo_mas_placebo_sierra_amazonia: No estimable: cero observaciones completas para outcome, controles, exposición y ponderador requeridos.
+
+========================================================================================
+5. BLOQUE D — HETEROGENEIDAD
+========================================================================================
+  D_interaccion_anom_tmax_tp_area: N=37028, R2 within=0.11997, clústeres=64
+  D_estratificado_anom_tmax_tp_area_rural: N=12845, R2 within=0.086827, clústeres=54
+  D_estratificado_anom_tmax_tp_area_urbana: N=24183, R2 within=0.10773, clústeres=59
+  D_interaccion_anom_tmax_sostenimiento: N=37028, R2 within=0.12082, clústeres=64

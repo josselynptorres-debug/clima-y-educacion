@@ -1,0 +1,5 @@
+﻿Para ejecutar archivos de R en este proyecto, ejecuta directamente:
+Rscript ruta/del/archivo.R
+Si el entorno aún no actualiza el PATH, usa:
+& 'C:\Program Files\R\R-4.6.2\bin\Rscript.exe' ruta/del/archivo.R
+No busques RStudio ni uses el comando corto 'R'.

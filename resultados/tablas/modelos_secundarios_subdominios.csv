@@ -1,0 +1,13 @@
+model_id,term,estimate,std.error,p.value,N,r2_within,n_clusters,variable,etiqueta_resultado,exposicion,especificacion
+"B_secundario_ibio_anom_tmax","anom_tmax_lectivo",0.0290939211272259,0.0650153523312957,0.656053970594454,37028,0.0525381663146957,64,"ibio","Biología","Anomalía de temperatura máxima","Exploratoria sin ponderar"
+"B_secundario_ibio_dias_p90","dias_p90_10_lectivo",0.0111089690830871,0.0124724401444338,0.376489092687326,37028,0.0525992400487868,64,"ibio","Biología","Días sobre percentil 90 (por 10 días)","Exploratoria sin ponderar"
+"B_secundario_ied_anom_tmax","anom_tmax_lectivo",0.0722565979884753,0.0608597040165024,0.239580488549211,37028,0.0364234882128303,64,"ied","Educación para la Ciudadanía","Anomalía de temperatura máxima","Exploratoria sin ponderar"
+"B_secundario_ied_dias_p90","dias_p90_10_lectivo",0.0161318609228766,0.00990561245712504,0.108397708079053,37028,0.0364813690932031,64,"ied","Educación para la Ciudadanía","Días sobre percentil 90 (por 10 días)","Exploratoria sin ponderar"
+"B_secundario_ifil_anom_tmax","anom_tmax_lectivo",-0.0469236454613395,0.08404567287604,0.578610763959525,37028,0.0444854002120371,64,"ifil","Filosofía","Anomalía de temperatura máxima","Exploratoria sin ponderar"
+"B_secundario_ifil_dias_p90","dias_p90_10_lectivo",-0.00728552047882609,0.0119635550879377,0.544729984496769,37028,0.0444735091444151,64,"ifil","Filosofía","Días sobre percentil 90 (por 10 días)","Exploratoria sin ponderar"
+"B_secundario_ifis_anom_tmax","anom_tmax_lectivo",0.0414613694067175,0.050072808899381,0.410784024030389,37028,0.0268714159946452,64,"ifis","Física","Anomalía de temperatura máxima","Exploratoria sin ponderar"
+"B_secundario_ifis_dias_p90","dias_p90_10_lectivo",0.0173802971725036,0.00742634096739228,0.0224456109303473,37028,0.0270255852118445,64,"ifis","Física","Días sobre percentil 90 (por 10 días)","Exploratoria sin ponderar"
+"B_secundario_ihis_anom_tmax","anom_tmax_lectivo",-0.0984274910544676,0.0832766104475147,0.241673817173474,37028,0.0426929081021531,64,"ihis","Historia","Anomalía de temperatura máxima","Exploratoria sin ponderar"
+"B_secundario_ihis_dias_p90","dias_p90_10_lectivo",0.00185976951214041,0.0109910256144162,0.866175167223156,37028,0.0424901579116803,64,"ihis","Historia","Días sobre percentil 90 (por 10 días)","Exploratoria sin ponderar"
+"B_secundario_iqui_anom_tmax","anom_tmax_lectivo",0.0232270850993058,0.1079029424574,0.830260700599669,37028,0.0351142164615982,64,"iqui","Química","Anomalía de temperatura máxima","Exploratoria sin ponderar"
+"B_secundario_iqui_dias_p90","dias_p90_10_lectivo",0.0213957655450194,0.0221050209810656,0.336788399050501,37028,0.035392456562908,64,"iqui","Química","Días sobre percentil 90 (por 10 días)","Exploratoria sin ponderar"

@@ -1,0 +1,434 @@
+---
+title: "Resultados econométricos"
+---
+
+## Modelos principales
+
+La tabla presenta las especificaciones preferidas sin ponderar (M4) y
+ponderadas (M5) para la anomalía de temperatura máxima y los días sobre el
+percentil 90. Los coeficientes y errores estándar se leen en la escala del
+puntaje global estandarizado por ciclo y se actualizan desde el archivo de
+resultados generado por el pipeline.
+
+```{r}
+archivo_resumen <- file.path("resultados", "resumen_manuscrito.rds")
+if (!file.exists(archivo_resumen)) {
+  stop(
+    "No se encontró el resumen del manuscrito. Ejecute ",
+    "scripts/05_resultados_manuscrito.R.",
+    call. = FALSE
+  )
+}
+resumen_manuscrito <- readRDS(archivo_resumen)
+filas_principales <- as.data.frame(resumen_manuscrito$modelos_principales)
+filas_principales <- filas_principales[
+  ,
+  c(
+    "model_id", "term", "estimate", "std.error", "p.value",
+    "N", "r2_within", "n_clusters"
+  ),
+  drop = FALSE
+]
+filas_principales$estimate <- round(filas_principales$estimate, 3)
+filas_principales$std.error <- round(filas_principales$std.error, 3)
+filas_principales$p.value <- signif(filas_principales$p.value, 3)
+filas_principales$r2_within <- round(filas_principales$r2_within, 3)
+
+knitr::kable(
+  filas_principales,
+  col.names = c(
+    "Modelo", "Exposición", "Coeficiente", "Error estándar",
+    "Valor p", "N", "R² within", "Clústeres"
+  ),
+  caption = "Modelos principales sobre el puntaje global"
+)
+```
+
+**Nota estadística uniforme:** puntaje global estandarizado dentro del
+ciclo, en desviaciones estándar. Exposiciones: anomalía en °C y días sobre p90
+en incrementos de diez días. M4 no pondera; M5 usa `fex_inev`. Ambas incluyen
+efectos fijos de celda y ciclo-régimen, controles individuales e institucionales
+y clima lectivo. Errores agrupados por 64 celdas. N=37.028: Costa-Galápagos
+17.020; Sierra-Amazonía 20.008.
+
+El resultado es el puntaje global estandarizado dentro del ciclo. El coeficiente
+de la anomalía corresponde a un grado Celsius; el de días sobre el percentil
+90, a diez días adicionales sobre el umbral local. M4 incluye efectos fijos de
+celda y ciclo-régimen, controles individuales e institucionales y controles
+climáticos; M5 añade la ponderación por el factor de expansión de INEVAL. Los
+errores estándar se agrupan por celda. La tabla presenta asociaciones
+condicionales, no efectos causales.
+
+En la ejecución nacional actual, M4 estima para la anomalía máxima un
+coeficiente de 0,042 (EE 0,093; p=0,655) y M5 uno de 0,238 (EE 0,146;
+p=0,108). Para días sobre p90, M4 estima 0,012 (EE 0,015; p=0,458) y M5
+0,004 (EE 0,027; p=0,878). Ninguna estimación principal se distingue
+estadísticamente de cero al 5 %. Los dos regímenes aportan observación y
+variación: Costa-Galápagos tiene 17.020 estudiantes y variación dentro de celda
+en 37 de 40 celdas; Sierra-Amazonía tiene 20.008 y variación en 28 de 32.
+La diferencia M4/M5 se interpreta como sensibilidad a la ponderación, no como
+evidencia causal ni como selección entre especificaciones por p-valor.
+
+M4 es la proyección lineal condicional no ponderada en la muestra observada:
+cada estudiante válido contribuye por igual al criterio de mínimos cuadrados.
+M5 conserva muestra, outcome, controles y efectos fijos, y minimiza la suma de
+residuos cuadrados ponderada por `fex_inev`; bajo la validez del diseño y de los
+factores de expansión, aproxima la proyección condicional de la población que
+INEVAL representa. M5 no es un efecto causal y la ponderación no elimina por sí
+sola sesgo por variables omitidas. Las estimaciones se presentan lado a lado:
+se comparan dirección, magnitud e intervalos, sin elegir especificación por
+valor p. Sus diferencias son sensibilidad al peso y a la composición efectiva
+que cada estudiante aporta al estimando.
+
+```{r diagnostico-modelos-nacionales, echo=FALSE}
+diagnostico_modelos <- as.data.frame(
+  resumen_manuscrito$diagnostico_muestra_regimen
+)
+ids_m4_m5 <- c(
+  "A_anom_tmax_M4", "A_anom_tmax_M5_ponderado",
+  "A_dias_p90_M4", "A_dias_p90_M5_ponderado"
+)
+diagnostico_modelos <- diagnostico_modelos[
+  diagnostico_modelos$model_id %in% ids_m4_m5,
+  c(
+    "model_id", "regimen", "N", "n_celdas",
+    "sd_exposicion", "celdas_con_variacion"
+  ),
+  drop = FALSE
+]
+diagnostico_modelos$sd_exposicion <- round(
+  diagnostico_modelos$sd_exposicion, 3
+)
+knitr::kable(
+  diagnostico_modelos,
+  col.names = c(
+    "Modelo", "Régimen", "Observaciones", "Celdas",
+    "SD de la exposición", "Celdas con variación"
+  ),
+  caption = "Cobertura nacional y variación por régimen en M4/M5"
+)
+```
+
+**Nota estadística uniforme:** diagnóstico de la misma muestra M4/M5,
+37.028 observaciones; variación dentro de la celda de anomalía máxima y días
+sobre p90. No se muestran ponderadores ni inferencia en esta tabla.
+
+Los cuatro modelos usan `r format(resumen_manuscrito$metadatos$n_observaciones, big.mark = ".", decimal.mark = ",", scientific = FALSE)`
+observaciones y agrupan los errores por 64 celdas climáticas. Costa-Galápagos aporta observaciones de 40 celdas, con variación within-celda
+en 37; Sierra-Amazonía aporta observaciones de 32 celdas, con variación en 28.
+La base identifica además 160 cantones y 25 provincias, utilizados como
+agrupamientos alternativos en robustez. Los recuentos de celdas por régimen
+pueden solaparse; 64 es el total de identificadores únicos nacional.
+
+## Sensibilidad de inferencia con pocos clústeres
+
+```{r inferencia-wildcluster-provincia, echo=FALSE}
+inferencia_wildcluster <- as.data.frame(
+  resumen_manuscrito$inferencia_wildcluster_provincia
+)
+inferencia_wildcluster$exposicion <- ifelse(
+  inferencia_wildcluster$term == "anom_tmax_lectivo",
+  "Anomalía de temperatura máxima (°C)",
+  "Días sobre p90 (por 10 días)"
+)
+inferencia_wildcluster <- inferencia_wildcluster[
+  ,
+  c(
+    "exposicion", "estimate", "std.error", "ci_inferior", "ci_superior",
+    "df_clusters", "p.value", "N", "n_clusters", "bootstrap_repeticiones"
+  ),
+  drop = FALSE
+]
+inferencia_wildcluster[, 2:8] <- lapply(
+  inferencia_wildcluster[, 2:8],
+  function(x) {
+    if (is.numeric(x)) round(x, 3) else signif(x, 3)
+  }
+)
+knitr::kable(
+  inferencia_wildcluster,
+  col.names = c(
+    "Exposición", "Coeficiente", "Error estándar agrupado", "IC 95% inferior",
+    "IC 95% superior", "gl de referencia", "p bootstrap", "N",
+    "Provincias", "Repeticiones"
+  ),
+  caption = "Sensibilidad M4 con wild cluster bootstrap provincial"
+)
+```
+
+**Nota estadística uniforme:** M4 sin ponderar, efectos fijos de celda y
+ciclo-régimen, controles completos y exposición climática. Error wild cluster
+restricted-t por 25 provincias, con 9.999 repeticiones Rademacher y referencia
+de 24 grados de libertad; unidades según la tabla. N=37.028.
+
+La prueba wild cluster restricted-t usa pesos Rademacher, 9.999 repeticiones,
+la hipótesis nula impuesta y 24 grados de libertad de referencia. Los
+coeficientes coinciden con M4; la tabla reporta el valor p bootstrap, el error
+estándar agrupado por provincia y los intervalos t con 24 grados de libertad.
+Es una sensibilidad a pocos clústeres para la especificación no ponderada, no
+un estimador basado en diseño muestral: los microdatos públicos no identifican
+estratos ni UPM/PSU/conglomerados. La inferencia principal agrupada por las 64
+celdas y esta sensibilidad provincial se reportan juntas, sin escoger entre
+ellas por significancia.
+
+## Sensibilidad a la referencia climatológica
+
+Como contraste con la referencia base 2015–2025, la tabla siguiente reestima
+M4 y M5 con referencia estrictamente anterior al periodo analizado (2015–2020).
+Se mantienen el resultado, los controles, los efectos fijos y el factor de
+expansión de M5.
+
+```{r sensibilidad-referencia, echo=FALSE}
+filas_sensibilidad <- as.data.frame(resumen_manuscrito$modelos_sensibilidad)
+filas_sensibilidad <- filas_sensibilidad[
+  ,
+  c(
+    "exposicion", "especificacion", "estimate", "std.error", "p.value",
+    "N", "n_clusters", "referencia"
+  ),
+  drop = FALSE
+]
+filas_sensibilidad$estimate <- round(filas_sensibilidad$estimate, 3)
+filas_sensibilidad$std.error <- round(filas_sensibilidad$std.error, 3)
+filas_sensibilidad$p.value <- signif(filas_sensibilidad$p.value, 3)
+knitr::kable(
+  filas_sensibilidad,
+  col.names = c(
+    "Exposición", "Especificación", "Coeficiente", "Error estándar",
+    "Valor p", "N", "Clústeres", "Referencia"
+  ),
+  caption = "Sensibilidad M4/M5 con referencia no solapada 2015–2020"
+)
+```
+
+**Nota estadística uniforme:** M4 sin ponderar y M5 con `fex_inev`;
+efectos fijos de celda y ciclo-régimen, controles individuales e
+institucionales y clima lectivo. Exposiciones en °C o diez días sobre p90.
+Errores agrupados por 64 celdas; N=37.028 y referencia estrictamente
+2015–2020.
+
+La comparación de referencia es una prueba de sensibilidad y no un criterio
+para elegir el resultado más significativo.
+
+## Cobertura de resultados por asignatura
+
+La disponibilidad de puntajes cambia entre áreas. El código siguiente contrasta
+el número de valores observados en la base analítica y evita presentar como
+estimados los modelos que no tienen resultados disponibles.
+
+```{r}
+disponibilidad <- as.data.frame(
+  resumen_manuscrito$disponibilidad_puntajes
+)
+n_ciencias <- disponibilidad$n_observado[disponibilidad$variable == "icn"]
+n_sociales <- disponibilidad$n_observado[disponibilidad$variable == "ies"]
+disponibilidad <- disponibilidad[
+  ,
+  c("etiqueta", "n_observado", "pct_observado"),
+  drop = FALSE
+]
+
+knitr::kable(
+  disponibilidad,
+  digits = 1,
+  col.names = c("Resultado", "Puntajes observados", "Disponible (%)"),
+  caption = "Observaciones con puntaje disponible por resultado"
+)
+```
+
+**Nota estadística uniforme:** conteo descriptivo de puntajes válidos sobre
+37.028 estudiantes, sin efectos fijos, ponderadores ni agrupación inferencial.
+
+```{r cobertura-subdominios-resultados, echo=FALSE}
+cobertura_subdominios <- read.csv(
+  file.path("resultados", "tablas", "cobertura_subdominios.csv"),
+  check.names = FALSE
+)
+knitr::kable(
+  cobertura_subdominios[
+    ,
+    c("ciclo", "variable", "etiqueta", "validos", "faltantes", "pct_validos")
+  ],
+  col.names = c(
+    "Ciclo", "Código", "Puntaje", "Válidos", "NA", "Válidos (%)"
+  ),
+  digits = 1,
+  caption = "Diagnóstico de cobertura de todos los puntajes disponibles"
+)
+```
+
+**Nota estadística uniforme:** conteos por ciclo y subdominio sobre la base
+maestra nacional; no constituyen modelos ni utilizan pesos.
+
+```{r diagnostico-curricular-resultados, echo=FALSE}
+diagnostico_puntajes <- as.data.frame(
+  resumen_manuscrito$diagnostico_subdominios
+)
+knitr::kable(
+  diagnostico_puntajes[
+    ,
+    c(
+      "variable", "etiqueta", "validos_total", "faltantes_total",
+      "ciclos_cobertura_completa", "factor_expansion",
+      "diagnostico_curricular", "decision_analitica"
+    )
+  ],
+  col.names = c(
+    "Código", "Puntaje", "Válidos", "NA", "Ciclos completos",
+    "Ponderador", "Diagnóstico curricular", "Decisión"
+  ),
+  caption = "Diagnóstico curricular y decisión analítica"
+)
+```
+
+**Nota estadística uniforme:** tabla de disponibilidad por puntaje; no estima
+efectos ni agrega errores estándar. Los factores se informan como disponibles
+o no disponibles en los microdatos armonizados.
+
+La auditoría se recalcula desde la base maestra y verifica cada código por
+ciclo. `icn` e `ies` tienen `r n_ciencias` y `r n_sociales` observaciones válidas,
+respectivamente, en todos los ciclos: son ceros estructurales, no faltantes
+aislados. La prueba de Ciencias Naturales está desagregada en Física (`ifis`),
+Química (`iqui`) y Biología (`ibio`); la de Estudios Sociales, en Historia
+(`ihis`), Filosofía (`ifil`) y Educación para la Ciudadanía (`ied`).
+
+Los seis puntajes específicos están completos (37.028 observaciones válidas,
+100% por ciclo) y se estiman como resultados secundarios exploratorios no
+ponderados. No hay factores de expansión específicos para ellos en la base
+armonizada, por lo que no se les atribuye el estimando poblacional de M5. La
+cobertura no demuestra por sí sola comparabilidad psicométrica entre ciclos;
+los resultados secundarios se interpretan como exploratorios y no se seleccionan
+por significancia estadística.
+
+```{r modelos-secundarios-subdominios, echo=FALSE}
+modelos_secundarios <- as.data.frame(resumen_manuscrito$modelos_secundarios)
+modelos_secundarios <- modelos_secundarios[
+  ,
+  c(
+    "etiqueta_resultado", "exposicion", "estimate", "std.error", "p.value",
+    "N", "n_clusters"
+  ),
+  drop = FALSE
+]
+modelos_secundarios$estimate <- round(modelos_secundarios$estimate, 3)
+modelos_secundarios$std.error <- round(modelos_secundarios$std.error, 3)
+modelos_secundarios$p.value <- signif(modelos_secundarios$p.value, 3)
+knitr::kable(
+  modelos_secundarios,
+  col.names = c(
+    "Puntaje secundario", "Exposición", "Coeficiente", "Error estándar",
+    "Valor p", "N", "Clústeres"
+  ),
+  caption = "Modelos secundarios exploratorios sin ponderar"
+)
+```
+
+**Nota estadística uniforme:** modelos secundarios M4 sin ponderar sobre
+37.028 observaciones, efectos fijos de celda y ciclo-régimen, controles
+completos y errores agrupados por 64 celdas. Exposiciones en °C o diez días
+sobre p90; resultados en puntajes secundarios estandarizados.
+
+El diagnóstico por ciclo muestra que `icn` e `ies` tienen cero observaciones
+válidas en 3.º de Bachillerato. Esto excluye esas áreas agregadas, no porque
+faltó el valor por azar en una celdad específica, sino porque la estructura
+curricular disponible desagrega la prueba. Los subdominios `ifis`, `iqui`,
+`ibio`, `ihis`, `ifil` e `ied` sí presentan observaciones equivalentes a los
+puntajes evaluados en cada ciclo, pero su inclusión secundaria exige verificar
+estabilidad y reglas de ponderación por materia. El análisis principal se
+restringe de forma preespecificada a `inev`, `imat` e `ilyl`.
+
+La inferencia principal usa clústeres por 64 celdas climáticas. La base
+también identifica 160 cantones y 25 provincias; por ello, las tablas de
+robustez presentan estimaciones agrupando alternativamente por cantón y
+provincia. El número de estudiantes no es el número efectivo de clústeres:
+en un diseño con exposiciones compartidas dentro de celdas o áreas
+administrativas, la incertidumbre debe reflejar esa dependencia espacial.
+
+## Figuras
+
+Las figuras también se regeneran a partir de la base analítica y de las
+estimaciones del pipeline.
+
+![Medias descriptivas del puntaje global estandarizado y de la anomalía de temperatura máxima por ciclo y régimen; no representan efectos causales.](../resultados/figuras/figura_resumen_ciclo_regimen.png)
+
+![Coeficientes de M4 y M5 con intervalos de confianza del 95%; errores estándar agrupados por celda climática.](../resultados/figuras/figura_modelos_principales.png)
+
+## Batería complementaria
+
+Las tablas CSV de `resultados/tablas/` documentan los modelos principales,
+resultados por régimen y materia, bins y ventanas temporales, heterogeneidad y
+robustez. El reporte de ejecución incluye además las tablas `fixest::etable()`,
+tamaños de muestra, R² within y números de clústeres.
+
+## Apéndice complementario
+
+Esta sección hace accesibles los principales contrastes complementarios sin
+presentarlos como confirmaciones de los resultados principales.
+
+```{r apendice-referencia-robustez, echo=FALSE}
+sensibilidad_apendice <- read.csv(
+  file.path("resultados", "tablas", "modelos_sensibilidad_2015_2020.csv"),
+  check.names = FALSE
+)
+sensibilidad_apendice <- sensibilidad_apendice[
+  ,
+  c("exposicion", "especificacion", "estimate", "std.error", "p.value",
+    "N", "n_clusters", "referencia")
+]
+sensibilidad_apendice$estimate <- round(sensibilidad_apendice$estimate, 3)
+sensibilidad_apendice$std.error <- round(sensibilidad_apendice$std.error, 3)
+sensibilidad_apendice$p.value <- signif(sensibilidad_apendice$p.value, 3)
+knitr::kable(
+  sensibilidad_apendice,
+  col.names = c(
+    "Exposición", "Especificación", "Coeficiente", "Error estándar",
+    "Valor p", "N", "Clústeres", "Referencia"
+  ),
+  caption = "Apéndice: sensibilidad con referencia estrictamente 2015–2020"
+)
+```
+
+**Nota de apéndice:** M4 sin ponderar y M5 con `fex_inev`; efectos fijos de
+celda y ciclo-régimen; errores agrupados por 64 celdas; N=37.028. Las
+exposiciones están en °C o diez días sobre p90. Estos modelos no sustituyen
+la especificación principal ni seleccionan resultados por p-valor.
+
+```{r apendice-robustez, echo=FALSE}
+robustez_apendice <- read.csv(
+  file.path("resultados", "tablas", "tabla5_robustez.csv"),
+  check.names = FALSE
+)
+terminos_exposicion <- c(
+  "anom_tmax_lectivo", "dias_p90_10_lectivo"
+)
+robustez_apendice <- robustez_apendice[
+  robustez_apendice$term %in% terminos_exposicion,
+  c("escenario", "term", "estimate", "std.error", "p.value", "N",
+    "n_clusters", "peso")
+]
+robustez_apendice$estimate <- round(robustez_apendice$estimate, 3)
+robustez_apendice$std.error <- round(robustez_apendice$std.error, 3)
+robustez_apendice$p.value <- signif(robustez_apendice$p.value, 3)
+knitr::kable(
+  robustez_apendice,
+  col.names = c(
+    "Escenario", "Exposición", "Coeficiente", "Error estándar",
+    "Valor p", "N", "Clústeres", "Ponderación"
+  ),
+  caption = "Apéndice: especificaciones complementarias de robustez"
+)
+```
+
+**Nota de apéndice:** las especificaciones mantienen el puntaje estandarizado
+como resultado y difieren en outcome bruto, ubicación geográfica, efectos
+fijos, agrupación administrativa o muestra disponible. Las unidades son °C
+para anomalía y diez días para p90. Se reportan con su N y nivel de clúster;
+los resultados son exploratorios y no se interpretan causalmente.
+
+Los archivos completos están disponibles en
+[`tabla3_bins_ventanas_placebo.csv`](../resultados/tablas/tabla3_bins_ventanas_placebo.csv),
+[`tabla4_heterogeneidad.csv`](../resultados/tablas/tabla4_heterogeneidad.csv),
+[`tabla5_robustez.csv`](../resultados/tablas/tabla5_robustez.csv),
+[`modelos_sensibilidad_2015_2020.csv`](../resultados/tablas/modelos_sensibilidad_2015_2020.csv)
+y
+[`inferencia_wildcluster_provincia.csv`](../resultados/tablas/inferencia_wildcluster_provincia.csv).

@@ -1,9 +1,11 @@
-# Preface {.unnumbered}
+# Presentación {.unnumbered}
 
-This is a Quarto book.
+Este libro documenta el análisis de la relación entre exposición a temperaturas
+extremas y desempeño educativo en Ecuador. Integra microdatos de estudiantes de
+tercero de Bachillerato con información diaria de NASA POWER vinculada a la
+ubicación de los establecimientos.
 
-To learn more about Quarto books visit <https://quarto.org/docs/books>.
-
-```{r}
-1 + 1
-```
+El análisis es reproducible a partir de los scripts y los insumos descritos en
+la sección de metodología. Las estimaciones se interpretan con cautela: las
+medidas climáticas son exposiciones territoriales aproximadas y no mediciones
+individuales de las condiciones dentro de las aulas.

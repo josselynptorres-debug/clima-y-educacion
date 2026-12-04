@@ -1,0 +1,616 @@
+PREPARACIÓN DE BASE MAESTRA: TERCERO DE BACHILLERATO
+Fecha de ejecución: 2026-12-03 22:46:19
+Carpeta de datos: C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases
+
+==============================================================================
+1. AUDITORÍA DE CATEGORÍAS Y DATOS DE PUNTAJE
+==============================================================================
+
+--- SEST22 | ciclo 2021-2022 | registros grado 3: 6181 ---
+
+Estado de evaluación vs. is.na(inev):
+   
+    FALSE TRUE
+  1     0  197
+  2  5409  575
+
+Estado de evaluación vs. is.na(imat):
+   
+    FALSE TRUE
+  1     0  197
+  2  5643  341
+
+Frecuencias de financiamiento:
+
+   1    2 
+2864 3317 
+
+Frecuencias de sostenimiento:
+
+   1    2    3    4 
+1733 1112 1584 1752 
+
+Frecuencias de tp_sexo:
+
+   1    2 
+3127 3054 
+
+Frecuencias de tp_area:
+
+   1    2 
+2624 3557 
+
+Frecuencias de etnibee:
+
+   1    2    3    4    5 <NA> 
+ 242  215  341 4832   72  479 
+
+Diccionario SEST22: SEST22_diccionariomicro_20221215_DIC.xlsx
+
+Hoja 'Diccionario'; variable estado_eval:
+  Código...1                                 Ítem Código...3 Etiqueta
+ estado_eval Estado de evaluación del sustentante          1  Ausente
+
+Hoja 'Diccionario'; variable financiamiento:
+     Código...1                                        Ítem Código...3
+ financiamiento Tipo de financiamiento usado por la muestra          1
+                     Etiqueta
+ Público (Fiscal y Municipal)
+
+Hoja 'Diccionario'; variable sostenimiento:
+    Código...1                                      Ítem Código...3   Etiqueta
+ sostenimiento Sostenimiento de la institución educativa          1 Particular
+
+Hoja 'Diccionario'; variable tp_sexo:
+ Código...1                 Ítem Código...3 Etiqueta
+    tp_sexo Sexo del sustentante          1    Mujer
+
+Hoja 'Diccionario'; variable tp_area:
+ Código...1                                             Ítem Código...3
+    tp_area Área de asentamiento de la institución educativa          1
+ Etiqueta
+    Rural
+
+Hoja 'Diccionario'; variable etnibee:
+ Código...1                      Ítem Código...3        Etiqueta
+    etnibee Autoidentificación étnica          1 Afroecuatoriano
+
+--- SEST23 | ciclo 2022-2023 | registros grado 3: 9817 ---
+
+Estado de evaluación vs. is.na(inev):
+   
+    FALSE TRUE
+  1     0  223
+  2  8805  789
+
+Estado de evaluación vs. is.na(imat):
+   
+    FALSE TRUE
+  1     0  223
+  2  9193  401
+
+Frecuencias de financiamiento:
+
+   1    2    3 
+4426 2662 2729 
+
+Frecuencias de sostenimiento:
+
+   1    2    3    4 
+2662 1623 2729 2803 
+
+Frecuencias de tp_sexo:
+
+   1    2 
+5063 4754 
+
+Frecuencias de tp_area:
+
+   1    2 
+2892 6925 
+
+Frecuencias de etnibee:
+
+   1    2    3    4    5 <NA> 
+ 320  389  455 8231   67  355 
+
+Diccionario SEST23: SEST23_diccionariomicro_150_20231214_DIC.xlsx
+
+Hoja 'Diccionario'; variable estado_eval:
+  Código...1                                 Ítem Código...3 Etiqueta
+ estado_eval Estado de evaluación del sustentante          1  Ausente
+ estado_eval Estado de evaluación del sustentante          2 Evaluado
+
+Hoja 'Diccionario'; variable financiamiento:
+     Código...1                                               Ítem Código...3
+ financiamiento Tipo de financiamiento de la institución educativa          1
+ financiamiento Tipo de financiamiento de la institución educativa          2
+ financiamiento Tipo de financiamiento de la institución educativa          3
+                     Etiqueta
+ Público (Fiscal y Municipal)
+         Privado (Particular)
+        Mixta (Fiscomisional)
+
+Hoja 'Diccionario'; variable sostenimiento:
+    Código...1                                      Ítem Código...3
+ sostenimiento Sostenimiento de la institución educativa          1
+ sostenimiento Sostenimiento de la institución educativa          2
+ sostenimiento Sostenimiento de la institución educativa          3
+ sostenimiento Sostenimiento de la institución educativa          4
+      Etiqueta
+    Particular
+     Municipal
+ Fiscomisional
+        Fiscal
+
+Hoja 'Diccionario'; variable tp_sexo:
+ Código...1                 Ítem Código...3 Etiqueta
+    tp_sexo Sexo del sustentante          1    Mujer
+    tp_sexo Sexo del sustentante          2   Hombre
+
+Hoja 'Diccionario'; variable tp_area:
+ Código...1                                             Ítem Código...3
+    tp_area Área de asentamiento de la institución educativa          1
+    tp_area Área de asentamiento de la institución educativa          2
+ Etiqueta
+    Rural
+   Urbana
+
+Hoja 'Diccionario'; variable etnibee:
+ Código...1                      Ítem Código...3        Etiqueta
+    etnibee Autoidentificación étnica          1 Afroecuatoriano
+    etnibee Autoidentificación étnica          2        Montubio
+    etnibee Autoidentificación étnica          3        Indígena
+    etnibee Autoidentificación étnica          4  Mestizo/Blanco
+    etnibee Autoidentificación étnica          5            Otro
+
+--- SEST24 | ciclo 2023-2024 | registros grado 3: 12112 ---
+
+Estado de evaluación vs. is.na(inev):
+   
+    FALSE  TRUE
+  1     0   346
+  2 11334   432
+
+Estado de evaluación vs. is.na(imat):
+   
+    FALSE  TRUE
+  1     0   346
+  2 11591   175
+
+Frecuencias de financiamiento:
+
+   1    2    3 
+6241 3132 2739 
+
+Frecuencias de sostenimiento:
+
+   1    2    3    4 
+3132 1646 2739 4595 
+
+Frecuencias de tp_sexo:
+
+   1    2 
+6263 5849 
+
+Frecuencias de tp_area:
+
+   1    2 
+4216 7896 
+
+Frecuencias de etnibee:
+
+   1    2    3    4    5 <NA> 
+ 570  761  626 9717  127  311 
+
+Diccionario SEST24: SEST24_diccionariomicro_228_20241216_DIC.xlsx
+
+Hoja 'Diccionario'; variable estado_eval:
+  Código...1                                 Ítem Código...3 Etiqueta
+ estado_eval Estado de evaluación del sustentante          1  Ausente
+ estado_eval Estado de evaluación del sustentante          2 Evaluado
+
+Hoja 'Diccionario'; variable financiamiento:
+     Código...1                                               Ítem Código...3
+ financiamiento Tipo de financiamiento de la institución educativa          1
+ financiamiento Tipo de financiamiento de la institución educativa          2
+ financiamiento Tipo de financiamiento de la institución educativa          3
+                     Etiqueta
+ Público (Fiscal y Municipal)
+         Privado (Particular)
+        Mixta (Fiscomisional)
+
+Hoja 'Diccionario'; variable sostenimiento:
+    Código...1                                      Ítem Código...3
+ sostenimiento Sostenimiento de la institución educativa          1
+ sostenimiento Sostenimiento de la institución educativa          2
+ sostenimiento Sostenimiento de la institución educativa          3
+ sostenimiento Sostenimiento de la institución educativa          4
+      Etiqueta
+    Particular
+     Municipal
+ Fiscomisional
+        Fiscal
+
+Hoja 'Diccionario'; variable tp_sexo:
+ Código...1                 Ítem Código...3 Etiqueta
+    tp_sexo Sexo del sustentante          1    Mujer
+    tp_sexo Sexo del sustentante          2   Hombre
+
+Hoja 'Diccionario'; variable tp_area:
+ Código...1                                             Ítem Código...3
+    tp_area Área de asentamiento de la institución educativa          1
+    tp_area Área de asentamiento de la institución educativa          2
+ Etiqueta
+    Rural
+   Urbana
+
+Hoja 'Diccionario'; variable etnibee:
+ Código...1                      Ítem Código...3        Etiqueta
+    etnibee Autoidentificación étnica          1 Afroecuatoriano
+    etnibee Autoidentificación étnica          2        Montubio
+    etnibee Autoidentificación étnica          3        Indígena
+    etnibee Autoidentificación étnica          4  Mestizo/Blanco
+    etnibee Autoidentificación étnica          5            Otro
+
+--- SEST25 | ciclo 2024-2025 | registros grado 3: 12149 ---
+
+Estado de evaluación vs. is.na(inev):
+   
+    FALSE  TRUE
+  1     0   243
+  2 11480   426
+
+Estado de evaluación vs. is.na(imat):
+   
+    FALSE  TRUE
+  1     0   243
+  2 11739   167
+
+Frecuencias de financiamiento:
+
+   1    2    3 
+6200 3301 2648 
+
+Frecuencias de sostenimiento:
+
+   1    2    3    4 
+3301 1702 2648 4498 
+
+Frecuencias de tp_sexo:
+
+   1    2 
+6173 5976 
+
+Frecuencias de tp_area:
+
+   1    2 
+4162 7987 
+
+Frecuencias de etnibee:
+
+ <NA> 
+12149 
+
+Diccionario SEST25: SEST25_diccionariomicro_20260410_DIC.xlsx
+
+Hoja 'Diccionario'; variable estado_eval:
+  Código...1                                 Ítem Código...3 Etiqueta
+ estado_eval Estado de evaluación del sustentante          1  Ausente
+ estado_eval Estado de evaluación del sustentante          2 Evaluado
+
+Hoja 'Diccionario'; variable financiamiento:
+     Código...1                                               Ítem Código...3
+ financiamiento Tipo de financiamiento de la institución educativa          1
+ financiamiento Tipo de financiamiento de la institución educativa          2
+ financiamiento Tipo de financiamiento de la institución educativa          3
+                     Etiqueta
+ Público (Fiscal y Municipal)
+         Privado (Particular)
+        Mixta (Fiscomisional)
+
+Hoja 'Diccionario'; variable sostenimiento:
+    Código...1                                      Ítem Código...3
+ sostenimiento Sostenimiento de la institución educativa          1
+ sostenimiento Sostenimiento de la institución educativa          2
+ sostenimiento Sostenimiento de la institución educativa          3
+ sostenimiento Sostenimiento de la institución educativa          4
+      Etiqueta
+    Particular
+     Municipal
+ Fiscomisional
+        Fiscal
+
+Hoja 'Diccionario'; variable tp_sexo:
+ Código...1                 Ítem Código...3 Etiqueta
+    tp_sexo Sexo del sustentante          1    Mujer
+    tp_sexo Sexo del sustentante          2   Hombre
+
+Hoja 'Diccionario'; variable tp_area:
+ Código...1                                             Ítem Código...3
+    tp_area Área de asentamiento de la institución educativa          1
+    tp_area Área de asentamiento de la institución educativa          2
+ Etiqueta
+    Rural
+   Urbana
+
+Hoja 'Diccionario'; variable etnibee:
+ Código...1                      Ítem Código...3        Etiqueta
+    etnibee Autoidentificación étnica          1 Afroecuatoriano
+    etnibee Autoidentificación étnica          2        Montubio
+    etnibee Autoidentificación étnica          3        Indígena
+    etnibee Autoidentificación étnica          4  Mestizo/Blanco
+    etnibee Autoidentificación étnica          5            Otro
+
+Nota de diccionarios: SEST22 no explicita varias etiquetas observadas distintas del código 1. Para las categorías no documentadas allí se armonizan las etiquetas comunes de SEST23-SEST25; en particular, estado_eval = 2 se interpreta como Evaluado según esos tres diccionarios.
+
+==============================================================================
+2. LIMPIEZA Y ARMONIZACIÓN DE MICRODATOS
+==============================================================================
+Valores especiales convertidos a NA en puntajes:
+    variable valores_especiales
+      <char>              <int>
+ 1:     inev                  0
+ 2:     imat                  0
+ 3:     ilyl                  0
+ 4:      icn                  0
+ 5:      ies                  0
+ 6:     ifis                  0
+ 7:     iqui                  0
+ 8:     ibio                  0
+ 9:     ihis                  0
+10:     ifil                  0
+11:      ied                  0
+
+Cruce armonizado de financiamiento vs. sostenimiento por periodo:
+, ,  = fiscal_publico
+
+        
+         fiscal_publico fiscomisional_municipal privado <NA>
+  SEST22           1752                       0       0    0
+  SEST23           2803                       0       0    0
+  SEST24           4595                       0       0    0
+  SEST25           4498                       0       0    0
+
+, ,  = fiscomisional_municipal
+
+        
+         fiscal_publico fiscomisional_municipal privado <NA>
+  SEST22           1112                       0       0 1584
+  SEST23           1623                    2729       0    0
+  SEST24           1646                    2739       0    0
+  SEST25           1702                    2648       0    0
+
+, ,  = privado
+
+        
+         fiscal_publico fiscomisional_municipal privado <NA>
+  SEST22              0                       0       0 1733
+  SEST23              0                       0    2662    0
+  SEST24              0                       0    3132    0
+  SEST25              0                       0    3301    0
+
+
+Frecuencias de tipo_institucion por periodo:
+        
+         fiscal_publico fiscomisional_municipal privado
+  SEST22           1752                    2696    1733
+  SEST23           2803                    4352    2662
+  SEST24           4595                    4385    3132
+  SEST25           4498                    4350    3301
+
+Criterio tipo_institucion: sostenimiento tiene prioridad por ser más detallado; financiamiento se usa solo cuando sostenimiento falta. SEST22 solo documenta explícitamente el código 1 de financiamiento; sus otros códigos quedan sin etiqueta y no se usan como fallback. Además, el cruce muestra que su código 2 de financiamiento mezcla sostenimientos Particular y Fiscomisional. Se conserva la codificación de sostenimiento para armonizar esos casos.
+
+Registros antes del filtro: 40259
+Descartados si se exige solo inev no faltante: 3231
+Estado no Evaluado/sin etiqueta (incluye los que ya tienen inev faltante): 1009
+Casos Evaluado pero con inev faltante/no válido: 2222
+Registros después del filtro conjunto: 37028
+
+==============================================================================
+3. CRUCE GEOGRÁFICO DEL CATÁLOGO DE ESCUELAS
+==============================================================================
+Estudiantes tras cruce: 37028 | cell_id NA: 0 | cobertura cell_id: 100%
+
+Tablas espaciales guardadas:
+  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/tabla_precision_espacial.csv
+  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/tabla_distancias_nasa_km.csv
+
+==============================================================================
+4. HISTORIA CLIMÁTICA Y VENTANAS DE EXPOSICIÓN
+==============================================================================
+
+Referencia climatológica base: 2015-2025; sensibilidad pre-periodo: 2015-2020.
+Nodos del panel: 64 | nodos sin serie climática: 0
+
+Valores faltantes en clima diario de entrada (%):
+   T2M_MAX   T2M T2M_MIN PRECTOTCORR  RH2M
+     <num> <num>   <num>       <num> <num>
+1:       0     0       0           0     0
+ADVERTENCIA: 2021-2022 / Costa-Galapagos usa fecha aproximada 19160.
+ADVERTENCIA: 2021-2022 / Sierra-Amazonia usa fecha aproximada 19160.
+
+Tabla de aplicación y ventanas principales:
+Index: <regimen__ciclo>
+       ciclo         regimen fecha_inicio  fecha_fin    estatus
+      <char>          <char>       <Date>     <Date>     <char>
+1: 2021-2022 Costa-Galapagos   2022-06-09 2022-06-17 aproximado
+2: 2021-2022 Sierra-Amazonia   2022-06-09 2022-06-17 aproximado
+3: 2022-2023 Costa-Galapagos   2023-01-30 2023-02-17    oficial
+4: 2022-2023 Sierra-Amazonia   2023-05-18 2023-06-09    oficial
+5: 2023-2024 Costa-Galapagos   2023-11-23 2023-12-08    oficial
+6: 2023-2024 Sierra-Amazonia   2024-05-01 2024-06-18    oficial
+7: 2024-2025 Costa-Galapagos   2024-10-22 2024-11-19    oficial
+8: 2024-2025 Sierra-Amazonia   2025-05-06 2025-05-30    oficial
+                                                                                                                                                                        fuente
+                                                                                                                                                                        <char>
+1:                                                                                                              INEVAL nacional; folleto junio-julio, sin desglose por regimen
+2:                                                                                                              INEVAL nacional; folleto junio-julio, sin desglose por regimen
+3:                                                                                                                                                           evaluacion.gob.ec
+4:                                                                                                                                                           evaluacion.gob.ec
+5:                                                                                                                                                           evaluacion.gob.ec
+6: evaluacion.gob.ec - cronograma INEVAL: 1-17 mayo 2024; rendicion de cuentas: cierre hasta 18 junio 2024; se adopta este cierre institucional; fecha individual no observada
+7:                                                                                                                                                           evaluacion.gob.ec
+8:         evaluacion.gob.ec - cronograma INEVAL: hasta 22 mayo 2025; extension oficial hasta 30 mayo 2025; se adopta este cierre institucional; fecha individual no observada
+Calculando ventana lectivo ...
+Calculando ventana cierre_3m ...
+Calculando ventana cierre_2m ...
+Calculando ventana placebo_post6m ...
+Calculando ventana previo_30d ...
+Calculando ventana previo_90d ...
+Tabla de clima por nodo/ciclo/régimen: 237 filas; guardada en C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/clima_ventanas_nodos.rds
+
+==============================================================================
+5. BASE MAESTRA, COBERTURA Y DIAGNÓSTICOS
+==============================================================================
+Observaciones antes de filtro: 40259; después de filtro inev + estado_eval: 37028
+Porcentaje NA en cell_id: 0%
+Porcentaje NA en variables climáticas agregadas:
+                         variable pct_NA
+                           <char>  <num>
+  1:               n_dias_lectivo      0
+  2:  n_dias_tmax_validos_lectivo      0
+  3:           tmax_media_lectivo      0
+  4:          tmean_media_lectivo      0
+  5:           tmin_media_lectivo      0
+ ---                                    
+168:  p90_tmax_pre2021_previo_90d      0
+169:         anom_tmax_previo_90d      0
+170: anom_tmax_pre2021_previo_90d      0
+171:        anom_tmean_previo_90d      0
+172:            z_tmax_previo_90d      0
+
+Etiquetas y frecuencias armonizadas de controles:
+
+tipo_institucion:
+
+         fiscal_publico fiscomisional_municipal                 privado 
+                  12631                   14498                    9899 
+
+tp_sexo:
+
+Hombre  Mujer 
+ 18077  18951 
+
+tp_area:
+
+ Rural Urbana 
+ 12845  24183 
+
+etnibee:
+
+Afroecuatoriano        Indígena  Mestizo/Blanco        Montubio            Otro 
+           1060            1315           21151            1296             245 
+           <NA> 
+          11961 
+
+edad:
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  15.00   18.00   18.00   18.06   18.00   25.00 
+
+Frecuencias de edad:
+
+   15    16    17    18    19    20    21    22    23    24    25 
+    1   119  5814 24611  5199   988   235    49    10     1     1 
+
+Resumen por ciclo y régimen:
+       ciclo         regimen     N inev_media  inev_sd imat_media   imat_sd
+      <char>          <char> <int>      <num>    <num>      <num>     <num>
+1: 2021-2022 Costa-Galapagos  2574   682.4751 24.28881   692.7385 19.616326
+2: 2021-2022 Sierra-Amazonia  2835   695.4381 31.52929   698.3009 29.486312
+3: 2022-2023 Costa-Galapagos  3781   692.8209 15.17712   696.7384 11.392775
+4: 2022-2023 Sierra-Amazonia  5024   699.4865 17.52139   697.3806 10.607923
+5: 2023-2024 Costa-Galapagos  5247   691.2571 14.36476   696.9009  6.618757
+6: 2023-2024 Sierra-Amazonia  6087   698.9760 16.45150   697.4017  6.722504
+7: 2024-2025 Costa-Galapagos  5418   693.1536 19.17206   699.5578  9.082564
+8: 2024-2025 Sierra-Amazonia  6062   702.3283 19.40503   699.8062  8.487452
+   ilyl_media  ilyl_sd tmax_media_lectivo_media tmax_media_lectivo_sd
+        <num>    <num>                    <num>                 <num>
+1:   648.1014 49.10054                 27.02152              4.004193
+2:   672.5383 52.63340                 17.76010              3.916870
+3:   668.8569 40.77641                 27.55403              4.062254
+4:   680.8867 44.04870                 17.82167              3.734907
+5:   660.5010 46.51068                 29.31659              3.737380
+6:   682.4575 48.34230                 18.48670              3.787297
+7:   668.4354 46.68092                 30.11089              4.379933
+8:   689.5132 46.45090                 17.85228              3.674830
+   anom_tmax_lectivo_media anom_tmax_lectivo_sd dias_gt_p90_lectivo_media
+                     <num>                <num>                     <num>
+1:             -0.17541118            0.4715030                  56.62821
+2:             -0.39720008            0.1639005                  11.39683
+3:             -0.44599954            0.1565058                  11.66490
+4:             -0.26092666            0.1840938                  17.10669
+5:              0.43987269            0.4395743                  41.45607
+6:              0.68591322            0.2630959                  57.58863
+7:              0.93923645            0.4074084                  45.50941
+8:             -0.03900733            0.1515398                  30.76081
+   dias_gt_p90_lectivo_sd dias_gt_30_lectivo_media dias_gt_30_lectivo_sd
+                    <num>                    <num>                 <num>
+1:              39.824982               91.4584305            101.239360
+2:               7.305864                1.7749559              7.680558
+3:               7.587034               87.5704840             84.756199
+4:               6.984195                0.9026672              4.690785
+5:              20.045153              106.8218029             68.123537
+6:               8.155548                2.9305076             15.961966
+7:              12.249016              115.1698044             73.834517
+8:               8.464520                1.8688552              9.052440
+   prec_media_lectivo_media prec_media_lectivo_sd
+                      <num>                 <num>
+1:                 3.042058             0.8800053
+2:                 5.121270             1.2132032
+3:                 1.685001             0.7625934
+4:                 5.072578             1.5220798
+5:                 2.057783             0.9569908
+6:                 4.543736             1.2713193
+7:                 1.236997             0.6624583
+8:                 5.841487             1.3380399
+
+Variación within: desviación estándar de cada celda entre ciclos, resumida por régimen y variable:
+            regimen celdas celdas_2_o_mas_ciclos celdas_con_variacion
+             <char>  <int>                 <int>                <int>
+ 1: Costa-Galapagos     40                    37                   37
+ 2: Sierra-Amazonia     32                    28                   28
+ 3: Costa-Galapagos     40                    37                   37
+ 4: Sierra-Amazonia     32                    28                   28
+ 5: Costa-Galapagos     40                    37                   37
+ 6: Sierra-Amazonia     32                    28                   28
+ 7: Costa-Galapagos     40                    37                   37
+ 8: Sierra-Amazonia     32                    28                   28
+ 9: Costa-Galapagos     40                    37                   37
+10: Sierra-Amazonia     32                    28                   28
+11: Costa-Galapagos     40                    37                   37
+12: Sierra-Amazonia     32                    28                   28
+    media_sd_within mediana_sd_within                    variable
+              <num>             <num>                      <char>
+ 1:       0.8104622         0.6706679           anom_tmax_lectivo
+ 2:       0.5508702         0.5079253           anom_tmax_lectivo
+ 3:       0.8349524         0.7119001   anom_tmax_pre2021_lectivo
+ 4:       0.5508770         0.5068902   anom_tmax_pre2021_lectivo
+ 5:      31.7640868        25.2504125         dias_gt_p90_lectivo
+ 6:      21.6321722        20.6346505         dias_gt_p90_lectivo
+ 7:      34.1628294        26.3106442 dias_gt_p90_pre2021_lectivo
+ 8:      21.9564699        22.6889374 dias_gt_p90_pre2021_lectivo
+ 9:       1.6737271         1.6587600        tmax_media_cierre_3m
+10:       0.6625033         0.5429284        tmax_media_cierre_3m
+11:       1.0363396         1.0689371          tmax_media_lectivo
+12:       0.5439168         0.4956903          tmax_media_lectivo
+
+Conteo de celdas con variación válida en indicadores principales:
+           regimen            variable celdas_con_variacion media_sd_within
+            <char>              <char>                <int>           <num>
+1: Costa-Galapagos   anom_tmax_lectivo                   37       0.8104622
+2: Sierra-Amazonia   anom_tmax_lectivo                   28       0.5508702
+3: Costa-Galapagos dias_gt_p90_lectivo                   37      31.7640868
+4: Sierra-Amazonia dias_gt_p90_lectivo                   28      21.6321722
+   mediana_sd_within
+               <num>
+1:         0.6706679
+2:         0.5079253
+3:        25.2504125
+4:        20.6346505
+
+Archivos finales guardados:
+  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/base_maestra_bachillerato.rds
+  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/base_maestra_bachillerato.csv
+  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/clima_ventanas_nodos.rds
+  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/reporte_base_maestra.txt
