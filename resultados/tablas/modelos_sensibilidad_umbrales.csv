@@ -1,0 +1,5 @@
+term,estimate,std.error,statistic,p.value,model_id,bloque,escenario,N,r2_within,n_clusters,peso
+"dias_p95_10_lectivo",-0.00343192793181181,0.00899521869559142,-0.38152801482123,0.704095267650514,"A_sens_umbral_dias_p95_M4","A","Sensibilidad umbral dias_p95 M4",37028,0.119977717520827,64,"sin ponderar"
+"dias_p95_10_lectivo",0.00474688288758129,0.00845126531839356,0.561677181906719,0.576328764832929,"A_sens_umbral_dias_p95_M5_ponderado","A","Sensibilidad umbral dias_p95 M5_ponderado",37028,0.120690644755918,64,"fex_inev"
+"dias_30_10_lectivo",-0.00815342426470599,0.00600117421063858,-1.3586381562215,0.179106159105089,"A_sens_umbral_dias_30_M4","A","Sensibilidad umbral dias_30 M4",37028,0.120145185732138,64,"sin ponderar"
+"dias_30_10_lectivo",-0.00921481724804858,0.00683839964918391,-1.34751078041311,0.18264208010724,"A_sens_umbral_dias_30_M5_ponderado","A","Sensibilidad umbral dias_30 M5_ponderado",37028,0.120981622846924,64,"fex_inev"

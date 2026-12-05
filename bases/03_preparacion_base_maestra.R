@@ -859,7 +859,7 @@ main <- function() {
   )]
   for (variable in parametros_clima) {
     tabla_ventanas[, paste0("pct_dias_validos_", variable) :=
-      100 * get(variable) / dias_esperados]
+      100 * get(paste0("dias_validos_", variable)) / dias_esperados]
   }
 
   # Comprobación explícita de unicidad en la tabla intermedia de referencia.

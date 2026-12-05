@@ -703,7 +703,7 @@ main <- function() {
         sd_original = stats::sd(get(exposicion)),
         sd_residuo_fe = stats::sd(get(especificacion$residual)),
         sd_residuo_m4 = stats::sd(get("residuo_m4"))
-      ), by = especificacion$columnas]
+      ), by = eval(especificacion$columnas)]
       tabla[, `:=`(
         exposicion = exposicion,
         unidad = unidad

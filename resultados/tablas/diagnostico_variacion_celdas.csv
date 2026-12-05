@@ -1,0 +1,5 @@
+regimen,celdas_evaluadas,celdas_con_variacion_fe,proporcion_celdas_con_variacion_fe,celdas_con_variacion_m4,proporcion_celdas_con_variacion_m4,exposicion
+"Sierra-Amazonia",28,28,1,28,1,"anom_tmax_lectivo"
+"Costa-Galapagos",37,37,1,37,1,"anom_tmax_lectivo"
+"Sierra-Amazonia",28,28,1,28,1,"dias_p90_10_lectivo"
+"Costa-Galapagos",37,37,1,37,1,"dias_p90_10_lectivo"

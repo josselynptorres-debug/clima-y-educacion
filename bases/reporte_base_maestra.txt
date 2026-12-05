@@ -1,5 +1,5 @@
 PREPARACIÓN DE BASE MAESTRA: TERCERO DE BACHILLERATO
-Fecha de ejecución: 2026-12-03 22:46:19
+Fecha de ejecución: 2026-12-04 18:57:52
 Carpeta de datos: C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases
 
 ==============================================================================
@@ -420,6 +420,9 @@ Tablas espaciales guardadas:
 4. HISTORIA CLIMÁTICA Y VENTANAS DE EXPOSICIÓN
 ==============================================================================
 
+Auditoría diaria: 64 celdas; calendario esperado 2015-01-01 a 2025-12-31; cobertura diaria exigida = 100%; sin imputación.
+Detalle por celda: C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/auditoria_series_diarias.csv
+
 Referencia climatológica base: 2015-2025; sensibilidad pre-periodo: 2015-2020.
 Nodos del panel: 64 | nodos sin serie climática: 0
 
@@ -427,11 +430,12 @@ Valores faltantes en clima diario de entrada (%):
    T2M_MAX   T2M T2M_MIN PRECTOTCORR  RH2M
      <num> <num>   <num>       <num> <num>
 1:       0     0       0           0     0
+Auditoría por ventana/celda guardada en: C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/auditoria_ventanas_climaticas.csv
 ADVERTENCIA: 2021-2022 / Costa-Galapagos usa fecha aproximada 19160.
 ADVERTENCIA: 2021-2022 / Sierra-Amazonia usa fecha aproximada 19160.
 
 Tabla de aplicación y ventanas principales:
-Index: <regimen__ciclo>
+Índice: <regimen__ciclo>
        ciclo         regimen fecha_inicio  fecha_fin    estatus
       <char>          <char>       <Date>     <Date>     <char>
 1: 2021-2022 Costa-Galapagos   2022-06-09 2022-06-17 aproximado

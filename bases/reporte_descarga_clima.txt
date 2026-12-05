@@ -1,6 +1,11 @@
 REPORTE DE DESCARGA NASA POWER
-Fecha de ejecución: 2026-12-03 18:39:29
+Fecha de ejecución: 2026-12-04 22:14:20 UTC
 Rango solicitado: 2015-01-01 a 2025-12-31 (diario)
+API: NASA POWER Daily, comunidad AG, tiempo LST
+Paquete nasapower: 4.3.0
+Parámetros y unidades: T2M_MAX/T2M/T2M_MIN (°C); PRECTOTCORR (mm/día); RH2M (%).
+Metadatos del encabezado POWER: no disponibles en esta ejecución porque todas las celdas se resolvieron desde caché; la caché tabular no conserva esos atributos.
+Resolución nativa meteorológica documentada por NASA POWER: 0,5° latitud × 0,625° longitud. Las coordenadas consultadas por nodo se conservan en clima_nasa_diario_nodos.csv (lon_grid, lat_grid).
 
 Distribución de escuelas por nivel geográfico:
    nivel_geo combinaciones_llaves amie_unicos
