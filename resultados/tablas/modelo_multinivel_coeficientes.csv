@@ -1,0 +1,13 @@
+modelo,exposicion,termino,estimate,std_error,estadistico_t,grados_libertad,p_value,is_singular,avisos,metodo_p,N
+ML1_cell_id_anom_tmax_lectivo,anom_tmax_lectivo,anom_tmax_lectivo_within,0.00728498786846923,0.0211265526113456,0.344826153253086,6652.20106852881,0.730235971488391,FALSE,"",lmerTest-Satterthwaite,37028
+ML1_cell_id_anom_tmax_lectivo,anom_tmax_lectivo,anom_tmax_lectivo_between,-0.178396934591296,0.0905992699429813,-1.96907695507448,176.528780002516,0.0505093352617844,FALSE,"",lmerTest-Satterthwaite,37028
+ML1_anom_tmax_lectivo,anom_tmax_lectivo,anom_tmax_lectivo_within,0.000112717676914131,0.0197125957458128,0.00571805349065071,26109.3989364503,0.995437721949105,FALSE,"",lmerTest-Satterthwaite,37028
+ML1_anom_tmax_lectivo,anom_tmax_lectivo,anom_tmax_lectivo_between,-0.213882380856711,0.084936114169952,-2.5181559451701,178.174717037062,0.0126781904172908,FALSE,"",lmerTest-Satterthwaite,37028
+ML2_anom_tmax_lectivo,anom_tmax_lectivo,anom_tmax_lectivo_within,-0.00855595400159949,0.0497972596326974,-0.171815759837145,37.9907939398443,0.864494348709802,FALSE,"",lmerTest-Satterthwaite,37028
+ML2_anom_tmax_lectivo,anom_tmax_lectivo,anom_tmax_lectivo_between,-0.19975033486144,0.086307543217395,-2.31440181721198,183.764000182959,0.0217513988532128,FALSE,"",lmerTest-Satterthwaite,37028
+ML1_cell_id_dias_p90_10_lectivo,dias_p90_10_lectivo,dias_p90_10_lectivo_within,-0.00892882912532074,0.00362043695167097,-2.46622969672203,23665.298080655,0.013661409203502,FALSE,"",lmerTest-Satterthwaite,37028
+ML1_cell_id_dias_p90_10_lectivo,dias_p90_10_lectivo,dias_p90_10_lectivo_between,-0.0359426185037639,0.0238206365904774,-1.50888572466331,153.495503617364,0.133383605877253,FALSE,"",lmerTest-Satterthwaite,37028
+ML1_dias_p90_10_lectivo,dias_p90_10_lectivo,dias_p90_10_lectivo_within,-0.00886078329148343,0.00349901052459161,-2.53236828789408,36348.6317972192,0.0113336649982596,FALSE,"",lmerTest-Satterthwaite,37028
+ML1_dias_p90_10_lectivo,dias_p90_10_lectivo,dias_p90_10_lectivo_between,-0.0542495187500954,0.0225051118346413,-2.41054206478509,157.882599962361,0.0170779125743685,FALSE,"",lmerTest-Satterthwaite,37028
+ML2_dias_p90_10_lectivo,dias_p90_10_lectivo,dias_p90_10_lectivo_within,-0.0362440965696075,0.0131089289084743,-2.76484042461908,28.4488307774305,0.00988696952154965,FALSE,"",lmerTest-Satterthwaite,37028
+ML2_dias_p90_10_lectivo,dias_p90_10_lectivo,dias_p90_10_lectivo_between,-0.0613817963173172,0.0228987353029051,-2.68057582680254,157.075252830666,0.00813398166249625,FALSE,"",lmerTest-Satterthwaite,37028

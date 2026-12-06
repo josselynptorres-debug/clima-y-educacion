@@ -1,22 +1,127 @@
 ---
-title: "introduccion"
+title: "Introducción"
 format: html
 ---
 
-# Introducción
+## Planteamiento del problema
 
-## Contexto de estrés térmico
+La exposición a temperaturas extremas durante el ciclo lectivo es un fenómeno
+amplio en la muestra analizada y no un episodio aislado. Entre los 37.028
+estudiantes de tercero de Bachillerato de los cuatro ciclos considerados, la
+anomalía media de la temperatura máxima fue de 0,18 °C y el número medio de días
+con temperatura máxima superior al percentil 90 local fue de 35,4 días; el 75 %
+de los estudiantes experimentó al menos 53 días sobre ese umbral y el máximo
+observado llegó a 170 días. Esta intensidad convierte al calor en una condición
+cotidiana del calendario escolar, no en una rareza climática. En segundo lugar,
+la exposición es heterogénea entre regímenes y ciclos: en 2021-2022,
+Costa-Galápagos acumuló 56,6 días sobre el percentil 90 frente a 11,4 días en
+Sierra-Amazonía, mientras que en 2024-2025 la brecha fue de 45,5 frente a 30,8
+días. Esa variación permite comparar estudiantes expuestos a condiciones
+distintas dentro del mismo sistema educativo. En tercer lugar, la evidencia
+disponible para Ecuador es limitada: los estudios internacionales miden
+poblaciones, resultados y exposiciones diferentes, y el antecedente
+latinoamericano más cercano corresponde a Colombia
+[@hoffmann2023unequal], sin una estimación ecuatoriana que vincule microdatos
+individuales de una evaluación nacional con series meteorológicas diarias y el
+calendario lectivo de cada régimen. Los tres elementos —exposición intensa,
+heterogeneidad territorial y vacío de evidencia local— justifican el problema
+de investigación.
 
-La exposición a temperaturas elevadas puede afectar la atención y otros procesos cognitivos relevantes para el aprendizaje y el desempeño en evaluaciones. La evidencia experimental y observacional documenta efectos del calor sobre la cognición y los resultados educativos, incluidos puntajes en pruebas de alto impacto [@hancock2003effects; @lan2022cognitive; @park2020heat; @park2022hot]. Estos mecanismos hacen pertinente estudiar el calor como una condición ambiental que podría incidir en el capital humano, aunque la temperatura del aire no equivale por sí sola a una medición directa del estrés térmico individual [@graff2018temperature].
+## Síntesis teórica y factores explicativos
 
-## Brecha de conocimiento
+El problema surge porque el calor puede afectar el aprendizaje mediante al menos
+tres mecanismos complementarios. Desde la psicología ambiental, el estrés
+térmico reduce el desempeño cognitivo y la capacidad de atención, incluso en
+rangos de temperatura que se perciben como cómodos [@hancock2003effects;
+@lan2022cognitive]. Desde la economía de la educación, la temperatura opera
+como un insumo negativo de la función de producción educativa: interrumpe el
+tiempo efectivo de instrucción, deteriora las condiciones del aula y puede
+afectar la asistencia y la concentración [@park2020heat; @park2022hot]. Desde la
+economía del capital humano, la exposición acumulada durante la infancia y la
+adolescencia puede traducirse en menores resultados educativos y, a largo
+plazo, en menores ingresos y productividad [@graff2018temperature;
+@garg2020temperature]. La evidencia de cohortes sobre calor estival y logro
+académico respalda esta relación [@cho2017effects]. En conjunto, la teoría
+sugiere que la exposición térmica debería asociarse negativamente con el
+desempeño, pero la magnitud depende del contexto institucional, de la
+infraestructura escolar y de la forma en que se mide la exposición. Este estudio
+adopta el marco de la función de producción educativa y del capital humano
+porque permite organizar los resultados observados y distinguir entre la
+exposición territorial y las condiciones individuales del estudiante.
 
-Estudios en distintos contextos han encontrado asociaciones entre temperatura y desempeño educativo, y señalan que sus efectos pueden variar entre grupos y condiciones socioeconómicas [@garg2020temperature; @hoffmann2023unequal; @arceo2024extreme]. Sin embargo, esos resultados no determinan por sí mismos la magnitud de la penalización asociada con el calor en los puntajes de la evaluación nacional en Ecuador. Es necesario estimarla con microdatos educativos y medidas climáticas vinculadas al territorio, sin asumir que las magnitudes observadas en otros países se trasladan directamente al contexto ecuatoriano.
+## Pregunta de investigación e hipótesis
 
-## Objetivos
+La pregunta central que guía el trabajo es la siguiente: ¿existe una asociación
+entre la exposición a temperaturas extremas durante el ciclo lectivo y el
+puntaje global de los estudiantes de tercero de Bachillerato en Ecuador? La
+curiosidad que motiva la pregunta es si un factor ambiental cotidiano, como el
+calor, se refleja en una evaluación nacional de alto impacto. Con base en la
+teoría del estrés térmico y en la evidencia internacional, se plantea la
+hipótesis H1: a mayor exposición a temperaturas extremas durante el ciclo
+lectivo, menor será el puntaje global estandarizado del estudiante. La hipótesis
+se contrasta con los dos indicadores de exposición definidos en este trabajo y
+se evalúa si se verifica o se rechaza en la sección de resultados.
 
-El objetivo principal de este estudio es cuantificar la penalización en los puntajes de la prueba nacional asociada con la exposición a calor extremo. Para ello, se propone vincular los microdatos de desempeño estudiantil con registros mensuales de temperatura del aire a dos metros (T2M) de NASA POWER y estimar cómo varían los puntajes según la exposición térmica del lugar correspondiente. Como objetivo complementario, se examinará si la magnitud de esa asociación difiere entre grupos o territorios, de acuerdo con las variables disponibles en los microdatos.
+## Lo que hace la investigación
 
-## Novedad y contribución
+Esta investigación tiene el objetivo de estimar la asociación entre la
+exposición térmica durante el ciclo lectivo y el puntaje global de Ser
+Estudiante en tercero de Bachillerato. Para ello emplea modelos de efectos
+fijos de celda climática y de combinación ciclo-régimen, con controles
+individuales e institucionales y errores estándar agrupados por celda. Usa
+microdatos de Ser Estudiante de INEVAL para cuatro ciclos y series diarias de
+NASA POWER vinculadas a la ubicación de los establecimientos. La exposición se
+resume con la anomalía de la temperatura máxima respecto de una referencia
+histórica local y con el número de días sobre el percentil 90 local, escalado
+por diez días. El análisis compara estimaciones no ponderadas y ponderadas por
+los factores de expansión de INEVAL, distintos regímenes y materias, ventanas
+temporales alternativas y especificaciones de robustez. Las herramientas
+principales son R, los paquetes `fixest`, `data.table` y `knitr`, y el pipeline
+reproducible documentado en el proyecto.
 
-La contribución del estudio consiste en integrar resultados educativos a nivel de estudiante con información climática espacial de NASA POWER para analizar una pregunta concreta de economía de la educación en Ecuador. Esta estrategia permite evaluar la distribución territorial de la penalización y explorar qué grupos podrían estar más expuestos a sus consecuencias. La medida representa exposición ambiental estimada a partir de temperatura del aire; por tanto, no debe interpretarse como una medición individual de estrés térmico ni, por sí sola, como evidencia causal.
+## Síntesis de resultados
+
+Los resultados muestran que la asociación estimada no es robusta. En la
+especificación no ponderada (M4), el coeficiente de la anomalía de temperatura
+máxima es 0,001 (error estándar 0,047; p = 0,977) y el de días sobre el
+percentil 90 es -0,004 (error estándar 0,009; p = 0,647). En la especificación
+ponderada (M5), la anomalía presenta un coeficiente positivo de 0,081 (p =
+0,128) y los días sobre p90 un coeficiente de 0,004 (p = 0,643). Ninguna de las
+estimaciones principales se distingue estadísticamente de cero al 5 %, de modo
+que la dirección negativa planteada por H1 no se sostiene de forma estable.
+Estos hallazgos difieren de la penalización documentada en Estados Unidos
+[@park2020heat] y en Colombia [@hoffmann2023unequal], aunque la comparación debe
+considerar diferencias de medición, composición y contexto: este estudio usa
+exposición territorial en celdas de grilla y fechas institucionales de
+aplicación, no temperatura medida dentro del aula ni la fecha individual del
+examen. La diferencia también puede reflejar la sensibilidad a los ponderadores
+y el número limitado de celdas climáticas disponibles para la inferencia.
+
+## Aporte de la investigación
+
+A diferencia de las investigaciones previas, este trabajo vincula por primera
+vez, en Ecuador, microdatos individuales de Ser Estudiante con series diarias de
+NASA POWER asignadas a los establecimientos y agregadas a las ventanas del
+calendario escolar de los regímenes Costa-Galápagos y Sierra-Amazonía. El aporte
+es específico en tres dimensiones: en los datos, porque armoniza cuatro ciclos de
+una evaluación nacional con información climática diaria; en la medición,
+porque distingue la anomalía estacional local de los días sobre un umbral
+percentil local; y en la reproducibilidad, porque documenta un pipeline que
+permite reconstruir la base, los modelos y las tablas. El trabajo no afirma que
+el calor cause cambios en el aprendizaje; ofrece una estimación contextual y
+auditable de asociaciones condicionales para un sistema educativo del que aún
+no existe evidencia equivalente.
+
+## Estructura de la investigación
+
+Después de esta introducción, el documento se organiza en cinco capítulos. La
+revisión de la literatura presenta los antecedentes teóricos, la evidencia
+empírica y la brecha que motiva el estudio. El capítulo de datos describe las
+variables, los estadísticos descriptivos, la correlación, la colinealidad y la
+prueba de normalidad. La metodología detalla la población, las fuentes, la
+construcción de la exposición, las ecuaciones estimadas y el esquema del
+procedimiento. Los resultados y la discusión presentan las estimaciones
+principales, los contrastes de hipótesis, las tablas y figuras, y su
+interpretación crítica. Finalmente, las conclusiones e implicaciones de política
+responden la pregunta de investigación y discuten las limitaciones y las líneas
+futuras.

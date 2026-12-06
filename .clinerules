@@ -1,0 +1,2 @@
+Para ejecutar archivos de R en este proyecto, ejecuta desde la raiz:
+Rscript ruta/del/archivo.R

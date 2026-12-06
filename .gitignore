@@ -5,3 +5,14 @@
 
 /.quarto/
 **/*.quarto_ipynb
+/_book/
+resultados/modelos_econometricos.rds
+bases/base_maestra_bachillerato.csv
+
+# Microdatos INEVAL y bases individuales: conservar localmente, no versionar.
+bases/SEST*.csv
+bases/base_maestra_bachillerato.rds
+ineval_serestudiante2024_2025_2025diciembre.csv
+base_ce_corregida.rds
+datos/raw/base_ce.rds
+resultados/sensibilidad_geografica_issue2.rds

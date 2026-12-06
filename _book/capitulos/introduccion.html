@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>1&nbsp; introduccion – clima y educacion</title>
+<title>1&nbsp; Introducción – Temperatura extrema y desempeño educativo en el Bachillerato ecuatoriano: microdatos de Ser Estudiante y NASA POWER, 2021-2025</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -26,7 +26,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
@@ -36,18 +55,19 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../references.html" rel="next">
+<link href="../capitulos/revision_literatura.html" rel="next">
 <link href="../index.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-631496449bf32ff9b0bb69a6bfd9195d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8575377b15774f46c10fa1d7752ca172.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -62,36 +82,36 @@ ul.task-list li input[type="checkbox"] {
   ],
   "show-item-context": false,
   "language": {
-    "search-no-results-text": "No results",
-    "search-matching-documents-text": "matching documents",
-    "search-copy-link-title": "Copy link to search",
-    "search-hide-matches-text": "Hide additional matches",
-    "search-more-match-text": "more match in this document",
-    "search-more-matches-text": "more matches in this document",
-    "search-clear-button-title": "Clear",
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
     "search-text-placeholder": "",
-    "search-detached-cancel-button-title": "Cancel",
-    "search-submit-button-title": "Submit",
-    "search-label": "Search"
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
   }
 }</script>
 
 
 </head>
 
-<body class="nav-sidebar floating quarto-light">
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Saltar al contenido principal</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav">
+  <nav class="quarto-secondary-nav" aria-label="Barra de herramientas">
     <div class="container-fluid d-flex">
-      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../capitulos/introduccion.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">introduccion</span></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <nav class="quarto-page-breadcrumbs" aria-label="Hilo de Ariadna"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../capitulos/introduccion.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introducción</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
-      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
       </button>
     </div>
@@ -100,15 +120,15 @@ ul.task-list li input[type="checkbox"] {
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Sitio web">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="../">clima y educacion</a> 
+      <a href="../">Temperatura extrema y desempeño educativo en el Bachillerato ecuatoriano: microdatos de Ser Estudiante y NASA POWER, 2021-2025</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
         <div class="sidebar-search">
-        <div id="quarto-search" class="" title="Search"></div>
+        <div id="quarto-search" class="" title="Buscar"></div>
         </div>
         </div>
     <div class="sidebar-menu-container"> 
@@ -116,19 +136,49 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Preface</span></a>
+ <span class="menu-text">Tema, resumen y abstract</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../capitulos/introduccion.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">introduccion</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introducción</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/revision_literatura.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Revisión de la literatura</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/datos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Datos</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/metodologia_y_datos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Metodología y datos</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/resultados.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Resultados y discusión</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/discusion_conclusiones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Conclusiones e implicaciones de política</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../references.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">References</span></a>
+ <span class="menu-text">Referencias</span></a>
   </div>
 </li>
     </ul>
@@ -137,20 +187,26 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
-    <h2 id="toc-title">Table of contents</h2>
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
    
   <ul>
-  <li><a href="#mi-primer-proyecto" id="toc-mi-primer-proyecto" class="nav-link active" data-scroll-target="#mi-primer-proyecto"><span class="header-section-number">1.1</span> Mi primer proyecto</a></li>
+  <li><a href="#planteamiento-del-problema" id="toc-planteamiento-del-problema" class="nav-link active" data-scroll-target="#planteamiento-del-problema"><span class="header-section-number">1.1</span> Planteamiento del problema</a></li>
+  <li><a href="#síntesis-teórica-y-factores-explicativos" id="toc-síntesis-teórica-y-factores-explicativos" class="nav-link" data-scroll-target="#síntesis-teórica-y-factores-explicativos"><span class="header-section-number">1.2</span> Síntesis teórica y factores explicativos</a></li>
+  <li><a href="#pregunta-de-investigación-e-hipótesis" id="toc-pregunta-de-investigación-e-hipótesis" class="nav-link" data-scroll-target="#pregunta-de-investigación-e-hipótesis"><span class="header-section-number">1.3</span> Pregunta de investigación e hipótesis</a></li>
+  <li><a href="#lo-que-hace-la-investigación" id="toc-lo-que-hace-la-investigación" class="nav-link" data-scroll-target="#lo-que-hace-la-investigación"><span class="header-section-number">1.4</span> Lo que hace la investigación</a></li>
+  <li><a href="#síntesis-de-resultados" id="toc-síntesis-de-resultados" class="nav-link" data-scroll-target="#síntesis-de-resultados"><span class="header-section-number">1.5</span> Síntesis de resultados</a></li>
+  <li><a href="#aporte-de-la-investigación" id="toc-aporte-de-la-investigación" class="nav-link" data-scroll-target="#aporte-de-la-investigación"><span class="header-section-number">1.6</span> Aporte de la investigación</a></li>
+  <li><a href="#estructura-de-la-investigación" id="toc-estructura-de-la-investigación" class="nav-link" data-scroll-target="#estructura-de-la-investigación"><span class="header-section-number">1.7</span> Estructura de la investigación</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">introduccion</span></h1>
+<h1 class="title"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introducción</span></h1>
 </div>
 
 
@@ -167,10 +223,61 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="mi-primer-proyecto" class="level2" data-number="1.1">
-<h2 data-number="1.1" class="anchored" data-anchor-id="mi-primer-proyecto"><span class="header-section-number">1.1</span> Mi primer proyecto</h2>
+<section id="planteamiento-del-problema" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="planteamiento-del-problema"><span class="header-section-number">1.1</span> Planteamiento del problema</h2>
+<p>La exposición a temperaturas extremas durante el ciclo lectivo es un fenómeno amplio en la muestra analizada y no un episodio aislado. Entre los 37.028 estudiantes de tercero de Bachillerato de los cuatro ciclos considerados, la anomalía media de la temperatura máxima fue de 0,18 °C y el número medio de días con temperatura máxima superior al percentil 90 local fue de 35,4 días; el 75 % de los estudiantes experimentó al menos 53 días sobre ese umbral y el máximo observado llegó a 170 días. Esta intensidad convierte al calor en una condición cotidiana del calendario escolar, no en una rareza climática. En segundo lugar, la exposición es heterogénea entre regímenes y ciclos: en 2021-2022, Costa-Galápagos acumuló 56,6 días sobre el percentil 90 frente a 11,4 días en Sierra-Amazonía, mientras que en 2024-2025 la brecha fue de 45,5 frente a 30,8 días. Esa variación permite comparar estudiantes expuestos a condiciones distintas dentro del mismo sistema educativo. En tercer lugar, la evidencia disponible para Ecuador es limitada: los estudios internacionales miden poblaciones, resultados y exposiciones diferentes, y el antecedente latinoamericano más cercano corresponde a Colombia <span class="citation" data-cites="hoffmann2023unequal">(<a href="../references.html#ref-hoffmann2023unequal" role="doc-biblioref">Hoffmann et&nbsp;al. 2023</a>)</span>, sin una estimación ecuatoriana que vincule microdatos individuales de una evaluación nacional con series meteorológicas diarias y el calendario lectivo de cada régimen. Los tres elementos —exposición intensa, heterogeneidad territorial y vacío de evidencia local— justifican el problema de investigación.</p>
+</section>
+<section id="síntesis-teórica-y-factores-explicativos" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="síntesis-teórica-y-factores-explicativos"><span class="header-section-number">1.2</span> Síntesis teórica y factores explicativos</h2>
+<p>El problema surge porque el calor puede afectar el aprendizaje mediante al menos tres mecanismos complementarios. Desde la psicología ambiental, el estrés térmico reduce el desempeño cognitivo y la capacidad de atención, incluso en rangos de temperatura que se perciben como cómodos <span class="citation" data-cites="hancock2003effects lan2022cognitive">(<a href="../references.html#ref-hancock2003effects" role="doc-biblioref">Hancock y Vasmatzidis 2003</a>; <a href="../references.html#ref-lan2022cognitive" role="doc-biblioref">Lan et&nbsp;al. 2022</a>)</span>. Desde la economía de la educación, la temperatura opera como un insumo negativo de la función de producción educativa: interrumpe el tiempo efectivo de instrucción, deteriora las condiciones del aula y puede afectar la asistencia y la concentración <span class="citation" data-cites="park2020heat park2022hot">(<a href="../references.html#ref-park2020heat" role="doc-biblioref">Park et&nbsp;al. 2020</a>; <a href="../references.html#ref-park2022hot" role="doc-biblioref">Park 2022</a>)</span>. Desde la economía del capital humano, la exposición acumulada durante la infancia y la adolescencia puede traducirse en menores resultados educativos y, a largo plazo, en menores ingresos y productividad <span class="citation" data-cites="graff2018temperature garg2020temperature">(<a href="../references.html#ref-graff2018temperature" role="doc-biblioref">Graff Zivin et&nbsp;al. 2018</a>; <a href="../references.html#ref-garg2020temperature" role="doc-biblioref">Garg et&nbsp;al. 2020</a>)</span>. La evidencia de cohortes sobre calor estival y logro académico respalda esta relación <span class="citation" data-cites="cho2017effects">(<a href="../references.html#ref-cho2017effects" role="doc-biblioref">Cho 2017</a>)</span>. En conjunto, la teoría sugiere que la exposición térmica debería asociarse negativamente con el desempeño, pero la magnitud depende del contexto institucional, de la infraestructura escolar y de la forma en que se mide la exposición. Este estudio adopta el marco de la función de producción educativa y del capital humano porque permite organizar los resultados observados y distinguir entre la exposición territorial y las condiciones individuales del estudiante.</p>
+</section>
+<section id="pregunta-de-investigación-e-hipótesis" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="pregunta-de-investigación-e-hipótesis"><span class="header-section-number">1.3</span> Pregunta de investigación e hipótesis</h2>
+<p>La pregunta central que guía el trabajo es la siguiente: ¿existe una asociación entre la exposición a temperaturas extremas durante el ciclo lectivo y el puntaje global de los estudiantes de tercero de Bachillerato en Ecuador? La curiosidad que motiva la pregunta es si un factor ambiental cotidiano, como el calor, se refleja en una evaluación nacional de alto impacto. Con base en la teoría del estrés térmico y en la evidencia internacional, se plantea la hipótesis H1: a mayor exposición a temperaturas extremas durante el ciclo lectivo, menor será el puntaje global estandarizado del estudiante. La hipótesis se contrasta con los dos indicadores de exposición definidos en este trabajo y se evalúa si se verifica o se rechaza en la sección de resultados.</p>
+</section>
+<section id="lo-que-hace-la-investigación" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="lo-que-hace-la-investigación"><span class="header-section-number">1.4</span> Lo que hace la investigación</h2>
+<p>Esta investigación tiene el objetivo de estimar la asociación entre la exposición térmica durante el ciclo lectivo y el puntaje global de Ser Estudiante en tercero de Bachillerato. Para ello emplea modelos de efectos fijos de celda climática y de combinación ciclo-régimen, con controles individuales e institucionales y errores estándar agrupados por celda. Usa microdatos de Ser Estudiante de INEVAL para cuatro ciclos y series diarias de NASA POWER vinculadas a la ubicación de los establecimientos. La exposición se resume con la anomalía de la temperatura máxima respecto de una referencia histórica local y con el número de días sobre el percentil 90 local, escalado por diez días. El análisis compara estimaciones no ponderadas y ponderadas por los factores de expansión de INEVAL, distintos regímenes y materias, ventanas temporales alternativas y especificaciones de robustez. Las herramientas principales son R, los paquetes <code>fixest</code>, <code>data.table</code> y <code>knitr</code>, y el pipeline reproducible documentado en el proyecto.</p>
+</section>
+<section id="síntesis-de-resultados" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="síntesis-de-resultados"><span class="header-section-number">1.5</span> Síntesis de resultados</h2>
+<p>Los resultados muestran que la asociación estimada no es robusta. En la especificación no ponderada (M4), el coeficiente de la anomalía de temperatura máxima es 0,001 (error estándar 0,047; p = 0,977) y el de días sobre el percentil 90 es -0,004 (error estándar 0,009; p = 0,647). En la especificación ponderada (M5), la anomalía presenta un coeficiente positivo de 0,081 (p = 0,128) y los días sobre p90 un coeficiente de 0,004 (p = 0,643). Ninguna de las estimaciones principales se distingue estadísticamente de cero al 5 %, de modo que la dirección negativa planteada por H1 no se sostiene de forma estable. Estos hallazgos difieren de la penalización documentada en Estados Unidos <span class="citation" data-cites="park2020heat">(<a href="../references.html#ref-park2020heat" role="doc-biblioref">Park et&nbsp;al. 2020</a>)</span> y en Colombia <span class="citation" data-cites="hoffmann2023unequal">(<a href="../references.html#ref-hoffmann2023unequal" role="doc-biblioref">Hoffmann et&nbsp;al. 2023</a>)</span>, aunque la comparación debe considerar diferencias de medición, composición y contexto: este estudio usa exposición territorial en celdas de grilla y fechas institucionales de aplicación, no temperatura medida dentro del aula ni la fecha individual del examen. La diferencia también puede reflejar la sensibilidad a los ponderadores y el número limitado de celdas climáticas disponibles para la inferencia.</p>
+</section>
+<section id="aporte-de-la-investigación" class="level2" data-number="1.6">
+<h2 data-number="1.6" class="anchored" data-anchor-id="aporte-de-la-investigación"><span class="header-section-number">1.6</span> Aporte de la investigación</h2>
+<p>A diferencia de las investigaciones previas, este trabajo vincula por primera vez, en Ecuador, microdatos individuales de Ser Estudiante con series diarias de NASA POWER asignadas a los establecimientos y agregadas a las ventanas del calendario escolar de los regímenes Costa-Galápagos y Sierra-Amazonía. El aporte es específico en tres dimensiones: en los datos, porque armoniza cuatro ciclos de una evaluación nacional con información climática diaria; en la medición, porque distingue la anomalía estacional local de los días sobre un umbral percentil local; y en la reproducibilidad, porque documenta un pipeline que permite reconstruir la base, los modelos y las tablas. El trabajo no afirma que el calor cause cambios en el aprendizaje; ofrece una estimación contextual y auditable de asociaciones condicionales para un sistema educativo del que aún no existe evidencia equivalente.</p>
+</section>
+<section id="estructura-de-la-investigación" class="level2" data-number="1.7">
+<h2 data-number="1.7" class="anchored" data-anchor-id="estructura-de-la-investigación"><span class="header-section-number">1.7</span> Estructura de la investigación</h2>
+<p>Después de esta introducción, el documento se organiza en cinco capítulos. La revisión de la literatura presenta los antecedentes teóricos, la evidencia empírica y la brecha que motiva el estudio. El capítulo de datos describe las variables, los estadísticos descriptivos, la correlación, la colinealidad y la prueba de normalidad. La metodología detalla la población, las fuentes, la construcción de la exposición, las ecuaciones estimadas y el esquema del procedimiento. Los resultados y la discusión presentan las estimaciones principales, los contrastes de hipótesis, las tablas y figuras, y su interpretación crítica. Finalmente, las conclusiones e implicaciones de política responden la pregunta de investigación y discuten las limitaciones y las líneas futuras.</p>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-cho2017effects" class="csl-entry" role="listitem">
+Cho, Hyunkuk. 2017. <span>«The effects of summer heat on academic achievement: A cohort analysis»</span>. <em>Journal of Environmental Economics and Management</em> 83 (C): 185-96. <a href="https://doi.org/10.1016/j.jeem.2017.03.005">https://doi.org/10.1016/j.jeem.2017.03.005</a>.
+</div>
+<div id="ref-garg2020temperature" class="csl-entry" role="listitem">
+Garg, Teevrat, Maulik Jagnani, y Vis Taraz. 2020. <span>«Temperature and human capital in India»</span>. <em>Journal of the Association of Environmental and Resource Economists</em> 7 (6): 1113-50. <a href="https://doi.org/10.1086/710066">https://doi.org/10.1086/710066</a>.
+</div>
+<div id="ref-graff2018temperature" class="csl-entry" role="listitem">
+Graff Zivin, Joshua, Solomon M. Hsiang, y Matthew Neidell. 2018. <span>«Temperature and human capital in the short and long run»</span>. <em>Journal of the Association of Environmental and Resource Economists</em> 5 (1): 77-105. <a href="https://doi.org/10.1086/694177">https://doi.org/10.1086/694177</a>.
+</div>
+<div id="ref-hancock2003effects" class="csl-entry" role="listitem">
+Hancock, P. A., y I. Vasmatzidis. 2003. <span>«Effects of heat stress on cognitive performance: The current state of knowledge»</span>. <em>International Journal of Hyperthermia</em> 19 (3): 355-72. <a href="https://doi.org/10.1080/0265673021000054630">https://doi.org/10.1080/0265673021000054630</a>.
+</div>
+<div id="ref-hoffmann2023unequal" class="csl-entry" role="listitem">
+Hoffmann, Bridget, Xiomara Pulido, y Diego A. Vera-Cossio. 2023. <em>The unequal effect of temperature on test scores: Evidence from Colombia</em>. Report. Inter-American Development Bank. <a href="https://doi.org/10.18235/0004832">https://doi.org/10.18235/0004832</a>.
+</div>
+<div id="ref-lan2022cognitive" class="csl-entry" role="listitem">
+Lan, L., J. Tang, P. Wargocki, D. P. Wyon, y Z. Lian. 2022. <span>«Cognitive performance was reduced by higher air temperature even when thermal comfort was maintained over the 24–28°C range»</span>. <em>Indoor Air</em> 32 (1): e12916. <a href="https://doi.org/10.1111/ina.12916">https://doi.org/10.1111/ina.12916</a>.
+</div>
+<div id="ref-park2022hot" class="csl-entry" role="listitem">
+Park, R. Jisung. 2022. <span>«Hot temperature and high-stakes performance»</span>. <em>Journal of Human Resources</em> 57 (2): 400-434. <a href="https://doi.org/10.3368/jhr.57.2.0618-9535r3">https://doi.org/10.3368/jhr.57.2.0618-9535r3</a>.
+</div>
+<div id="ref-park2020heat" class="csl-entry" role="listitem">
+Park, R. Jisung, Joshua Goodman, Michael Hurwitz, y Jonathan Smith. 2020. <span>«Heat and learning»</span>. <em>American Economic Journal: Economic Policy</em> 12 (2): 306-39. <a href="https://doi.org/10.1257/pol.20180612">https://doi.org/10.1257/pol.20180612</a>.
+</div>
+</div>
 </section>
 
 </main> <!-- /main -->
@@ -199,12 +306,12 @@ ul.task-list li input[type="checkbox"] {
       // flash "checked"
       button.classList.add('code-copy-button-checked');
       var currentTitle = button.getAttribute("title");
-      button.setAttribute("title", "Copied!");
+      button.setAttribute("title", "Copiado");
       let tooltip;
       if (window.bootstrap) {
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
-        button.setAttribute("data-bs-title", "Copied!");
+        button.setAttribute("data-bs-title", "Copiado");
         tooltip = new bootstrap.Tooltip(button, 
           { trigger: "manual", 
             customClass: "code-copy-button-tooltip",
@@ -252,7 +359,8 @@ ul.task-list li input[type="checkbox"] {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -261,8 +369,69 @@ ul.task-list li input[type="checkbox"] {
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -276,6 +445,7 @@ ul.task-list li input[type="checkbox"] {
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -438,44 +608,54 @@ ul.task-list li input[type="checkbox"] {
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -574,15 +754,18 @@ ul.task-list li input[type="checkbox"] {
     }
   });
   </script>
-<nav class="page-navigation">
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Código desplazable","output":"Salida desplazable"};
+  </script>
+<nav class="page-navigation" aria-label="Página">
   <div class="nav-page nav-page-previous">
-      <a href="../index.html" class="pagination-link" aria-label="Preface">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Preface</span>
+      <a href="../index.html" class="pagination-link" aria-label="Tema, resumen y abstract">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Tema, resumen y abstract</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../references.html" class="pagination-link" aria-label="References">
-        <span class="nav-page-text">References</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../capitulos/revision_literatura.html" class="pagination-link" aria-label="Revisión de la literatura">
+        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Revisión de la literatura</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

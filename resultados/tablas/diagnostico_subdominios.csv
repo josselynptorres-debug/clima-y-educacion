@@ -1,0 +1,12 @@
+variable,etiqueta,ciclos_evaluados,ciclos_cobertura_completa,validos_total,faltantes_total,pct_validos_total,factor_expansion,ponderador_positivo_total,diagnostico_curricular,decision_analitica
+"ibio","Biología",4,4,37028,0,100,"No disponible",NA,"Puntaje registrado en la base armonizada.","Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada."
+"icn","Ciencias Naturales",4,0,0,37028,0,"fex_icn",5409,"Puntaje agregado no reportado en 3.º de Bachillerato; Ciencias Naturales se presenta desagregada en Física, Química y Biología.","No estimar: ausencia estructural del puntaje agregado."
+"ied","Educación para la Ciudadanía",4,4,37028,0,100,"No disponible",NA,"Puntaje registrado en la base armonizada.","Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada."
+"ies","Estudios Sociales",4,0,0,37028,0,"fex_ies",5409,"Puntaje agregado no reportado en 3.º de Bachillerato; Estudios Sociales se presenta desagregado en Historia, Filosofía y Educación para la Ciudadanía.","No estimar: ausencia estructural del puntaje agregado."
+"ifil","Filosofía",4,4,37028,0,100,"No disponible",NA,"Puntaje registrado en la base armonizada.","Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada."
+"ifis","Física",4,4,37028,0,100,"No disponible",NA,"Puntaje registrado en la base armonizada.","Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada."
+"ihis","Historia",4,4,37028,0,100,"No disponible",NA,"Puntaje registrado en la base armonizada.","Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada."
+"ilyl","Lengua y Literatura",4,4,37028,0,100,"fex_ilyl",37028,"Puntaje registrado en la base armonizada.","Resultado principal; factor de expansión específico disponible."
+"imat","Matemáticas",4,4,37028,0,100,"fex_imat",37028,"Puntaje registrado en la base armonizada.","Resultado principal; factor de expansión específico disponible."
+"inev","Puntaje global",4,4,37028,0,100,"fex_inev",37028,"Puntaje registrado en la base armonizada.","Resultado principal; factor de expansión específico disponible."
+"iqui","Química",4,4,37028,0,100,"No disponible",NA,"Puntaje registrado en la base armonizada.","Resultado secundario exploratorio estimado sin ponderar; no hay factor de expansión específico en la base armonizada."

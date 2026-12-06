@@ -1,20 +1,87 @@
 ---
-title: "revision_literatura"
+title: "Revisión de la literatura"
 format: html
 ---
 
-### 1. El Estrés Térmico y su Impacto Fisiológico en el Aprendizaje
+## Antecedentes teóricos
 
-La comprensión del impacto climático en la educación requiere analizar la respuesta biológica del ser humano ante temperaturas adversas. En este sentido, la fundamentación teórica se sostiene en la Teoría del Estrés Térmico, la cual postula que la exposición prolongada al calor extremo obliga al organismo a priorizar y desviar recursos metabólicos y cardiovasculares hacia la termorregulación, mermando el flujo sanguíneo cerebral [@hancock2003effects]. Este agotamiento fisiológico impacta directamente las funciones ejecutivas, la memoria y la capacidad de cálculo [@hancock2003effects; @lan2022thermal].
+### Identificación de la teoría y criterio de selección
 
-Asimismo, @gao2014impact vinculan esta alteración biológica con la Teoría de la Carga Cognitiva de Sweller (1988), demostrando que la memoria de trabajo posee una capacidad limitada que se satura rápidamente ante estímulos ambientales incómodos. De hecho, los daños en el procesamiento neurológico y en la atención pueden ocurrir de forma "silenciosa" e imperceptible, penalizando a los estudiantes incluso en rangos térmicos moderados (24–28°C) [@lan2022cognitive]. Como advierten @bae2022effect, la sudoración y la falta de ventilación en aulas reales generan un disconfort corporal que desvía drásticamente el foco de atención del material académico.
+La literatura sobre temperatura y aprendizaje se organiza aquí en tres cuerpos
+teóricos: el estrés térmico y el desempeño cognitivo, la función de producción
+educativa y el capital humano. El primer cuerpo explica el mecanismo
+psicológico y fisiológico inmediato; el segundo sitúa la temperatura como un
+insumo del proceso escolar; el tercero conecta la exposición temprana con
+resultados de largo plazo. Este estudio utiliza la función de producción
+educativa complementada con el enfoque de estrés térmico porque permite separar
+la exposición territorial de las características individuales e institucionales
+y porque se adapta a datos observacionales de una evaluación nacional. No se
+adopta una teoría de capital humano en sentido estricto, ya que el diseño no
+observa trayectorias laborales ni ingresos futuros.
 
-En este contexto, la carencia de infraestructura escolar, particularmente de aire acondicionado, no es solo una limitante técnica, sino un multiplicador de la desigualdad regional que invisibiliza el daño cognitivo [@wargocki2019relationships; @zheng2021impacts]. En economías en desarrollo, estas variaciones térmicas actúan como un multiplicador de la pobreza educativa, castigando severamente a estudiantes en zonas sin recursos [@garg2020temperature].
+## Evidencia empírica
 
-### 2. Evidencia Empírica y Potencialidades Metodológicas
+### Mecanismos cognitivos y experimentales
 
-La literatura reciente ha avanzado en la cuantificación de este fenómeno mediante modelos causales avanzados. @graff2018temperature validaron empíricamente el uso de modelos econométricos de Diferencias en Diferencias (DiD) para cruzar registros geográficos de clima con bases educativas, aislando la variación espacial y demostrando un impacto negativo directo del clima en el desempeño. Este enfoque comparativo resulta altamente pertinente para evaluar las asimetrías térmicas territoriales, como lo demostraron @hoffmann2023unequal en su análisis sobre los efectos desiguales de la temperatura en las pruebas estandarizadas de Colombia, sentando un precedente directo para estudios en la región andina.
+La revisión de Hancock y Vasmatzidis sintetiza la investigación sobre estrés
+térmico y desempeño cognitivo [@hancock2003effects]. En condiciones
+experimentales específicas, Lan et al. reportan una reducción del desempeño
+cognitivo cuando aumentaba la temperatura del aire, incluso dentro del rango de
+confort térmico que estudiaron [@lan2022cognitive]. Estos resultados ayudan a
+motivar mecanismos posibles, pero no miden directamente puntajes escolares ni
+identifican el efecto de la temperatura sobre una evaluación nacional.
 
-La robustez de estos modelos recae en una estructuración precisa de las variables. Autores como @park2020heat y @ma2023impact justifican la necesidad de medir no solo el clima durante la evaluación, sino contabilizar los "días con temperaturas extremas en el mes previo al examen". Este enfoque captura el efecto acumulativo que interrumpe la formación del capital humano. Adicionalmente, el registro del clima exacto del "día del examen" permite identificar sesgos de medición que devalúan artificialmente la calificación por el choque térmico inmediato [@chen2020effects; @park2022hot].
+### Resultados escolares y pruebas de alto impacto
 
-Finalmente, para garantizar la validez econométrica, es mandatorio controlar el modelo considerando características del entorno del estudiante, como el nivel de ingresos familiares y la clasificación urbana o rural de la zona [@cho2017effects]. De igual manera, se ha evidenciado que la resiliencia cognitiva frente a la carga térmica varía según el dominio del conocimiento, siendo las áreas de matemáticas usualmente más vulnerables que las de lenguaje, lo que justifica la segmentación de la variable dependiente [@porrassalazar2018association].
+En el ámbito escolar, Park et al. relacionan días escolares calurosos con
+resultados de pruebas y reportan que el aire acondicionado puede mitigar ese
+patrón [@park2020heat]. Park también estudia temperatura y desempeño en pruebas
+de alto impacto [@park2022hot]. Para resultados académicos, Cho analiza calor
+estival y logro mediante un análisis de cohortes [@cho2017effects]. Estos
+trabajos comparten la pregunta por el rendimiento, pero difieren en la medición
+de la exposición, en la población y en el grado de control institucional.
+
+### Capital humano y contextos en desarrollo
+
+La evidencia de temperatura y capital humano incluye estudios en otros
+contextos, como el análisis de India de Garg et al. [@garg2020temperature] y el
+trabajo de Graff Zivin et al. sobre efectos en el corto y largo plazo
+[@graff2018temperature]. En conjunto, estos trabajos confirman que la pregunta
+tiene antecedentes internacionales, pero difieren en resultados, poblaciones y
+medición de exposición. La comparación entre países debe considerar la
+institucionalidad educativa, la infraestructura de las escuelas y la capacidad
+de adaptación.
+
+### Evidencia latinoamericana
+
+La referencia latinoamericana incluida aquí estudia la relación desigual entre
+temperatura y puntajes de pruebas en Colombia [@hoffmann2023unequal]. En el
+conjunto de fuentes revisado no se encuentra una estimación equivalente para
+Ecuador que vincule microdatos individuales de una evaluación nacional con
+series meteorológicas diarias y el calendario lectivo de cada régimen. Este
+vacío se formula de manera acotada al corpus revisado: no constituye una
+afirmación de que no existan otros estudios sobre clima y educación en la
+región.
+
+## Brecha en la literatura
+
+La brecha que aborda este trabajo es contextual y de medición. Contextual,
+porque la evidencia latinoamericana se concentra en otros países y no permite
+trasladar magnitudes al sistema ecuatoriano. De medición, porque los estudios
+disponibles usan temperaturas locales, promedios mensuales o registros de
+estaciones, mientras que este trabajo construye indicadores diarios asignados a
+la celda climática del establecimiento y agregados a las ventanas del calendario
+lectivo de dos regímenes. La literatura tampoco resuelve completamente la
+diferencia entre exposición territorial y temperatura dentro del aula, que es
+una limitación compartida por los diseños observacionales con datos
+administrativos.
+
+## Nota de completitud de la revisión
+
+El corpus actual del proyecto contiene nueve referencias verificables. El
+estándar de la asignatura solicita al menos 25 estudios recientes de revistas
+Q1/Q2, contrastados por criterios como nivel de desarrollo, resultado medido o
+tipo de exposición. Esta sección debe ampliarse con nuevas fuentes antes de la
+entrega final; la estructura y el criterio de organización ya quedan definidos
+en las subsecciones anteriores. Mientras no se incorporen esas fuentes, la
+brecha se interpreta de forma acotada al corpus efectivamente revisado.

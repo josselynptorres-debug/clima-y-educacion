@@ -1,0 +1,17 @@
+model_id,exposicion,regimen,N,n_celdas,n_ciclos,sd_exposicion,celdas_evaluadas,celdas_con_variacion
+"A_anom_tmax_M4","anom_tmax_lectivo","Costa-Galapagos",17020,40,4,0.667306989877559,40,37
+"A_anom_tmax_M4","anom_tmax_lectivo","Sierra-Amazonia",20008,32,4,0.466632438330862,32,28
+"A_anom_tmax_M5_ponderado","anom_tmax_lectivo","Costa-Galapagos",17020,40,4,0.667306989877559,40,37
+"A_anom_tmax_M5_ponderado","anom_tmax_lectivo","Sierra-Amazonia",20008,32,4,0.466632438330862,32,28
+"A_dias_p90_M4","dias_p90_10_lectivo","Costa-Galapagos",17020,40,4,2.5538114358119,40,37
+"A_dias_p90_M4","dias_p90_10_lectivo","Sierra-Amazonia",20008,32,4,1.94090076139467,32,28
+"A_dias_p90_M5_ponderado","dias_p90_10_lectivo","Costa-Galapagos",17020,40,4,2.5538114358119,40,37
+"A_dias_p90_M5_ponderado","dias_p90_10_lectivo","Sierra-Amazonia",20008,32,4,1.94090076139467,32,28
+"A_sens_anom_tmax_pre2021_M4","anom_tmax_pre2021_lectivo","Costa-Galapagos",17020,40,4,0.689485667892066,40,37
+"A_sens_anom_tmax_pre2021_M4","anom_tmax_pre2021_lectivo","Sierra-Amazonia",20008,32,4,0.499150256326723,32,28
+"A_sens_anom_tmax_pre2021_M5_ponderado","anom_tmax_pre2021_lectivo","Costa-Galapagos",17020,40,4,0.689485667892066,40,37
+"A_sens_anom_tmax_pre2021_M5_ponderado","anom_tmax_pre2021_lectivo","Sierra-Amazonia",20008,32,4,0.499150256326723,32,28
+"A_sens_dias_p90_pre2021_M4","dias_p90_pre2021_10_lectivo","Costa-Galapagos",17020,40,4,2.71792996406566,40,37
+"A_sens_dias_p90_pre2021_M4","dias_p90_pre2021_10_lectivo","Sierra-Amazonia",20008,32,4,2.00296057161076,32,28
+"A_sens_dias_p90_pre2021_M5_ponderado","dias_p90_pre2021_10_lectivo","Costa-Galapagos",17020,40,4,2.71792996406566,40,37
+"A_sens_dias_p90_pre2021_M5_ponderado","dias_p90_pre2021_10_lectivo","Sierra-Amazonia",20008,32,4,2.00296057161076,32,28

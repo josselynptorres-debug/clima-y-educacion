@@ -1,24 +1,36 @@
 project:
   type: book
+  output-dir: _book
+  execute-dir: project
+  resources:
+    - resultados/figuras/*.png
+    - resultados/tablas/*.csv
 
 book:
-  title: "clima y educacion"
+  title: "Temperatura extrema y desempeño educativo en el Bachillerato ecuatoriano: microdatos de Ser Estudiante y NASA POWER, 2021-2025"
   author: "Josselyn Torres, Leydi Jiménez"
-  date: "23/10/2026"
+  date: "2026"
   chapters:
     - index.qmd
     - capitulos/introduccion.qmd
+    - capitulos/revision_literatura.qmd
+    - capitulos/datos.qmd
+    - capitulos/metodologia_y_datos.qmd
+    - capitulos/resultados.qmd
+    - capitulos/discusion_conclusiones.qmd
     - references.qmd
 
 bibliography: references.bib
+lang: es
 
 format:
   html:
-    theme:
-      - cosmo
-      - brand
-  pdf:
-    documentclass: scrreprt
+    theme: cosmo
+    toc: true
+    number-sections: true
 
-editor: visual
+execute:
+  echo: false
+  message: false
+  warning: false
 

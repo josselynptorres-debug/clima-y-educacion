@@ -1,0 +1,3 @@
+term,estimate,std.error,statistic,df_clusters,p.value,N,n_clusters,bootstrap_repeticiones,bootstrap,seed,model_id
+"anom_tmax_lectivo",0.00135192692721997,0.0434033320735966,0.0311479986128158,24,0.9738,37028,25,9999,"wild cluster restricted-t, Rademacher",2026,"E_R6_cluster_dpa_prov_anom_tmax"
+"dias_p90_10_lectivo",-0.00417974206376532,0.00832928819348888,-0.501812635926402,24,0.6341,37028,25,9999,"wild cluster restricted-t, Rademacher",2026,"E_R6_cluster_dpa_prov_dias_p90"

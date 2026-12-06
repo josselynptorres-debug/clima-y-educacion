@@ -1,0 +1,631 @@
+---
+title: "Metodología y datos"
+---
+
+```{r setup, include=FALSE}
+archivo_resumen <- file.path("resultados", "resumen_manuscrito.rds")
+if (!file.exists(archivo_resumen)) {
+  stop(
+    "No se encontró el resumen del manuscrito. Ejecute ",
+    "scripts/05_resultados_manuscrito.R.",
+    call. = FALSE
+  )
+}
+resumen_manuscrito <- readRDS(archivo_resumen)
+metadatos <- resumen_manuscrito$metadatos
+muestra_regimen <- as.data.frame(resumen_manuscrito$muestra_ciclo_regimen)
+muestra_ciclo <- aggregate(N ~ ciclo, muestra_regimen, sum)
+disponibilidad <- as.data.frame(resumen_manuscrito$disponibilidad_puntajes)
+diagnostico_puntajes <- as.data.frame(
+  resumen_manuscrito$diagnostico_subdominios
+)
+n_ciencias <- disponibilidad$n_observado[disponibilidad$variable == "icn"]
+n_sociales <- disponibilidad$n_observado[disponibilidad$variable == "ies"]
+formatear_recuento <- function(x) {
+  format(x, big.mark = ".", decimal.mark = ",", scientific = FALSE)
+}
+muestra_por_ciclo_texto <- paste(
+  paste0(muestra_ciclo$ciclo, ": ", formatear_recuento(muestra_ciclo$N)),
+  collapse = "; "
+)
+puntajes_especificos <- c("ifis", "iqui", "ibio", "ihis", "ifil", "ied")
+validos_especificos <- diagnostico_puntajes$validos_total[
+  match(puntajes_especificos, diagnostico_puntajes$variable)
+]
+if (anyNA(validos_especificos)) {
+  stop("Faltan diagnósticos de cobertura para puntajes específicos.")
+}
+inferencia_wild_meta <- as.data.frame(
+  resumen_manuscrito$inferencia_wildcluster_provincia
+)
+repeticiones_wild <- unique(inferencia_wild_meta$bootstrap_repeticiones)
+gl_wild <- unique(inferencia_wild_meta$df_clusters)
+if (length(repeticiones_wild) != 1L || length(gl_wild) != 1L) {
+  stop("Los metadatos de wild cluster no son consistentes.")
+}
+```
+
+## Objetivo y alcance
+
+El objetivo de la metodología es estimar la asociación entre la exposición a
+temperaturas extremas durante el ciclo lectivo y el puntaje global de los
+estudiantes de tercero de Bachillerato. El qué de la investigación es esa
+asociación condicional; el cómo combina microdatos de Ser Estudiante, series
+diarias de NASA POWER, efectos fijos de celda y ciclo-régimen, controles
+individuales e institucionales y errores agrupados por celda. El para qué es
+generar evidencia contextual que oriente decisiones de infraestructura escolar,
+adaptación climática y priorización territorial, sin atribuir al calor un
+efecto causal que el diseño observacional no permite identificar. El alcance se
+limita a los cuatro ciclos disponibles, a los dos regímenes del Bachillerato y
+a la exposición climática de la celda del establecimiento.
+
+## Diseño y población de estudio
+
+El análisis utiliza microdatos de la evaluación Ser Estudiante para
+`r metadatos$n_ciclos` ciclos lectivos
+(`r paste(metadatos$ciclos, collapse = ", ")`) y se concentra en estudiantes
+de tercero de Bachillerato. La unidad de observación de los modelos es el
+estudiante; la base maestra actual contiene
+`r format(metadatos$n_observaciones, big.mark = ".", decimal.mark = ",", scientific = FALSE)`
+observaciones. La base se construye a partir de las bases y diccionarios de
+INEVAL, y armoniza variables entre ciclos antes de estimar los modelos.
+
+## Fuente, acceso y protección de datos
+
+La fuente institucional consultada es la [Base de datos de resultados Ser
+Estudiante de INEVAL](https://evaluaciones.evaluacion.gob.ec/BI/ser-estudiante-2/),
+consultada el 1 de diciembre de 2026. El portal presenta bases por periodo,
+descargas de microdatos, metadatos y diccionarios. Los cuatro archivos de
+entrada son `SEST22_Micro_24795_20240220_CSV.csv`,
+`SEST23_Micro_39339_20231214_CSV.csv`,
+`SEST24_Micro_50545_20241216_CSV.csv` y
+`SEST25_micro_50578_20251215_CSV.csv`; sus diccionarios son
+`SEST22_diccionariomicro_20221215_DIC.xlsx`,
+`SEST23_diccionariomicro_150_20231214_DIC.xlsx`,
+`SEST24_diccionariomicro_228_20241216_DIC.xlsx` y
+`SEST25_diccionariomicro_20260410_DIC.xlsx`.
+
+La página oficial consultada no especifica una licencia de redistribución y el
+repositorio no contiene una autorización individual para volver a publicar
+estos archivos. En consecuencia, la disponibilidad de descarga no se asume
+como autorización para divulgar microdatos; las condiciones de acceso deben
+confirmarse con INEVAL antes de compartirlos.
+
+Los cuatro diccionarios definen `codigo` como “Código de identificación del
+sustentante (Código único, salvaguarda la identidad del sustentante)”. Aunque
+no es un nombre ni un número de identidad, es un identificador único y
+enlazable; por prudencia se trata como dato seudónimo, no como dato anónimo.
+Como no es requerido por los modelos, se elimina de la base derivada. Esta
+decisión aplica minimización de datos; la base individual restante sigue
+requiriendo acceso restringido porque puntajes, escuela, ubicación y
+características del estudiante podrían facilitar identificación indirecta.
+
+El proyecto conserva los microdatos y la base individual localmente y los
+excluye del seguimiento de Git. Para difusión se deben usar resultados
+agregados y revisar posibles celdas pequeñas. Estas medidas se alinean con los
+principios de finalidad, minimización, confidencialidad y seguridad de la Ley
+Orgánica de Protección de Datos Personales (LOPDP; Registro Oficial 459,
+26 de mayo de 2021; [texto oficial en gob.ec](https://www.gob.ec/regulaciones/ley-organica-proteccion-datos-personales)).
+Esta descripción no sustituye la verificación de la base legal, las
+condiciones de acceso ni una revisión jurídica.
+
+## Trazabilidad de la muestra analítica
+
+El script toma `grado == "3"` de los cuatro ciclos y conserva las filas con
+`estado_eval == "2"` (Evaluado) y `inev` finito, después de convertir los
+códigos especiales de puntaje a faltantes. La ejecución del paso 03 del 6 de
+diciembre de 2026 registra 40.259 filas iniciales, 1.009 registros sin estado evaluado válido y
+2.222 evaluados con `inev` faltante o no válido, para 37.028 finales; estos
+conteos provienen de `bases/reporte_base_maestra.txt` y de la base maestra
+regenerada en esa ejecución. El resumen de manuscrito cargado desde
+`resultados/resumen_manuscrito.rds` informa
+`r formatear_recuento(metadatos$n_observaciones)` observaciones: `r muestra_por_ciclo_texto`.
+Los registros disponibles documentan que 03 se ejecutó el 6 de diciembre y que las salidas de 04 y 05 se regeneraron ese día en secuencia. La fecha del archivo de script 03 (4 de diciembre) es distinta de la fecha de su ejecución registrada; el manifiesto separa ambas.
+
+Los 10.818 registros mencionados en el [Issue #2](https://github.com/josselynptorres-debug/clima-y-educacion/issues/2)
+corresponden a una selección anterior de un solo ciclo (2024-2025). La
+selección anterior exigía además régimen conocido y puntajes válidos de
+`inev` y `imat`, ambos no mayores que 1.000; aplicada al archivo de ese ciclo
+produce 10.818 filas. La base vigente incorpora cuatro ciclos y no exige
+puntaje válido de Matemáticas para incluir una observación. Por ello, 10.818 y
+`r formatear_recuento(metadatos$n_observaciones)` no son denominadores
+directamente comparables.
+
+## Ubicación de los establecimientos
+
+Las coordenadas cartográficas de los establecimientos se convierten de
+EPSG:3857 a longitud y latitud. Se vinculan los códigos AMIE y las divisiones
+político-administrativas. Una ubicación directa se obtiene de la coordenada
+del establecimiento asociado a su AMIE. Si falta, se calcula la mediana de
+longitud y latitud de todos los establecimientos que comparten la misma
+parroquia, luego el cantón y finalmente la provincia. Estas referencias son
+**medianas de coordenadas de establecimientos**, no centroides geométricos de
+polígonos oficiales.
+
+Cada referencia se asigna al nodo central de una malla NASA POWER de 0,5° de
+latitud por 0,625° de longitud. Las distancias se calculan con Haversine entre
+la referencia escolar o administrativa y el nodo asignado, expresadas en
+kilómetros. Las proporciones por nivel de ubicación se reportan para
+estudiantes y establecimientos, por ciclo y en total.
+
+La sensibilidad geográfica del Issue #2 compara la celda del establecimiento con
+una asignación cantonal y con IDW-4. La asignación cantonal usa la mediana de las
+coordenadas de los establecimientos de cada cantón, no un centroide oficial, y
+la asigna al nodo NASA POWER disponible más cercano; la distancia media es 21,0
+km, 91,1% de los estudiantes conserva la celda base y se usan 60 celdas
+alternativas. El cantón 2302 se completó con el respaldo del catálogo/base.
+Estas aproximaciones no miden la temperatura dentro del aula y se interpretan
+como análisis de sensibilidad, no como una asignación espacial exacta.
+
+```{r precision-espacial, echo=FALSE}
+precision_espacial <- read.csv(
+  file.path("bases", "tabla_precision_espacial.csv"),
+  check.names = FALSE
+)
+knitr::kable(
+  precision_espacial,
+  caption = "Precisión de la ubicación por ciclo y nivel administrativo",
+  col.names = c("Ámbito", "Nivel", "Estudiantes", "% estudiantes",
+                "Establecimientos", "% establecimientos")
+)
+
+distancias_nasa <- read.csv(
+  file.path("bases", "tabla_distancias_nasa_km.csv"),
+  check.names = FALSE
+)
+knitr::kable(
+  distancias_nasa[, c("ambito", "nivel_geo", "mediana_km", "iiq_km", "maximo_km")],
+  digits = 2,
+  caption = "Distancia a la celda NASA POWER asignada (km)",
+  col.names = c("Ámbito", "Nivel", "Mediana", "IQR", "Máximo")
+)
+```
+
+**Nota metodológica uniforme:** las tablas describen ubicaciones asignadas
+en una grilla NASA POWER y distancias en kilómetros. No contienen
+ponderadores, efectos fijos ni inferencia; los denominadores son estudiantes
+o establecimientos con clasificación geográfica disponible.
+
+**Nota metodológica uniforme:** tablas de precisión espacial sin estimación
+econométrica ni ponderadores; las unidades son estudiantes, establecimientos,
+porcentajes y kilómetros. La dependencia geográfica se refiere a
+`r metadatos$n_celdas` celdas, `r metadatos$n_cantones` cantones y
+`r metadatos$n_provincias` grupos territoriales (`r metadatos$n_provincias - 1L`
+provincias y el código 90, Zona No Delimitada).
+
+## Información climática y exposiciones
+
+Las fechas oficiales o aproximadas de aplicación se mantienen en
+`data/fechas_aplicacion_sest.csv`. El encabezado, los archivos INEVAL
+inspeccionados y sus diccionarios no contienen una columna auxiliar de fecha
+por estudiante; por ello se usa la fecha de aplicación agregada por ciclo y
+régimen.
+
+```{r fechas-aplicacion, echo=FALSE}
+fechas_aplicacion <- read.csv(
+  file.path("data", "fechas_aplicacion_sest.csv"),
+  check.names = FALSE
+)
+knitr::kable(
+  fechas_aplicacion,
+  caption = "Fechas oficiales y aproximadas de aplicación de Ser Estudiante",
+  col.names = c("Ciclo", "Régimen", "Inicio", "Fin", "Estatus", "Fuente")
+)
+```
+
+**Nota metodológica uniforme:** fechas institucionales agregadas por ciclo y
+régimen; no representan la fecha individual de aplicación ni participan como
+ponderadores, resultados ni efectos fijos.
+
+Las fechas agregadas describen la ventana institucional, no el día en que
+rindió la evaluación cada estudiante. Para Sierra-Amazonía 2023-2024, el
+cronograma de planificación señala del 1 al 17 de mayo de 2024, mientras que
+la rendición de cuentas de INEVAL informa un cierre que se extendió hasta el
+18 de junio; se adopta esta última fecha como cierre institucional documentado.
+Para Sierra-Amazonía 2024-2025, la planificación llegaba al 22 de mayo de
+2025, pero una extensión oficial llevó el cierre al 30 de mayo; se usa el 30
+de mayo. Los microdatos no permiten identificar qué fecha corresponde a cada
+alumno. Estas discrepancias y la decisión de corte quedan registradas en la
+columna `fuente` de `data/fechas_aplicacion_sest.csv`.
+
+La ventana lectiva principal comienza en mayo para Costa-Galápagos y en
+septiembre para Sierra-Amazonía, y termina en la fecha exacta de fin de
+aplicación inclusive. Así, el último mes se trunca por día y no se incluyen
+días posteriores a la evaluación. Las ventanas de sensibilidad de cierre se
+mantienen hasta esa fecha; además se calculan intervalos de 30 y 90 días
+inmediatamente anteriores a `fecha_inicio`. Para 2021-2022 se conserva una
+fecha aproximada nacional, sin desglose por régimen. La sensibilidad para ese
+ciclo excluye 2021-2022; no se desplaza el fin de exposición porque hacerlo
+30 días hacia adelante incluiría clima posterior a la aplicación.
+
+`bases/02_descarga_clima_nasa.R` obtiene datos diarios de NASA POWER para el
+periodo `r metadatos$fecha_clima_inicio` a `r metadatos$fecha_clima_fin`:
+temperatura máxima, media y mínima a dos metros, precipitación corregida y
+humedad relativa. El script conserva una caché por celda para permitir
+reanudar descargas.
+
+`bases/03_preparacion_base_maestra.R` parte de esa serie diaria y construye
+`r length(metadatos$ventanas)` ventanas por ciclo y régimen
+(`r paste(metadatos$ventanas, collapse = ", ")`). Para Costa-Galápagos, la
+ventana lectiva va de mayo a febrero; para Sierra-Amazonía, de septiembre a
+junio. En Costa-Galápagos, las ventanas de cierre de tres y dos meses abarcan
+de diciembre a febrero y de enero a febrero; en Sierra-Amazonía, de abril a
+junio y de mayo a junio. El placebo cubre de marzo a agosto para el primer
+régimen y de julio a diciembre para el segundo, pero su inicio se desplaza al
+día posterior al cierre de evaluación cuando el inicio estacional natural cae
+antes de ese cierre. Por tanto, el placebo nunca incorpora días anteriores o
+iguales a la evaluación, y no se recorta con la fecha final de evaluación.
+Para Costa-Galápagos 2021–2022, por ejemplo, va del 18 de junio al 31 de
+agosto de 2022; para Sierra-Amazonía 2021–2022 va del 1 de julio al 31 de
+diciembre. Las fechas exactas, incluidos los años bisiestos, se determinan
+con el ciclo lectivo y se calculan en el script.
+
+Las ventanas previas de 30 y 90 días terminan el día anterior al inicio
+institucional de aplicación. La fecha aproximada de 2021–2022 se marca en los
+metadatos y no se interpreta como una fecha individual. Antes de agregar las
+mediciones, el pipeline verifica para cada celda, ciclo y ventana la cobertura
+diaria de temperatura, precipitación y humedad: se exige al menos 80% de los
+días esperados y un mínimo de 30 días, limitado a la duración de ventanas más
+cortas. Si no se alcanza el umbral, la preparación se detiene con el contexto
+de la ventana incompleta.
+
+La referencia histórica usa los días de `r metadatos$fecha_clima_inicio` a
+`r metadatos$fecha_clima_fin` en los meses correspondientes a cada ventana y
+celda climática. La anomalía lectiva es la media de la temperatura máxima
+diaria durante la ventana menos la media histórica local de esos meses. El
+segundo indicador cuenta los días en que la temperatura máxima diaria supera
+el percentil 90 local calculado para la celda, régimen y meses de la ventana;
+se divide el conteo por diez, de modo que su coeficiente representa una
+diferencia por diez días adicionales sobre ese umbral. La base también calcula
+indicadores de temperatura media y mínima, percentiles alternativos, umbrales
+absolutos, precipitación y humedad.
+
+Por tanto, la resolución temporal de la medición de origen es diaria; los
+indicadores se agregan después a ventanas del calendario escolar y no se
+construyen a partir de registros mensuales. La línea histórica incluye los
+mismos años que parte del periodo analizado, por lo que funciona como referencia
+climatológica local, no como una línea base exclusivamente anterior a la
+exposición. Esta característica requiere análisis de sensibilidad antes de
+atribuir una interpretación causal.
+
+## Resultados educativos y controles
+
+Los resultados principales son puntajes estandarizados dentro de cada ciclo
+para el puntaje global, Matemáticas y Lengua y Literatura. Los controles
+individuales e institucionales incluyen sexo, edad, área urbana o rural y
+sostenimiento. Los modelos ponderados utilizan los factores de expansión
+INEVAL correspondientes a esos resultados principales.
+
+En la extracción actual hay `r n_ciencias` puntajes observados agregados de
+Ciencias Naturales (`icn`) y `r n_sociales` de Estudios Sociales (`ies`). La
+base sí conserva resultados específicos de Física, Química, Biología, Historia,
+Filosofía y Educación para la Ciudadanía; estos se tratan como resultados
+secundarios exploratorios.
+
+## Especificación econométrica
+
+La especificación preferida incluye efectos fijos de celda climática y de
+combinación ciclo-régimen, controles individuales e institucionales, y
+precipitación y humedad de la ventana analizada. Los errores estándar se
+agrupan por celda climática. Se comparan estimaciones ponderadas y no
+ponderadas, regímenes, materias, ventanas, bins de exposición, interacciones y
+especificaciones de robustez. El detalle de las fórmulas y diagnósticos se
+encuentra en `scripts/04_modelos_econometricos.R`.
+
+La especificación se apoya en la tradición de modelos de efectos fijos para
+datos observacionales [@wooldridge2010econometric] y en la función de producción
+educativa aplicada al clima [@park2020heat; @hoffmann2023unequal]. Para el
+estudiante $i$ en la celda climática $c$ y la combinación ciclo-régimen $rt$, el
+modelo base es
+
+$$
+Y_{ict} = \alpha + \beta E_{ct} + \mathbf{X}_{ict}'\gamma + \mathbf{Z}_{ct}'\delta + \mu_c + \lambda_{rt} + \varepsilon_{ict},
+$$
+
+donde $Y_{ict}$ es el puntaje global estandarizado dentro del ciclo, $E_{ct}$ es
+la exposición de la celda (anomalía de temperatura máxima o días sobre el
+percentil 90 escalados por diez), $\mathbf{X}_{ict}$ reúne sexo, edad, edad al
+cuadrado y área, $\mathbf{Z}_{ct}$ incluye precipitación, precipitación al
+cuadrado y humedad relativa, $\mu_c$ son efectos fijos de celda, $\lambda_{rt}$
+son efectos fijos de ciclo-régimen y $\varepsilon_{ict}$ es el error agrupado por
+celda. El parámetro de interés es $\beta$, que describe una asociación
+condicional y no un efecto causal. La versión ponderada M5 minimiza la misma
+proyección con pesos $w_i$ iguales al factor de expansión `fex_inev`:
+
+$$
+\hat{\beta}_{M5} = \arg\min_{\alpha,\beta,\gamma,\delta,\mu,\lambda}
+\sum_i w_i \left(Y_{ict} - \alpha - \beta E_{ct} - \mathbf{X}_{ict}'\gamma - \mathbf{Z}_{ct}'\delta - \mu_c - \lambda_{rt}\right)^2.
+$$
+
+La ecuación de efectos fijos con errores agrupados sigue la práctica
+econométrica estándar [@wooldridge2010econometric], y la inferencia con
+pocos clústeres se apoya en el bootstrap wild cluster restricted-t
+[@cameron2008bootstrap]. Aplicaciones cercanas al problema son el estudio de
+calor y aprendizaje en escuelas de Estados Unidos [@park2020heat], el análisis
+de temperatura y puntajes en Colombia [@hoffmann2023unequal] y el estudio de
+cohortes sobre calor estival [@cho2017effects].
+
+La secuencia principal mantiene el resultado y la exposición comparables:
+M1 incluye efectos fijos de ciclo-régimen; M2 añade efectos fijos de provincia
+y controles individuales; M3 sustituye provincia por efectos fijos de celda
+climática; M4 conserva los efectos fijos de M3 y agrega controles climáticos
+de precipitación y humedad; M5 conserva la especificación M4 y pondera por
+`fex_inev`. M1–M3 permiten ver cuánto cambia la asociación al controlar
+composición y ubicación; M4 es la especificación ajustada no ponderada y M5
+expresa sensibilidad a los factores de expansión. Ninguna se selecciona por
+significancia estadística. El diseño no tiene asignación aleatoria ni una
+fuente exógena de exposición; por eso esta secuencia no debe presentarse como
+identificación causal.
+
+En los modelos principales, M4 utiliza como resultado el puntaje global
+estandarizado dentro del ciclo y controla por sexo, edad y su cuadrado, área,
+sostenimiento, precipitación media y su cuadrado, y humedad relativa. Incluye
+efectos fijos de celda y de combinación ciclo-régimen. Formalmente, M4 es la
+proyección lineal condicional no ponderada que minimiza la suma de residuos
+cuadráticos en la muestra analítica observada; su estimando describe la
+asociación condicional para esos estudiantes, no para una población expandida.
+
+M5 conserva la misma muestra, outcome, controles y efectos fijos, pero estima
+la proyección lineal ponderada por el factor de expansión `fex_inev` de INEVAL.
+Equivale a minimizar la suma de residuos cuadráticos ponderada. Si los factores
+representan correctamente el diseño muestral y la población cubierta, M5
+aproxima la asociación condicional en la población representada por ese diseño.
+No elimina sesgo por variables omitidas ni identifica un efecto causal; su
+interpretación poblacional depende de la validez de los pesos y de la cobertura
+de la encuesta.
+
+M4 y M5 se presentan lado a lado como especificaciones de referencia, no como
+modelos rivales entre los que se elige por significancia estadística. Sus
+diferencias pueden surgir porque los pesos cambian la contribución relativa de
+estudiantes con distintas probabilidades de selección, composición, resultados
+o exposiciones. Se comparan magnitud, dirección e intervalos de confianza; un
+cambio de valor p no constituye por sí solo evidencia para preferir una
+especificación.
+
+Los efectos fijos y los controles reducen algunas fuentes de confusión, pero
+no convierten por sí solos las asociaciones estimadas en efectos causales. La
+interpretación debe considerar la resolución espacial del producto climático,
+la cobertura desigual de los resultados por materia y el número de celdas
+independientes para la inferencia agrupada.
+
+La dependencia principal se agrupa por celda climática, con
+`r metadatos$n_celdas` celdas únicas NASA POWER observadas en la muestra. Como
+niveles administrativos adicionales, la base contiene
+`r metadatos$n_cantones` cantones y `r metadatos$n_provincias` grupos
+territoriales (`r metadatos$n_provincias - 1L` provincias y el código 90, Zona
+No Delimitada). El informe principal usa
+clústeres por celda; las especificaciones de robustez reestiman la inferencia
+por cantón y provincia. Como la matriz de exposición climática se deriva de
+una malla gruesa y los estudiantes se agrupan por áreas administrativas, el
+agrupamiento por celdas no elimina toda correlación espacial; los clústeres
+alternativos permiten evaluar esa sensibilidad sin confundir número de
+observaciones individuales con número efectivo de grupos independientes.
+El modelo nacional utiliza los mismos `r metadatos$n_celdas` clústeres para M4 y M5; cantón y
+provincia son alternativas de agrupamiento, no unidades que se suman a las
+celdas ni observaciones adicionales.
+
+La identificación estadística depende de cuánta exposición queda tras
+absorber efectos fijos, no solo de que existan estudiantes en ambos regímenes.
+Por eso se reportan desviaciones estándar originales y residuales, diagnósticos
+por régimen, ciclo, celda y provincia, proporción de celdas con variación
+residual entre ciclos y términos eliminados por colinealidad. La exposición
+se comparte dentro de celdas y ciclos; con
+`r metadatos$n_ciclos` ciclos lectivos y fechas
+institucionales que no identifican el día individual de cada examen, estos
+diagnósticos describen estimabilidad algebraica, pero no establecen
+exogeneidad ni suficiencia de identificación causal.
+
+La revisión de encabezados y diccionarios públicos de SEST22–SEST25 identifica
+factores de expansión (`fex_*`), pero no variables explícitas de estrato,
+unidad primaria de muestreo (UPM/PSU) o conglomerado. En consecuencia, los
+microdatos disponibles no permiten reconstruir un `svydesign` ni calcular
+errores estándar basados en el diseño muestral completo. M5 usa los factores
+publicados para ponderar la estimación puntual; la inferencia reportada sigue
+la agrupación espacial descrita arriba y no debe interpretarse como inferencia
+de encuesta.
+
+Como sensibilidad al número limitado de grupos, se implementa para M4 un
+wild cluster restricted-t agrupado por los `r metadatos$n_provincias`
+grupos territoriales (`r metadatos$n_provincias - 1L` provincias y el código
+90, Zona No Delimitada), con pesos Rademacher, hipótesis nula impuesta y
+`r formatear_recuento(repeticiones_wild)` repeticiones
+[@cameron2008bootstrap]. El estadístico se studentiza con una varianza
+agrupada por provincia y usa `r gl_wild` grados de libertad como referencia de
+pequeña muestra; la exposición y el resultado se residualizan respecto a los controles
+y efectos fijos antes del bootstrap. Una comprobación FWL exige que la
+estimación puntual reproduzca el coeficiente M4. El valor p bootstrap se
+presenta junto a la inferencia agrupada por celda, sin sustituir el estimando
+ni convertir el diseño observacional en causal.
+`r metadatos$n_provincias` grupos territoriales siguen siendo un número
+modesto de clústeres y los resultados se interpretan con
+cautela.
+
+## Especificación TWFE y sensibilidades de inferencia
+
+M4 y M5 no son regresiones MCO ingenuas. Son proyecciones lineales con efectos
+fijos de alta dimensión (HDFE) y dos dimensiones de efectos fijos (TWFE): celda
+climática y combinación ciclo-régimen. La exposición térmica varía
+continuamente entre celda y ciclo-régimen, mientras los controles incluyen
+precipitación media y su término cuadrático, humedad relativa, sexo, edad y su
+cuadrado, área y sostenimiento. M5 mantiene la misma estructura y pondera por
+`fex_inev`. Algebraicamente, esta estructura es TWFE/HDFE y puede escribirse
+como un diseño lineal de diferencias en diferencias con intensidad de
+tratamiento continua, como los que motivan aplicaciones de clima y educación
+[@graff2018temperature; @park2020heat; @park2022hot; @cho2017effects;
+@hoffmann2023unequal]. La lectura como DiD continuo requiere que la variación
+residual de exposición satisfaga supuestos de tendencias paralelas
+condicionales y ausencia de shocks territoriales correlacionados con la
+exposición; esas condiciones no quedan demostradas por los efectos fijos. Por
+ello M4/M5 se interpretan aquí como asociaciones condicionales y no como
+efectos causales identificados.
+
+El diagnóstico clásico de Breusch–Pagan se calcula con los residuos M4 antes de
+agrupar errores. Para la anomalía Tmax se obtuvo LM = 1.079,3 (81 gl,
+`p = 3,01 × 10⁻¹⁷⁴`); para días sobre p90, LM = 1.081,7 (81 gl,
+`p = 9,79 × 10⁻¹⁷⁵`). El rechazo de homocedasticidad documenta
+heterocedasticidad, pero no prueba dependencia intraclúster. La agrupación por
+celda responde a la exposición compartida y a la dependencia potencial entre
+estudiantes de una celda; el wild cluster bootstrap aborda la inferencia con
+pocos grupos territoriales [@cameron2008bootstrap].
+
+Como sensibilidad territorial, se sustituyen los efectos fijos de celda por
+efectos fijos cantonales `dpa_cant`, conservando ciclo-régimen, controles y la
+muestra de 37.028 estudiantes. Se reportan M4 y M5 con errores agrupados por
+celda o cantón y se comparan sus coeficientes con la especificación base. Esta
+estimación evalúa sensibilidad a la unidad territorial; no cambia la
+interpretación observacional.
+
+## Modelo multinivel jerárquico y descomposición Mundlak
+
+Como análisis complementario, se estima una jerarquía de tres niveles:
+estudiante, cantón anidado en provincia y provincia. M0 contiene solo el
+intercepto y los interceptos aleatorios provincial y cantonal; sus componentes
+de varianza permiten calcular ICC provincial, cantonal y territorial
+acumulado. En ML1 cada exposición se descompone en media cantonal
+(`_between`) y desviación del estudiante respecto de esa media (`_within`).
+Ambos términos se incluyen con los controles M4 y efectos fijos ciclo-régimen,
+siguiendo la descomposición within–between de Mundlak
+[@mundlak1978pooling; @bell2019fixedrandom].
+
+ML2 conserva los efectos fijos y controles de ML1, pero permite que la
+pendiente de `_within` varíe entre provincias. Los modelos se estiman por
+máxima verosimilitud (`REML = FALSE`) y se comparan con una razón de
+verosimilitud; el contraste se interpreta con cautela porque la hipótesis de
+varianza de pendiente nula está en la frontera del espacio paramétrico. Los
+coeficientes fijos se estiman con `lme4` [@bates2015lme4]; los p-valores de
+ML1 y ML2 usan grados de libertad Satterthwaite de `lmerTest`
+[@kuznetsova2017lmerTest]. Las desviaciones por unidad provincial de ML2 son efectos
+aleatorios condicionales contraídos hacia la media, no estimaciones
+independientes por provincia.
+
+```{r auditoria-diseno-muestral, echo=FALSE}
+auditoria_diseno <- as.data.frame(
+  resumen_manuscrito$auditoria_diseno_muestral
+)
+knitr::kable(
+  auditoria_diseno[
+    ,
+    c(
+      "ciclo", "variables_diseno_microdatos", "ponderadores_publicados",
+      "variables_diseno_diccionario"
+    )
+  ],
+  col.names = c(
+    "Microdato", "Estrato/UPM/PSU/conglomerado en encabezado",
+    "Factores de expansión", "Diseño descrito en diccionario"
+  ),
+  caption = "Variables de diseño muestral publicadas por ciclo"
+)
+```
+
+**Nota metodológica uniforme:** auditoría de metadatos de diseño y factores
+de expansión en SEST22–SEST25; no existen estratos, UPM/PSU ni conglomerados
+explícitos. La unidad de análisis sigue siendo el estudiante y no se aplica
+una inferencia basada en `svydesign`.
+
+## Esquema metodológico y herramientas computacionales
+
+El procedimiento completo se resume en el siguiente esquema, desde las fuentes
+hasta la discusión. Los colores distinguen insumos, procesos y productos.
+
+```{mermaid}
+flowchart TD
+  A["Microdatos Ser Estudiante<br/>INEVAL 2021-2025"] --> C["Base maestra<br/>37.028 estudiantes"]
+  B["NASA POWER<br/>series diarias por celda"] --> C
+  C --> D["Indicadores de exposición<br/>anomalía Tmax y días p90"]
+  D --> E["Modelos M1-M5<br/>FE celda y ciclo-régimen"]
+  E --> F["Resultados y robustez<br/>wild cluster, ventanas"]
+  F --> G["Discusión y conclusiones"]
+  classDef datos fill:#D1E5F0,stroke:#2166AC,color:#08306B;
+  classDef proceso fill:#FDDBC7,stroke:#B2182B,color:#67000D;
+  classDef resultado fill:#D9F0D3,stroke:#1B7837,color:#00441B;
+  class A,B datos;
+  class C,D,E proceso;
+  class F,G resultado;
+```
+
+Las estimaciones se implementaron en R [@r_core_team2026] con los paquetes
+`fixest` [@berge2026fixest], `data.table` [@barrett2026datatable] y `knitr`
+[@xie2026knitr]. Los datos climáticos provienen de NASA POWER [@nasa_power] y
+los microdatos de INEVAL [@ineval]. La documentación de versiones y rutas de
+ejecución se mantiene en el repositorio del proyecto.
+
+## Cobertura de puntajes por asignatura
+
+```{r cobertura-subdominios, echo=FALSE}
+cobertura_subdominios <- read.csv(
+  file.path("resultados", "tablas", "cobertura_subdominios.csv"),
+  check.names = FALSE
+)
+columnas_cobertura <- c(
+  "ciclo", "variable", "etiqueta", "validos", "faltantes",
+  "pct_validos", "factor_expansion", "ponderador_positivo"
+)
+knitr::kable(
+  cobertura_subdominios[, columnas_cobertura],
+  caption = "Valores válidos, faltantes y ponderadores por puntaje y ciclo",
+  col.names = c(
+    "Ciclo", "Código", "Puntaje", "Válidos", "NA",
+    "Válidos (%)", "Factor de expansión", "Pesos positivos"
+  )
+)
+```
+
+**Nota metodológica uniforme:** conteos por estudiante y ciclo sobre
+`r formatear_recuento(metadatos$n_observaciones)` observaciones nacionales;
+`inev`, `imat` e `ilyl` usan factores INEVAL
+correspondientes, mientras que los subdominios específicos no tienen
+ponderadores publicados. La tabla no estima asociaciones ni aplica clústeres.
+
+```{r diagnostico-curricular, echo=FALSE}
+knitr::kable(
+  diagnostico_puntajes[
+    ,
+    c(
+      "variable", "etiqueta", "validos_total", "faltantes_total",
+      "ciclos_cobertura_completa", "factor_expansion",
+      "diagnostico_curricular", "decision_analitica"
+    )
+  ],
+  col.names = c(
+    "Código", "Puntaje", "Válidos", "NA",
+    "Ciclos completos", "Ponderador", "Diagnóstico curricular",
+    "Decisión analítica"
+  ),
+  caption = "Diagnóstico curricular y decisión de inclusión por puntaje"
+)
+```
+
+**Nota metodológica uniforme:** cobertura total por puntaje y ciclo,
+expresada en número y porcentaje de valores válidos. Ninguna fila constituye
+una estimación econométrica; no hay efectos fijos ni errores agrupados.
+
+`icn` e `ies` tienen cero valores válidos y tantos faltantes como estudiantes
+en cada ciclo: no es pérdida aleatoria de registros. En 3.º de Bachillerato,
+Ciencias Naturales se reporta desagregada en Física (`ifis`), Química (`iqui`)
+y Biología (`ibio`); Estudios Sociales se desagrega en Historia (`ihis`),
+Filosofía (`ifil`) y Educación para la Ciudadanía (`ied`). Por ello, no se
+estiman los agregados `icn` e `ies`.
+
+Los seis puntajes específicos registran entre
+`r formatear_recuento(min(validos_especificos))` y
+`r formatear_recuento(max(validos_especificos))` observaciones válidas por
+puntaje en total, según el resumen de manuscrito disponible; la tabla
+anterior muestra su cobertura por ciclo. Se estiman como resultados secundarios exploratorios sin ponderar. La base
+armonizada no contiene factores de expansión específicos para esos seis
+resultados; no se les atribuye un estimando
+poblacional M5. La cobertura completa permite estimarlos, pero no demuestra por
+sí sola comparabilidad psicométrica entre ciclos. Se interpretan con cautela y
+como una familia exploratoria, no como resultados confirmatorios independientes.
+
+El análisis principal se restringe formalmente a `inev`, `imat` e `ilyl`: son
+los puntajes globales/áreas principales disponibles en todos los ciclos y
+cuentan con factores de expansión específicos (`fex_inev`, `fex_imat` y
+`fex_ilyl`). Esta decisión mantiene comparabilidad del estimando principal y
+permite presentar M4 y M5 para los tres resultados.
+
+
+ML1 y ML2 son análisis exploratorios y no sustituyen M4/M5 agrupados por `cell_id` con Wild Cluster Bootstrap; sus valores p no son evidencia confirmatoria independiente.
+
+
+ANOVA, Welch y Kruskal-Wallis calculados a nivel de estudiante son diagnosticos descriptivos; sus valores p no constituyen inferencia confirmatoria independiente del agrupamiento territorial. ML1/ML2 son exploratorios y no sustituyen M4/M5 agrupados por `cell_id` con Wild Cluster Bootstrap; sus valores p tampoco constituyen evidencia confirmatoria independiente.

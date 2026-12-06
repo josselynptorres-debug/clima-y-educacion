@@ -1,0 +1,5 @@
+term,estimate,std.error,statistic,p.value,model_id,bloque,escenario,N,r2_within,n_clusters,peso
+"anom_tmax_lectivo",0.000435970383531921,0.0475764232887284,0.00916358047527312,0.992717579256825,"E_R9_sin_zona_no_delimitada_anom_tmax_M4","E","R9 excluye código 90 anom_tmax M4",36895,0.11999163672059,64,"sin ponderar"
+"anom_tmax_lectivo",0.0779763130428735,0.0521110636940171,1.49634852016705,0.139556069923819,"E_R9_sin_zona_no_delimitada_anom_tmax_M5_ponderado","E","R9 excluye código 90 anom_tmax M5_ponderado",36895,0.121041457734031,64,"fex_inev"
+"dias_p90_10_lectivo",-0.00436531460560104,0.00917364686437432,-0.475853787500111,0.63582454419874,"E_R9_sin_zona_no_delimitada_dias_p90_M4","E","R9 excluye código 90 dias_p90 M4",36895,0.120027599576001,64,"sin ponderar"
+"dias_p90_10_lectivo",0.0031944663897341,0.00823193859557386,0.388057606679878,0.699281578137614,"E_R9_sin_zona_no_delimitada_dias_p90_M5_ponderado","E","R9 excluye código 90 dias_p90 M5_ponderado",36895,0.120689723851349,64,"fex_inev"

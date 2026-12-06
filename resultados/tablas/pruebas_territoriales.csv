@@ -1,0 +1,7 @@
+bloque,prueba,estadistico,df1,df2,p.value_log10,n,n_grupos,p.value
+24 provincias + codigo 90 (Zona No Delimitada),ANOVA de una via,111.484610989708,24,37003,-534.373105958181,37028,25,<2.2e-16
+24 provincias + codigo 90 (Zona No Delimitada),Welch-ANOVA,123.488019349944,24,4479.88109740316,-469.075057806668,37028,25,<2.2e-16
+24 provincias + codigo 90 (Zona No Delimitada),Kruskal-Wallis,3028.1291590983,24,,-630.166294818907,37028,25,<2.2e-16
+Canton (160 grupos),ANOVA de una via,40.5392525190287,159,36868,-1135.95384159345,37028,160,<2.2e-16
+Canton (160 grupos),Welch-ANOVA,60.1293153927419,159,2945.56677215249,-800.388348547186,37028,160,<2.2e-16
+Canton (160 grupos),Kruskal-Wallis,6036.06586094004,159,,-1153.54741125221,37028,160,<2.2e-16

@@ -1,0 +1,47 @@
+REPORTE DE DESCARGA NASA POWER
+Fecha de ejecución: 2026-12-06 18:57:16 UTC
+Rango solicitado: 2015-01-01 a 2025-12-31 (diario)
+API: NASA POWER Daily, comunidad AG, tiempo LST
+Paquete nasapower: 4.3.0
+Parámetros y unidades: T2M_MAX/T2M/T2M_MIN (°C); PRECTOTCORR (mm/día); RH2M (%).
+Metadatos del encabezado POWER: no disponibles en esta ejecución porque todas las celdas se resolvieron desde caché; la caché tabular no conserva esos atributos.
+Resolución nativa meteorológica documentada por NASA POWER: 0,5° latitud × 0,625° longitud. Las coordenadas consultadas por nodo se conservan en clima_nasa_diario_nodos.csv (lon_grid, lat_grid).
+
+Distribución de escuelas por nivel geográfico:
+   nivel_geo combinaciones_llaves amie_unicos
+      <char>                <int>       <int>
+1:      amie                  363         363
+2:    canton                  304         304
+3: parroquia                  212         212
+4: provincia                    5           5
+Escuelas AMIE únicas sin ubicación: 0
+
+Nodos únicos descargados: 64
+Rango de fechas observado: 2015-01-01 a 2025-12-31
+Registros diarios: 257152
+
+Resumen estadístico de variables meteorológicas:
+      variable   min mediana    media    max pct_NA
+        <char> <num>   <num>    <num>  <num>  <num>
+1:     T2M_MAX  7.79   26.16 25.40180  41.68      0
+2:         T2M  5.15   22.13 20.69227  31.80      0
+3: PRECTOTCORR  0.00    1.51  3.80697 293.10      0
+4:        RH2M 35.36   83.16 81.08248  98.75      0
+
+Valores faltantes por parámetro:
+      variable  n_NA pct_NA
+        <char> <num>  <num>
+1:     T2M_MAX     0      0
+2:         T2M     0      0
+3:     T2M_MIN     0      0
+4: PRECTOTCORR     0      0
+5:        RH2M     0      0
+
+Valores -999 restantes: 0
+
+Archivos guardados:
+  bases/catalogo_escuelas_geo.rds
+  bases/catalogo_escuelas_geo.csv
+  bases/clima_nasa_diario_nodos.rds
+  bases/clima_nasa_diario_nodos.csv
+  Caché por celda: bases/cache_nasa
