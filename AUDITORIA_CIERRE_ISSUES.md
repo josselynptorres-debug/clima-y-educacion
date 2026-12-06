@@ -1,3 +1,17 @@
+## Actualizacion mas reciente: 6 de diciembre de 2026 (UTC-05:00)
+
+Esta seccion prevalece sobre cronologias anteriores del informe. La fecha del archivo del script 03 (4 dic) difiere de la ejecucion del 6 dic anotada en `bases/reporte_base_maestra.txt` (13:58:09). La sanitizacion de rutas personales de los reportes no modifica esa fecha. No se atribuyen codigos de salida a 03, 04 ni 05 porque sus logs no se preservaron.
+
+| Paso | Hora observada (UTC-05:00) | Codigo |
+|---|---|---:|
+| 06 | 18:46:04.1077224-18:46:20.0256057 | 0 |
+| 07 | 18:46:27.6030418-18:46:40.5602096 | 0 |
+| 08, version con estado de singularidad/avisos | 18:46:44.5741223-18:47:23.6068749 | 0 |
+| `tests/test_ventanas_temporales.R` | 18:29:28.6859243-18:29:36.9272170 | 0 |
+| `quarto render` final | inicio 18:47:30.6557999; `_book/index.html` escrito 18:48:12.7949105 | 0 |
+
+07 se ejecuto con etiquetas 24 provincias + codigo 90 y columna `unidad_provincial`. El chequeo `(1 | cell_id) + (1 | dpa_prov/dpa_cant)` convergio en las dos exposiciones sin singularidad ni advertencias; los coeficientes, estados y avisos se guardan en `modelo_multinivel_coeficientes.csv`. El render final produjo las ocho paginas HTML enumeradas en `resultados/manifiesto_ejecucion.md`.
+
 # Auditoría de cierre del proyecto
 
 ## Actualización verificada al 6 de diciembre de 2026, 15:25 (UTC−05:00)

@@ -103,7 +103,7 @@ junto con los efectos fijos cantonales, no respalda una penalización nacional
 homogénea.
 
 El modelo multinivel aporta una lectura distinta de la variación territorial.
-En M0, el ICC acumulado es 20,92 % (19,20 % cantonal y 1,73 % provincial). En
+En M0, el ICC acumulado es 20,92 % (19,20 % cantonal y 1,73 % de unidad provincial). En
 ML1, el coeficiente `_within` de días sobre p90 es −0,0089 por cada diez días
 (EE = 0,0035; `p = 0,0113`), pero presupone una pendiente común y no agrupa por
 celda climática. En ML2, el promedio `_within` de la anomalía de Tmax es nulo

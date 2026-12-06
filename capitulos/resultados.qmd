@@ -110,9 +110,7 @@ los efectos fijos y controles; los diagnósticos siguientes cuantifican ambas
 cosas por separado.
 
 Los coeficientes M4/M5 y las figuras de esta sección se leen de los productos
-existentes del pipeline. Aunque la base maestra se volvió a generar con 03,
-04 se interrumpió y 05 no se ejecutó en esta actualización; por ello, estos
-productos no se presentan como una corrida sincronizada con esa nueva base.
+existentes del pipeline. Los registros del 6 de diciembre consignan la ejecución de 04 y 05 después de 03 y la regeneraci?n de sus productos. La fecha del script 03 (4 de diciembre) no es su fecha de ejecución; véase el manifiesto cronol?gico.
 
 ## Contraste de la hipótesis
 
@@ -851,7 +849,7 @@ Los coeficientes cantonales siguen siendo pequeños e imprecisos. La estimación
 cantonal no constituye un segundo resultado principal ni corrige la medición
 territorial aproximada.
 
-## Modelo multinivel: ICC, Mundlak y pendientes provinciales
+## Modelo multinivel: ICC, Mundlak y pendientes por unidad provincial
 
 M0 atribuye 1,73 % de la varianza al nivel provincial y 19,20 % al cantonal
 anidado, para un ICC territorial acumulado de 20,92 %. ML1 separa cada
@@ -869,13 +867,13 @@ icc_varianza <- data.frame(
   nivel = c("Provincia", "Cantón dentro de provincia", "Estudiante (residual)",
             "Total"),
   varianza = c(
-    icc_multinivel$var_provincia,
+    icc_multinivel$var_unidad_provincial,
     icc_multinivel$var_canton,
     icc_multinivel$var_residuo_estudiante,
     icc_multinivel$var_total
   ),
   proporcion = c(
-    icc_multinivel$ICC_provincial,
+    icc_multinivel$ICC_unidad_provincial,
     icc_multinivel$ICC_cantonal,
     1 - icc_multinivel$ICC_territorial_acumulado,
     1
@@ -928,7 +926,7 @@ knitr::kable(
 
 pendientes_prov <- read.csv(
   file.path(
-    "resultados", "tablas", "modelo_multinivel_pendientes_provinciales.csv"
+    "resultados", "tablas", "modelo_multinivel_pendientes_unidades_provinciales.csv"
   ),
   check.names = FALSE
 )
@@ -965,9 +963,11 @@ knitr::kable(
     "Provincia", "Exposición", "Desviación aleatoria", "Pendiente condicional",
     "DE de la pendiente provincial"
   ),
-  caption = "Desviaciones de pendiente provincial estimadas en ML2"
+  caption = "Desviaciones de pendiente por unidad provincial estimadas en ML2"
 )
 ```
+
+La especificacion de chequeo cruzada `ML1_cell_id` incorpora `(1 | cell_id) + (1 | dpa_prov/dpa_cant)`. Convergio sin singularidad ni advertencias. Para la anomalia, `_within` = 0,0073 (EE = 0,0211; p = 0,7302); para dias p90, `_within` = -0,0089 (EE = 0,0036; p = 0,0137). Estimaciones y estados se guardan en `modelo_multinivel_coeficientes.csv`. ML1/ML2 son analisis exploratorios y no sustituyen M4/M5 agrupados por `cell_id` con Wild Cluster Bootstrap; sus valores p no son evidencia confirmatoria independiente.
 
 El coeficiente `_within` de días sobre p90 es negativo y significativo en ML1
 (`p = 0,0113`), bajo una pendiente homogénea. En ML2 el promedio `_within` es

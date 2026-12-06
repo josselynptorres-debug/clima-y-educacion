@@ -120,8 +120,7 @@ conteos provienen de `bases/reporte_base_maestra.txt` y de la base maestra
 regenerada en esa ejecución. El resumen de manuscrito cargado desde
 `resultados/resumen_manuscrito.rds` informa
 `r formatear_recuento(metadatos$n_observaciones)` observaciones: `r muestra_por_ciclo_texto`.
-Como 04 fue interrumpido y 05 no se volvió a ejecutar en esta actualización,
-no se certifica aquí una cadena sincronizada 03–05.
+Los registros disponibles documentan que 03 se ejecutó el 6 de diciembre y que las salidas de 04 y 05 se regeneraron ese día en secuencia. La fecha del archivo de script 03 (4 de diciembre) es distinta de la fecha de su ejecución registrada; el manifiesto separa ambas.
 
 Los 10.818 registros mencionados en el [Issue #2](https://github.com/josselynptorres-debug/clima-y-educacion/issues/2)
 corresponden a una selección anterior de un solo ciclo (2024-2025). La
@@ -495,7 +494,7 @@ verosimilitud; el contraste se interpreta con cautela porque la hipótesis de
 varianza de pendiente nula está en la frontera del espacio paramétrico. Los
 coeficientes fijos se estiman con `lme4` [@bates2015lme4]; los p-valores de
 ML1 y ML2 usan grados de libertad Satterthwaite de `lmerTest`
-[@kuznetsova2017lmerTest]. Las desviaciones provinciales de ML2 son efectos
+[@kuznetsova2017lmerTest]. Las desviaciones por unidad provincial de ML2 son efectos
 aleatorios condicionales contraídos hacia la media, no estimaciones
 independientes por provincia.
 
@@ -624,3 +623,9 @@ los puntajes globales/áreas principales disponibles en todos los ciclos y
 cuentan con factores de expansión específicos (`fex_inev`, `fex_imat` y
 `fex_ilyl`). Esta decisión mantiene comparabilidad del estimando principal y
 permite presentar M4 y M5 para los tres resultados.
+
+
+ML1 y ML2 son análisis exploratorios y no sustituyen M4/M5 agrupados por `cell_id` con Wild Cluster Bootstrap; sus valores p no son evidencia confirmatoria independiente.
+
+
+ANOVA, Welch y Kruskal-Wallis calculados a nivel de estudiante son diagnosticos descriptivos; sus valores p no constituyen inferencia confirmatoria independiente del agrupamiento territorial. ML1/ML2 son exploratorios y no sustituyen M4/M5 agrupados por `cell_id` con Wild Cluster Bootstrap; sus valores p tampoco constituyen evidencia confirmatoria independiente.

@@ -15,3 +15,4 @@ bases/base_maestra_bachillerato.rds
 ineval_serestudiante2024_2025_2025diciembre.csv
 base_ce_corregida.rds
 datos/raw/base_ce.rds
+resultados/sensibilidad_geografica_issue2.rds

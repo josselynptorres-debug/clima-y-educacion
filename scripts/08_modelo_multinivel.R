@@ -78,7 +78,7 @@ if (anyNA(datos[, ..variables_requeridas]) ||
 }
 if (data.table::uniqueN(datos$dpa_prov) != 25L ||
     data.table::uniqueN(datos$dpa_cant) != 160L) {
-  stop("Se esperaban 25 provincias y 160 cantones.", call. = FALSE)
+  stop("Se esperaban 24 provincias m?s el codigo 90 y 160 cantones.", call. = FALSE)
 }
 
 datos[, cant_prov := interaction(dpa_prov, dpa_cant, drop = TRUE)]
@@ -144,8 +144,9 @@ capturar_ajuste <- function(formula, data, nombre) {
 
 cat("Muestra congelada: N =", nrow(datos), "\n")
 cat("Niveles: estudiante (residuo), cantón anidado en provincia (160),",
-    "provincia (25).\n")
-cat("P-valores de coeficientes:", if (usa_lmerTest) {
+    "unidades provinciales (24 provincias + codigo 90).\n")
+cat("ML1/ML2 son analisis exploratorios y no sustituyen M4/M5 agrupados por cell_id con Wild Cluster Bootstrap.
+P-valores de coeficientes:", if (usa_lmerTest) {
   "lmerTest (Satterthwaite)"
 } else {
   "aproximación normal bilateral a partir de t de Wald"
@@ -160,13 +161,13 @@ var_total <- var_prov + var_canton + var_residuo
 tabla_icc <- data.table::data.table(
   modelo = "M0",
   N = nrow(datos),
-  n_provincias = data.table::uniqueN(datos$dpa_prov),
+  n_unidades_provinciales = data.table::uniqueN(datos$dpa_prov),
   n_cantones = data.table::uniqueN(datos$cant_prov),
-  var_provincia = var_prov,
+  var_unidad_provincial = var_prov,
   var_canton = var_canton,
   var_residuo_estudiante = var_residuo,
   var_total = var_total,
-  ICC_provincial = var_prov / var_total,
+  ICC_unidad_provincial = var_prov / var_total,
   ICC_cantonal = var_canton / var_total,
   ICC_territorial_acumulado = (var_prov + var_canton) / var_total,
   is_singular = ajuste_m0$singular,
@@ -178,7 +179,8 @@ pendientes_salida <- list()
 lrt_salida <- list()
 estado_modelos <- list(M0 = ajuste_m0)
 
-extraer_fijos <- function(ajuste, nombre_modelo, exposicion, terminos) {
+extraer_fijos <- function(ajuste, nombre_modelo, exposicion, terminos,
+                          avisos = character()) {
   tabla <- summary(ajuste)$coefficients
   columna_p <- grep("Pr\\(", colnames(tabla), value = TRUE)
   columna_df <- grep("df", colnames(tabla), ignore.case = TRUE,
@@ -207,6 +209,8 @@ extraer_fijos <- function(ajuste, nombre_modelo, exposicion, terminos) {
       NA_real_
     },
     p_value = p_valores,
+    is_singular = lme4::isSingular(ajuste, tol = 1e-4),
+    avisos = paste(avisos, collapse = " | "),
     metodo_p = if (length(columna_p)) {
       "lmerTest-Satterthwaite"
     } else {
@@ -229,18 +233,29 @@ for (exposicion in exposiciones) {
   ))
 
   nombre_ml1 <- paste0("ML1_", exposicion)
+  formula_ml1_cell <- stats::as.formula(paste(
+    "z_inev_ciclo ~", within, "+", between, "+", controles_m4,
+    "+ (1 | cell_id) + (1 | dpa_prov/dpa_cant)"
+  ))
+  nombre_ml1_cell <- paste0("ML1_cell_id_", exposicion)
+  ajuste_ml1_cell <- capturar_ajuste(formula_ml1_cell, datos, nombre_ml1_cell)
   nombre_ml2 <- paste0("ML2_", exposicion)
   ajuste_ml1 <- capturar_ajuste(formula_ml1, datos, nombre_ml1)
   ajuste_ml2 <- capturar_ajuste(formula_ml2, datos, nombre_ml2)
   estado_modelos[[nombre_ml1]] <- ajuste_ml1
+  estado_modelos[[nombre_ml1_cell]] <- ajuste_ml1_cell
   estado_modelos[[nombre_ml2]] <- ajuste_ml2
 
   coeficientes_salida[[exposicion]] <- data.table::rbindlist(list(
+    extraer_fijos(ajuste_ml1_cell$model, nombre_ml1_cell, exposicion,
+                  c(within, between), ajuste_ml1_cell$warnings),
     extraer_fijos(
-      ajuste_ml1$model, nombre_ml1, exposicion, c(within, between)
+      ajuste_ml1$model, nombre_ml1, exposicion, c(within, between),
+      ajuste_ml1$warnings
     ),
     extraer_fijos(
-      ajuste_ml2$model, nombre_ml2, exposicion, c(within, between)
+      ajuste_ml2$model, nombre_ml2, exposicion, c(within, between),
+      ajuste_ml2$warnings
     )
   ))
 
@@ -300,7 +315,7 @@ data.table::fwrite(
 )
 data.table::fwrite(
   tabla_pendientes,
-  file.path(tablas_dir, "modelo_multinivel_pendientes_provinciales.csv")
+  file.path(tablas_dir, "modelo_multinivel_pendientes_unidades_provinciales.csv")
 )
 data.table::fwrite(tabla_lrt, file.path(tablas_dir, "modelo_multinivel_lrt.csv"))
 
@@ -308,7 +323,7 @@ cat("\nICC de M0:\n")
 print(tabla_icc)
 cat("\nCoeficientes fijos Mundlak de ML1 y ML2:\n")
 print(tabla_coeficientes)
-cat("\nDesviaciones de pendiente por provincia en ML2:\n")
+cat("\nDesviaciones de pendiente por unidad provincial en ML2:\n")
 print(tabla_pendientes)
 cat("\nLRT ML1 vs. ML2:\n")
 print(tabla_lrt)

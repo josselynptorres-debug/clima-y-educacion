@@ -40,8 +40,8 @@ Valores faltantes por parámetro:
 Valores -999 restantes: 0
 
 Archivos guardados:
-  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/catalogo_escuelas_geo.rds
-  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/catalogo_escuelas_geo.csv
-  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/clima_nasa_diario_nodos.rds
-  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/clima_nasa_diario_nodos.csv
-  Caché por celda: C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/cache_nasa
+  bases/catalogo_escuelas_geo.rds
+  bases/catalogo_escuelas_geo.csv
+  bases/clima_nasa_diario_nodos.rds
+  bases/clima_nasa_diario_nodos.csv
+  Caché por celda: bases/cache_nasa

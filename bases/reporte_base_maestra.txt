@@ -1,6 +1,6 @@
 PREPARACIÓN DE BASE MAESTRA: TERCERO DE BACHILLERATO
 Fecha de ejecución: 2026-12-06 13:58:09
-Carpeta de datos: C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases
+Carpeta de datos: bases
 
 ==============================================================================
 1. AUDITORÍA DE CATEGORÍAS Y DATOS DE PUNTAJE
@@ -413,15 +413,15 @@ Registros después del filtro conjunto: 37028
 Estudiantes tras cruce: 37028 | cell_id NA: 0 | cobertura cell_id: 100%
 
 Tablas espaciales guardadas:
-  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/tabla_precision_espacial.csv
-  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/tabla_distancias_nasa_km.csv
+  bases/tabla_precision_espacial.csv
+  bases/tabla_distancias_nasa_km.csv
 
 ==============================================================================
 4. HISTORIA CLIMÁTICA Y VENTANAS DE EXPOSICIÓN
 ==============================================================================
 
 Auditoría diaria: 64 celdas; calendario esperado 2015-01-01 a 2025-12-31; cobertura diaria exigida = 100%; sin imputación.
-Detalle por celda: C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/auditoria_series_diarias.csv
+Detalle por celda: bases/auditoria_series_diarias.csv
 
 Referencia climatológica base: 2015-2025; sensibilidad pre-periodo: 2015-2020.
 Nodos del panel: 64 | nodos sin serie climática: 0
@@ -430,7 +430,7 @@ Valores faltantes en clima diario de entrada (%):
    T2M_MAX   T2M T2M_MIN PRECTOTCORR  RH2M
      <num> <num>   <num>       <num> <num>
 1:       0     0       0           0     0
-Auditoría por ventana/celda guardada en: C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/auditoria_ventanas_climaticas.csv
+Auditoría por ventana/celda guardada en: bases/auditoria_ventanas_climaticas.csv
 ADVERTENCIA: 2021-2022 / Costa-Galapagos usa fecha aproximada 19160.
 ADVERTENCIA: 2021-2022 / Sierra-Amazonia usa fecha aproximada 19160.
 
@@ -462,7 +462,7 @@ Calculando ventana cierre_2m ...
 Calculando ventana placebo_post6m ...
 Calculando ventana previo_30d ...
 Calculando ventana previo_90d ...
-Tabla de clima por nodo/ciclo/régimen: 237 filas; guardada en C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/clima_ventanas_nodos.rds
+Tabla de clima por nodo/ciclo/régimen: 237 filas; guardada en bases/clima_ventanas_nodos.rds
 
 ==============================================================================
 5. BASE MAESTRA, COBERTURA Y DIAGNÓSTICOS
@@ -614,7 +614,7 @@ Conteo de celdas con variación válida en indicadores principales:
 4:        20.6346505
 
 Archivos finales guardados:
-  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/base_maestra_bachillerato.rds
-  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/base_maestra_bachillerato.csv
-  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/clima_ventanas_nodos.rds
-  C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/bases/reporte_base_maestra.txt
+  bases/base_maestra_bachillerato.rds
+  bases/base_maestra_bachillerato.csv
+  bases/clima_ventanas_nodos.rds
+  bases/reporte_base_maestra.txt

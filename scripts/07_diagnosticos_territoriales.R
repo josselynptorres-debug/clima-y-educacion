@@ -98,7 +98,7 @@ if (any(!vapply(datos[, ..variables_clave], function(x) {
   stop("Hay valores faltantes o no finitos en las variables clave.", call. = FALSE)
 }
 if (uniqueN(datos$dpa_prov) != 25L || uniqueN(datos$dpa_cant) != 160L) {
-  stop("La base no contiene 25 grupos provinciales y 160 cantones.", call. = FALSE)
+  stop("La base no contiene 25 unidades provinciales y 160 cantones.", call. = FALSE)
 }
 
 matriz_variables <- as.data.frame(datos[, ..variables_clave])
@@ -161,7 +161,7 @@ data.table::fwrite(
   file.path(tablas_dir, "correlaciones_bivariadas.csv")
 )
 
-nombres_provincia <- c(
+nombres_unidad_provincial <- c(
   "01" = "Azuay", "02" = "Bolivar", "03" = "Canar", "04" = "Carchi",
   "05" = "Cotopaxi", "06" = "Chimborazo", "07" = "El Oro",
   "08" = "Esmeraldas", "09" = "Guayas", "10" = "Imbabura", "11" = "Loja",
@@ -177,7 +177,7 @@ estadistico_variable <- function(variable, grupo, nivel) {
   x <- datos[[variable]]
   g <- as.character(datos[[grupo]])
   validos <- is.finite(x)
-  base_grupo <- data.table::data.table(unidad = g[validos], x = x[validos])
+  base_grupo <- data.table::data.table(unidad_provincial = g[validos], x = x[validos])
   salida <- base_grupo[, .(
     n = .N,
     mean = mean(x),
@@ -186,25 +186,25 @@ estadistico_variable <- function(variable, grupo, nivel) {
     iqr = stats::IQR(x),
     min = min(x),
     max = max(x)
-  ), by = "unidad"]
+  ), by = "unidad_provincial"]
   salida[, `:=`(nivel = nivel, variable = variable)]
-  if (nivel == "Provincial") {
-    salida[, unidad_nombre := unname(nombres_provincia[unidad])]
+  if (nivel == "24 provincias + codigo 90 (Zona No Delimitada)") {
+    salida[, unidad_provincial_nombre := unname(nombres_unidad_provincial[unidad_provincial])]
   } else {
-    salida[, unidad_nombre := NA_character_]
+    salida[, unidad_provincial_nombre := NA_character_]
   }
   data.table::setcolorder(salida, c(
-    "nivel", "unidad", "unidad_nombre", "variable",
+    "nivel", "unidad_provincial", "unidad_provincial_nombre", "variable",
     "n", "mean", "median", "sd", "iqr", "min", "max"
   ))
   salida
 }
 
-estadisticos_provinciales <- data.table::rbindlist(lapply(
+estadisticos_unidades_provinciales <- data.table::rbindlist(lapply(
   c("z_inev_ciclo", "anom_tmax_lectivo", "dias_p90_10_lectivo"),
   estadistico_variable,
   grupo = "dpa_prov",
-  nivel = "Provincial"
+  nivel = "24 provincias + codigo 90 (Zona No Delimitada)"
 ))
 estadisticos_cantonales <- data.table::rbindlist(lapply(
   c("z_inev_ciclo", "anom_tmax_lectivo", "dias_p90_10_lectivo"),
@@ -213,8 +213,8 @@ estadisticos_cantonales <- data.table::rbindlist(lapply(
   nivel = "Cantonal"
 ))
 data.table::fwrite(
-  estadisticos_provinciales,
-  file.path(tablas_dir, "estadisticos_provinciales.csv")
+  estadisticos_unidades_provinciales,
+  file.path(tablas_dir, "estadisticos_unidades_provinciales.csv")
 )
 data.table::fwrite(
   estadisticos_cantonales,
@@ -311,7 +311,7 @@ etiqueta_p <- function(log10_p) {
 }
 
 pruebas_territoriales <- data.table::rbindlist(list(
-  prueba_territorial("dpa_prov", "Provincia (25 grupos)"),
+  prueba_territorial("dpa_prov", "24 provincias + codigo 90 (Zona No Delimitada)"),
   prueba_territorial("dpa_cant", "Canton (160 grupos)")
 ))
 pruebas_territoriales[, p.value := vapply(
@@ -510,7 +510,7 @@ data.table::fwrite(
   file.path(tablas_dir, "modelos_fe_cantonal.csv")
 )
 
-cat("N =", nrow(datos), "| grupos provinciales =", uniqueN(datos$dpa_prov),
+cat("N =", nrow(datos), "| unidades provinciales =", uniqueN(datos$dpa_prov),
     "| cantones =", uniqueN(datos$dpa_cant), "\n")
 cat("\nPruebas territoriales:\n")
 print(pruebas_territoriales[, .(

@@ -431,7 +431,7 @@ cada cantón en ese resumen agregado.
 
 ```{r estadisticos-territoriales, echo=FALSE}
 estadisticos_prov <- read.csv(
-  file.path("resultados", "tablas", "estadisticos_provinciales.csv"),
+  file.path("resultados", "tablas", "estadisticos_unidades_provinciales.csv"),
   check.names = FALSE
 )
 resumen_cantones <- read.csv(
@@ -444,15 +444,15 @@ estadisticos_prov$variable <- c(
   dias_p90_10_lectivo = "Días sobre p90 (por 10 días)"
 )[estadisticos_prov$variable]
 estadisticos_prov <- estadisticos_prov[, c(
-  "unidad", "unidad_nombre", "variable", "n", "mean", "median", "sd", "iqr"
+  "unidad_provincial", "unidad_provincial_nombre", "variable", "n", "mean", "median", "sd", "iqr"
 )]
 knitr::kable(
   estadisticos_prov,
   digits = 3,
   col.names = c(
-    "Código", "Provincia", "Variable", "N", "Media", "Mediana", "DE", "IQR"
+    "Código", "Unidad provincial", "Variable", "N", "Media", "Mediana", "DE", "IQR"
   ),
-  caption = "Tendencia central y dispersión por provincia"
+  caption = "Tendencia central y dispersion por unidad provincial (24 provincias + codigo 90)"
 )
 resumen_cantones$variable <- c(
   z_inev_ciclo = "Puntaje INEV estandarizado",
@@ -477,6 +477,8 @@ Las pruebas de una vía contrastan diferencias territoriales en el puntaje
 estandarizado. Los contrastes por área y régimen son pruebas t de Welch; para
 sostenimiento se presentan todas las comparaciones por pares con ajuste de
 Bonferroni.
+
+ANOVA, Welch y Kruskal-Wallis se calculan a nivel de estudiante y son diagnósticos descriptivos. Sus valores p no constituyen inferencia confirmatoria independiente del agrupamiento territorial.
 
 ```{r pruebas-territoriales-descriptivas, echo=FALSE}
 pruebas_territorio <- read.csv(
