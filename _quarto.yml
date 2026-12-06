@@ -7,15 +7,15 @@ project:
     - resultados/tablas/*.csv
 
 book:
-  title: "Calor y desempeño educativo en Ecuador"
+  title: "Temperatura extrema y desempeño educativo en el Bachillerato ecuatoriano: microdatos de Ser Estudiante y NASA POWER, 2021-2025"
   author: "Josselyn Torres, Leydi Jiménez"
   date: "2026"
   chapters:
     - index.qmd
     - capitulos/introduccion.qmd
     - capitulos/revision_literatura.qmd
+    - capitulos/datos.qmd
     - capitulos/metodologia_y_datos.qmd
-    - capitulos/02-evidencia_empirica.qmd
     - capitulos/resultados.qmd
     - capitulos/discusion_conclusiones.qmd
     - references.qmd

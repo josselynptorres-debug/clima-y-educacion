@@ -137,6 +137,13 @@ main <- function() {
   }
   datos <- data.table::as.data.table(readRDS(archivo_base))
   cat("\nFilas de entrada: ", nrow(datos), "\n", sep = "")
+  codigos_provinciales <- sort(unique(as.character(datos$dpa_prov)))
+  n_grupos_provinciales <- length(codigos_provinciales)
+  n_provincias_administrativas <- sum(
+    codigos_provinciales != "90",
+    na.rm = TRUE
+  )
+  incluye_zona_no_delimitada <- "90" %in% codigos_provinciales
 
   bases_dir <- file.path(raiz, "bases")
   periodos_micro <- c("SEST22", "SEST23", "SEST24", "SEST25")
@@ -505,7 +512,8 @@ main <- function() {
     " | regímenes: ", data.table::uniqueN(datos$regimen),
     " | celdas: ", data.table::uniqueN(datos$cell_id),
     " | cantones: ", data.table::uniqueN(datos$dpa_cant),
-    " | provincias: ", data.table::uniqueN(datos$dpa_prov),
+    " | grupos territoriales: ", n_grupos_provinciales,
+    " (", n_provincias_administrativas, " provincias + código 90)",
     " | escuelas: ", data.table::uniqueN(datos$amie_norm), "\n",
     sep = ""
   )
@@ -819,9 +827,11 @@ main <- function() {
       as.integer(factor(muestra[[cluster]]))
     )
     n_grupos <- length(grupos)
-    if (n_grupos != 25L) {
+    if (n_grupos != n_grupos_provinciales) {
       stop(
-        "El wild cluster bootstrap requiere 25 provincias observadas; hay ",
+        "El wild cluster bootstrap provincial espera ", n_grupos_provinciales,
+        " grupos territoriales (", n_provincias_administrativas,
+        " provincias y el código 90, Zona No Delimitada) observados; hay ",
         n_grupos, ".",
         call. = FALSE
       )
@@ -1115,11 +1125,14 @@ main <- function() {
       ajuste, "wr2", simplify = TRUE
     ))[1]
     if (startsWith(id, "E_R6_cluster_dpa_prov_")) {
-      if (!is.null(peso) || n_clusters != 25L ||
+      if (!is.null(peso) || n_clusters != n_grupos_provinciales ||
           !identical(fe, "cell_id + ciclo_regimen")) {
         stop(
           "El wild cluster bootstrap provincial requiere el M4 no ponderado, ",
-          "efectos fijos de celda y ciclo-régimen, y 25 provincias.",
+          "efectos fijos de celda y ciclo-régimen, y ",
+          n_grupos_provinciales, " grupos territoriales (",
+          n_provincias_administrativas,
+          " provincias y el código 90, Zona No Delimitada).",
           call. = FALSE
         )
       }
@@ -1198,9 +1211,13 @@ main <- function() {
     "un efecto causal ni se selecciona por significancia estadística.\n",
     "- Se reportan lado a lado magnitud, dirección e incertidumbre. ",
     "Diferencias reflejan sensibilidad a composición y ponderación.\n",
-    "- Dependencia agrupada principal: 64 celdas climáticas. El archivo ",
-    "contiene además 160 cantones y 25 provincias; la robustez reagrupa ",
-    "alternativamente por cantón y provincia.\n",
+    "- Dependencia agrupada principal: ",
+    data.table::uniqueN(datos$cell_id), " celdas climáticas. El archivo ",
+    "contiene además ", data.table::uniqueN(datos$dpa_cant),
+    " cantones y ", n_grupos_provinciales, " grupos territoriales (",
+    n_provincias_administrativas, " provincias y el código 90, Zona No ",
+    "Delimitada); la robustez reagrupa alternativamente por cantón y ",
+    "provincia.\n",
     sep = ""
   )
   exposiciones_principales <- c(
@@ -1647,6 +1664,46 @@ main <- function() {
       registrar_robustez("R6 inferencia alternativa", id)
     }
   }
+  if (!incluye_zona_no_delimitada) {
+    stop(
+      "La base no contiene el código 90 (Zona No Delimitada); no se puede ",
+      "construir la sensibilidad solicitada.",
+      call. = FALSE
+    )
+  }
+  datos_sin_zona_no_delimitada <- datos[
+    !is.na(dpa_prov) & as.character(dpa_prov) != "90"
+  ]
+  if (
+    nrow(datos_sin_zona_no_delimitada) >= nrow(datos) ||
+      nrow(datos_sin_zona_no_delimitada) == 0L
+  ) {
+    stop(
+      "La sensibilidad sin código 90 no es un subconjunto propio no vacío ",
+      "de la muestra.",
+      call. = FALSE
+    )
+  }
+  ids_sensibilidad_sin_zona <- character()
+  for (nombre_exp in c("anom_tmax", "dias_p90")) {
+    exposicion <- exposiciones_principales[[nombre_exp]]
+    for (ponderado in c(FALSE, TRUE)) {
+      estimador <- if (ponderado) "M5_ponderado" else "M4"
+      id <- paste0(
+        "E_R9_sin_zona_no_delimitada_", nombre_exp, "_", estimador
+      )
+      ajustar(
+        id, "E",
+        paste("R9 excluye código 90", nombre_exp, estimador),
+        datos_sin_zona_no_delimitada, "z_inev_ciclo",
+        formula_m4(exposicion),
+        peso = if (ponderado) "fex_inev" else NULL,
+        exposicion_requerida = exposicion
+      )
+      ids_sensibilidad_sin_zona <- c(ids_sensibilidad_sin_zona, id)
+      registrar_robustez("R9 excluye zona no delimitada", id)
+    }
+  }
   id <- "E_R7_anom_tmean"
   ajustar(
     id, "E", "R7 anomalía de temperatura media diaria",
@@ -1694,6 +1751,38 @@ main <- function() {
   cat(
     "\nSensibilidad de umbrales p95 y 30 C: ",
     archivo_sensibilidad_umbrales,
+    " (misma fórmula M4/M5, sin cambiar la especificación principal).\n",
+    sep = ""
+  )
+  sensibilidad_sin_zona <- tidy_completo[
+    model_id %in% ids_sensibilidad_sin_zona &
+      term %in% unname(exposiciones_principales)
+  ]
+  if (
+    length(unique(sensibilidad_sin_zona$model_id)) !=
+      length(ids_sensibilidad_sin_zona) ||
+      any(!is.finite(sensibilidad_sin_zona$estimate)) ||
+      any(!is.finite(sensibilidad_sin_zona$std.error)) ||
+      any(!is.finite(sensibilidad_sin_zona$p.value))
+  ) {
+    stop(
+      "La sensibilidad sin código 90 no produjo cuatro estimaciones finitas. ",
+      "Revise identificación y colinealidad.",
+      call. = FALSE
+    )
+  }
+  archivo_sensibilidad_sin_zona <- file.path(
+    dir_tablas, "modelos_sensibilidad_sin_zona_no_delimitada.csv"
+  )
+  data.table::fwrite(
+    sensibilidad_sin_zona,
+    archivo_sensibilidad_sin_zona,
+    na = "NA"
+  )
+  cat(
+    "\nSensibilidad sin código 90 (", n_provincias_administrativas,
+    " provincias): ",
+    archivo_sensibilidad_sin_zona,
     " (misma fórmula M4/M5, sin cambiar la especificación principal).\n",
     sep = ""
   )
@@ -1855,7 +1944,9 @@ main <- function() {
   )
   cat(
     "\nInferencia provincial de pocos clústeres: wild cluster restricted-t ",
-    "con pesos Rademacher y 9.999 repeticiones, 25 provincias:\n",
+    "con pesos Rademacher y 9.999 repeticiones, ", n_grupos_provinciales,
+    " grupos territoriales (", n_provincias_administrativas,
+    " provincias y el código 90, Zona No Delimitada):\n",
     sep = ""
   )
   print(inferencia_wildcluster_completa)

@@ -1,5 +1,5 @@
 ---
-title: "Resultados econométricos"
+title: "Resultados y discusión"
 ---
 
 ## Modelos principales
@@ -86,8 +86,8 @@ climáticos; M5 añade la ponderación por el factor de expansión de INEVAL. Lo
 errores estándar se agrupan por celda. La tabla presenta asociaciones
 condicionales, no efectos causales.
 
-Los productos guardados antes de los cambios de calendario y diagnóstico
-reportan para la anomalía máxima M4 =
+Los resultados almacenados en `resultados/resumen_manuscrito.rds` reportan para
+la anomalía máxima M4 =
 `r formatear_estadistico("A_anom_tmax_M4", "estimate")`
 (EE `r formatear_estadistico("A_anom_tmax_M4", "std.error")`;
 p=`r formatear_estadistico("A_anom_tmax_M4", "p.value")`) y M5 =
@@ -102,13 +102,40 @@ p=`r formatear_estadistico("A_dias_p90_M4", "p.value")`) y M5 =
 (EE `r formatear_estadistico("A_dias_p90_M5_ponderado", "std.error")`;
 p=`r formatear_estadistico("A_dias_p90_M5_ponderado", "p.value")`).
 Ninguna estimación principal se distingue estadísticamente de cero al 5 % en
-esos productos. Estos valores aún deben reproducirse después de regenerar la
-base maestra y los modelos con las ventanas corregidas. La diferencia M4/M5 se interpreta como
+esos productos. La diferencia M4/M5 se interpreta como
 sensibilidad a la ponderación, no como evidencia causal ni como selección
 entre especificaciones por p-valor. La variación bruta observada en una celda
 no demuestra que la exposición conserve variación útil después de absorber
 los efectos fijos y controles; los diagnósticos siguientes cuantifican ambas
 cosas por separado.
+
+Los coeficientes M4/M5 y las figuras de esta sección se leen de los productos
+existentes del pipeline. Aunque la base maestra se volvió a generar con 03,
+04 se interrumpió y 05 no se ejecutó en esta actualización; por ello, estos
+productos no se presentan como una corrida sincronizada con esa nueva base.
+
+## Contraste de la hipótesis
+
+La hipótesis H1 sostiene que, a mayor exposición a temperaturas extremas
+durante el ciclo lectivo, menor será el puntaje global estandarizado. El
+contraste se basa en el signo y la significancia de los coeficientes
+principales, no en la selección del modelo con el valor p más favorable. Para
+la anomalía de temperatura máxima, M4 estima
+`r formatear_estadistico("A_anom_tmax_M4", "estimate")` (p =
+`r formatear_estadistico("A_anom_tmax_M4", "p.value")`) y M5 estima
+`r formatear_estadistico("A_anom_tmax_M5_ponderado", "estimate")` (p =
+`r formatear_estadistico("A_anom_tmax_M5_ponderado", "p.value")`). Para los días
+sobre el percentil 90, M4 estima
+`r formatear_estadistico("A_dias_p90_M4", "estimate")` (p =
+`r formatear_estadistico("A_dias_p90_M4", "p.value")`) y M5 estima
+`r formatear_estadistico("A_dias_p90_M5_ponderado", "estimate")` (p =
+`r formatear_estadistico("A_dias_p90_M5_ponderado", "p.value")`). Ninguna
+estimación principal se distingue de cero al 5 % y los signos no son
+consistentemente negativos. En consecuencia, H1 no se verifica: los datos no
+permiten rechazar la hipótesis nula de ausencia de asociación y la dirección
+negativa esperada no se sostiene de forma estable. Este resultado no prueba que
+el calor sea irrelevante; indica que, con esta muestra, esta medición y este
+diseño, no se detecta una asociación robusta.
 
 ## Sensibilidad a umbrales alternativos
 
@@ -168,9 +195,9 @@ if (file.exists(archivo_sensibilidad_umbrales)) {
   )
 } else {
   knitr::asis_output(paste0(
-    "**Pendiente de reproducción:** `scripts/04_modelos_econometricos.R` aún no ha generado ",
-    "`modelos_sensibilidad_umbrales.csv`; no se muestran estimaciones p95 o ",
-    "30 °C hasta que el modelo las produzca."
+    "**Archivo faltante:** no se encontró `modelos_sensibilidad_umbrales.csv`. ",
+    "Ejecute `scripts/04_modelos_econometricos.R` para regenerarlo antes de ",
+    "renderizar el manuscrito; mientras tanto no se muestran estimaciones p95 o 30 °C."
   ))
 }
 ```
@@ -224,10 +251,153 @@ Los cuatro modelos usan `r format(metadatos_resultados$n_observaciones, big.mark
 observaciones y agrupan los errores por `r metadatos_resultados$n_celdas`
 celdas climáticas. La base identifica además
 `r metadatos_resultados$n_cantones` cantones y
-`r metadatos_resultados$n_provincias` provincias. Los recuentos de celdas por régimen pueden
+`r metadatos_resultados$n_provincias` grupos territoriales
+(`r metadatos_resultados$n_provincias - 1L` provincias y el código 90, Zona No
+Delimitada). Los recuentos de celdas por régimen pueden
 solaparse; 64 es el total de identificadores únicos nacional. La proporción
 bruta por celda no equivale a variación residual ni a suficientes unidades
 independientes para una interpretación causal.
+
+## Sensibilidad a la asignación geográfica
+
+Para comprobar si la conclusión depende de la asignación espacial, se reestiman
+M4 y M5 con tres definiciones de exposición: la celda NASA POWER del
+establecimiento (Base), el cantón del establecimiento (Cantonal) y una
+interpolación inversa de la distancia a los cuatro nodos más cercanos (IDW-4).
+La asignación cantonal usa la mediana de las coordenadas de los establecimientos
+del cantón y la asigna al nodo NASA POWER disponible más cercano; no es un
+centroide oficial. No se elige una asignación por su valor p.
+
+```{r sensibilidad-geografica, echo=FALSE}
+archivo_geo <- file.path(
+  "resultados", "tablas", "sensibilidad_geografica_issue2.csv"
+)
+archivo_geo_diag <- file.path(
+  "resultados", "tablas", "sensibilidad_geografica_issue2_diagnostico.csv"
+)
+if (!file.exists(archivo_geo) || !file.exists(archivo_geo_diag)) {
+  stop("Faltan las tablas de sensibilidad geográfica del Issue #2.")
+}
+geo <- read.csv(archivo_geo, check.names = FALSE)
+geo_diag <- read.csv(archivo_geo_diag, check.names = FALSE)
+columnas_geo <- c(
+  "asignacion", "exposicion", "especificacion", "estimate", "std.error",
+  "p.value", "N", "n_clusters"
+)
+columnas_geo_diag <- c(
+  "asignacion", "exposicion", "cor_base_alt", "mean_abs_diff",
+  "max_abs_diff", "share_misma_celda", "n_celdas_alt",
+  "mean_peso_celda_base", "mean_dist_centroide_km", "celdas_multi_canton",
+  "prop_estudiantes_multi_canton"
+)
+if (!all(columnas_geo %in% names(geo)) ||
+    nrow(geo) != 12L ||
+    !all(columnas_geo_diag %in% names(geo_diag)) ||
+    nrow(geo_diag) != 6L) {
+  stop("Las tablas de sensibilidad geográfica están incompletas.")
+}
+geo_diag$asignacion <- as.character(geo_diag$asignacion)
+geo_diag$exposicion <- as.character(geo_diag$exposicion)
+diag_cant <- geo_diag[
+  geo_diag$asignacion == "Cantonal" &
+    geo_diag$exposicion == "anom_tmax_lectivo",
+  ,
+  drop = FALSE
+]
+diag_idw <- geo_diag[
+  geo_diag$asignacion == "IDW-4" &
+    geo_diag$exposicion == "anom_tmax_lectivo",
+  ,
+  drop = FALSE
+]
+if (nrow(diag_cant) != 1L || nrow(diag_idw) != 1L) {
+  stop("No se encontró el diagnóstico de la asignación cantonal o IDW-4.")
+}
+geo$asignacion <- factor(
+  geo$asignacion, levels = c("Base", "Cantonal", "IDW-4")
+)
+geo$exposicion <- factor(
+  geo$exposicion,
+  levels = c("anom_tmax_lectivo", "dias_p90_10_lectivo"),
+  labels = c("Anomalía Tmax (°C)", "Días sobre p90 (por 10 días)")
+)
+geo$especificacion <- factor(geo$especificacion, levels = c("M4", "M5"))
+geo <- geo[order(geo$exposicion, geo$especificacion, geo$asignacion), ]
+geo$estimate <- round(geo$estimate, 3)
+geo$std.error <- round(geo$std.error, 3)
+geo$p.value <- signif(geo$p.value, 3)
+knitr::kable(
+  geo[, columnas_geo, drop = FALSE],
+  col.names = c(
+    "Asignación", "Exposición", "Modelo", "Coeficiente", "Error estándar",
+    "Valor p", "N", "Clústeres"
+  ),
+  row.names = FALSE,
+  caption = "Sensibilidad de M4/M5 a la asignación geográfica de la exposición"
+)
+
+geo_diag$asignacion <- factor(
+  geo_diag$asignacion, levels = c("Cantonal", "IDW-4")
+)
+geo_diag$exposicion <- factor(
+  geo_diag$exposicion,
+  levels = c("anom_tmax_lectivo", "dias_p90_10_lectivo"),
+  labels = c("Anomalía Tmax (°C)", "Días sobre p90 (por 10 días)")
+)
+geo_diag_tabla <- geo_diag[
+  geo_diag$asignacion %in% c("Cantonal", "IDW-4"),
+  columnas_geo_diag,
+  drop = FALSE
+]
+geo_diag_tabla$cor_base_alt <- round(geo_diag_tabla$cor_base_alt, 3)
+geo_diag_tabla$mean_abs_diff <- round(geo_diag_tabla$mean_abs_diff, 3)
+geo_diag_tabla$max_abs_diff <- round(geo_diag_tabla$max_abs_diff, 3)
+geo_diag_tabla$share_misma_celda <- round(
+  100 * geo_diag_tabla$share_misma_celda, 1
+)
+geo_diag_tabla$mean_peso_celda_base <- round(
+  geo_diag_tabla$mean_peso_celda_base, 3
+)
+geo_diag_tabla$mean_dist_centroide_km <- round(
+  geo_diag_tabla$mean_dist_centroide_km, 1
+)
+geo_diag_tabla$prop_estudiantes_multi_canton <- round(
+  100 * geo_diag_tabla$prop_estudiantes_multi_canton, 1
+)
+knitr::kable(
+  geo_diag_tabla,
+  col.names = c(
+    "Asignación", "Exposición", "Correlación con base",
+    "Diferencia media absoluta", "Diferencia máxima absoluta",
+    "Misma celda (%)", "Celdas alternativas", "Peso medio celda base",
+    "Distancia media (km)", "Celdas multi-cantón",
+    "Estudiantes en celdas multi-cantón (%)"
+  ),
+  row.names = FALSE,
+  caption = "Diagnóstico de la asignación cantonal e IDW-4"
+)
+```
+
+La asignación cantonal conserva la celda base para
+`r formatC(100 * diag_cant$share_misma_celda, format = "f", digits = 1, decimal.mark = ",")`%
+de los estudiantes y utiliza `r diag_cant$n_celdas_alt` celdas alternativas;
+`r diag_cant$celdas_multi_canton` celdas contienen más de un cantón y concentran
+`r formatC(100 * diag_cant$prop_estudiantes_multi_canton, format = "f", digits = 1, decimal.mark = ",")`%
+de los estudiantes. La distancia media al nodo disponible más cercano es
+`r formatC(diag_cant$mean_dist_centroide_km, format = "f", digits = 1, decimal.mark = ",")` km.
+En IDW-4, la celda base recibe un peso medio de
+`r formatC(diag_idw$mean_peso_celda_base, format = "f", digits = 3, decimal.mark = ",")`.
+El cantón 2302, sin mediana de coordenadas de establecimientos, se completó con
+el respaldo del catálogo/base. Estas referencias son aproximaciones espaciales,
+no centroides oficiales ni mediciones intra-aula.
+
+Los coeficientes M4 se mantienen cercanos a cero y ninguno se distingue de cero
+al 5 % en las tres asignaciones; M5 conserva una asociación positiva para la
+anomalía, pero tampoco significativa. La conclusión de ausencia de una
+asociación negativa robusta no depende de la asignación geográfica. La
+coincidencia entre asignaciones reduce la preocupación por un error espacial
+grueso, pero no corrige el error de medición ni convierte la exposición en una
+medición de la temperatura del aula.
 
 ## Variación residual y colinealidad
 
@@ -415,7 +585,7 @@ knitr::kable(
   col.names = c(
     "Exposición", "Coeficiente", "Error estándar agrupado", "IC 95% inferior",
     "IC 95% superior", "gl de referencia", "p bootstrap", "N",
-    "Provincias", "Repeticiones"
+    "Grupos territoriales", "Repeticiones"
   ),
   caption = "Sensibilidad M4 con wild cluster bootstrap provincial"
 )
@@ -423,7 +593,9 @@ knitr::kable(
 
 **Nota estadística uniforme:** M4 sin ponderar, efectos fijos de celda y
 ciclo-régimen, controles completos y exposición climática. Error wild cluster
-restricted-t por `r metadatos_resultados$n_provincias` provincias, con
+restricted-t por `r metadatos_resultados$n_provincias` grupos territoriales
+(`r metadatos_resultados$n_provincias - 1L` provincias y el código 90, Zona No
+Delimitada), con
 `r format(repeticiones_wild, big.mark = ".", decimal.mark = ",", scientific = FALSE)`
 repeticiones Rademacher y referencia de `r gl_wild` grados de libertad; unidades
 según la tabla. N=`r format(metadatos_resultados$n_observaciones, big.mark = ".", decimal.mark = ",", scientific = FALSE)`.
@@ -432,7 +604,7 @@ La prueba wild cluster restricted-t usa pesos Rademacher,
 `r format(repeticiones_wild, big.mark = ".", decimal.mark = ",", scientific = FALSE)`
 repeticiones, la hipótesis nula impuesta y `r gl_wild` grados de libertad de
 referencia. Los coeficientes coinciden con M4; la tabla reporta el valor p
-bootstrap, el error estándar agrupado por provincia y los intervalos t con
+bootstrap, el error estándar agrupado por grupo territorial y los intervalos t con
 `r gl_wild` grados de libertad.
 Es una sensibilidad a pocos clústeres para la especificación no ponderada, no
 un estimador basado en diseño muestral: los microdatos públicos no identifican
@@ -614,22 +786,247 @@ restringe de forma preespecificada a `inev`, `imat` e `ilyl`.
 La inferencia principal usa clústeres por
 `r metadatos_resultados$n_celdas` celdas climáticas. La base también identifica
 `r metadatos_resultados$n_cantones` cantones y
-`r metadatos_resultados$n_provincias` provincias; por ello, las tablas de
+`r metadatos_resultados$n_provincias` grupos territoriales
+(`r metadatos_resultados$n_provincias - 1L` provincias y el código 90, Zona No
+Delimitada); por ello, las tablas de
 robustez presentan estimaciones agrupando alternativamente por cantón y
 provincia. El número de estudiantes no es el número efectivo de clústeres:
 en un diseño con exposiciones compartidas dentro de celdas o áreas
 administrativas, la incertidumbre debe reflejar esa dependencia espacial.
 
+## Diagnósticos de heterocedasticidad y robustez cantonal
+
+La prueba clásica de Breusch–Pagan se calcula sobre la especificación M4 antes
+de agrupar los errores. Rechaza homocedasticidad para ambas exposiciones; esta
+prueba detecta heterocedasticidad, no dependencia intraclúster.
+
+```{r breusch-pagan-m4, echo=FALSE}
+bp_m4 <- read.csv(
+  file.path("resultados", "tablas", "breusch_pagan_m4.csv"),
+  check.names = FALSE
+)
+knitr::kable(
+  bp_m4[, c("modelo", "n", "bp_statistic", "bp_df", "bp_p_label")],
+  digits = 3,
+  col.names = c("Especificación", "N", "LM", "gl", "p"),
+  caption = "Prueba de Breusch–Pagan para M4"
+)
+```
+
+La sensibilidad con efectos fijos cantonales conserva N, controles y
+ciclo-régimen y reemplaza los efectos fijos de celda por `dpa_cant`. Se muestra
+la inferencia agrupada por celda y cantón junto a la estimación base del Issue
+#2.
+
+```{r robustez-fe-cantonal, echo=FALSE}
+fe_cantonal <- read.csv(
+  file.path("resultados", "tablas", "modelos_fe_cantonal.csv"),
+  check.names = FALSE
+)
+fe_cantonal$exposicion <- c(
+  anom_tmax_lectivo = "Anomalía Tmax (°C)",
+  dias_p90_10_lectivo = "Días sobre p90 (por 10 días)"
+)[fe_cantonal$exposicion]
+fe_cantonal$cluster <- c(
+  cell_id = "Celda (64)", dpa_cant = "Cantón (160)"
+)[fe_cantonal$cluster]
+fe_cantonal$M4_M5 <- paste(fe_cantonal$especificacion, fe_cantonal$cluster)
+fe_cantonal$p <- formatC(fe_cantonal$p.value, format = "f", digits = 3)
+fe_cantonal$p_base <- formatC(fe_cantonal$baseline_p.value, format = "f", digits = 3)
+knitr::kable(
+  fe_cantonal[, c(
+    "exposicion", "M4_M5", "estimate", "std.error", "p",
+    "baseline_estimate", "baseline_std.error", "p_base", "N"
+  )],
+  digits = 3,
+  col.names = c(
+    "Exposición", "Modelo / agrupamiento", "FE cantonal: coef.", "EE",
+    "p", "Base: coef.", "EE base", "p base", "N"
+  ),
+  caption = "Robustez con efectos fijos cantonales"
+)
+```
+
+Los coeficientes cantonales siguen siendo pequeños e imprecisos. La estimación
+cantonal no constituye un segundo resultado principal ni corrige la medición
+territorial aproximada.
+
+## Modelo multinivel: ICC, Mundlak y pendientes provinciales
+
+M0 atribuye 1,73 % de la varianza al nivel provincial y 19,20 % al cantonal
+anidado, para un ICC territorial acumulado de 20,92 %. ML1 separa cada
+exposición en variación dentro del cantón (`_within`) y diferencias entre
+medias cantonales (`_between`). ML2 añade pendientes aleatorias provinciales;
+sus coeficientes fijos son promedios condicionales y sus desviaciones por
+provincia son efectos aleatorios estimados con contracción.
+
+```{r modelo-multinivel-tablas, echo=FALSE}
+icc_multinivel <- read.csv(
+  file.path("resultados", "tablas", "modelo_multinivel_icc.csv"),
+  check.names = FALSE
+)
+icc_varianza <- data.frame(
+  nivel = c("Provincia", "Cantón dentro de provincia", "Estudiante (residual)",
+            "Total"),
+  varianza = c(
+    icc_multinivel$var_provincia,
+    icc_multinivel$var_canton,
+    icc_multinivel$var_residuo_estudiante,
+    icc_multinivel$var_total
+  ),
+  proporcion = c(
+    icc_multinivel$ICC_provincial,
+    icc_multinivel$ICC_cantonal,
+    1 - icc_multinivel$ICC_territorial_acumulado,
+    1
+  )
+)
+knitr::kable(
+  icc_varianza,
+  digits = 4,
+  col.names = c("Componente M0", "Varianza", "Proporción"),
+  caption = "Descomposición de varianza e ICC en M0"
+)
+
+coef_multinivel <- read.csv(
+  file.path("resultados", "tablas", "modelo_multinivel_coeficientes.csv"),
+  check.names = FALSE
+)
+coef_multinivel$exposicion <- c(
+  anom_tmax_lectivo = "Anomalía Tmax (°C)",
+  dias_p90_10_lectivo = "Días sobre p90 (por 10 días)"
+)[coef_multinivel$exposicion]
+coef_multinivel$termino <- ifelse(
+  grepl("_within$", coef_multinivel$termino), "Within (cantón)",
+  "Between (media cantonal)"
+)
+coef_multinivel$p <- formatC(coef_multinivel$p_value, format = "f", digits = 4)
+knitr::kable(
+  coef_multinivel[, c(
+    "modelo", "exposicion", "termino", "estimate", "std_error",
+    "estadistico_t", "grados_libertad", "p", "N"
+  )],
+  digits = 4,
+  col.names = c(
+    "Modelo", "Exposición", "Término", "Estimación", "EE", "t",
+    "gl Satterthwaite", "p", "N"
+  ),
+  caption = "Coeficientes fijos de ML1 y ML2"
+)
+
+lrt_multinivel <- read.csv(
+  file.path("resultados", "tablas", "modelo_multinivel_lrt.csv"),
+  check.names = FALSE
+)
+lrt_multinivel$p <- formatC(lrt_multinivel$p_value, format = "e", digits = 3)
+knitr::kable(
+  lrt_multinivel[, c("comparacion", "chisq", "df", "p", "ML2_singular")],
+  digits = 3,
+  col.names = c("Comparación", "χ²", "gl", "p", "ML2 singular"),
+  caption = "Razón de verosimilitud ML1 frente a ML2"
+)
+
+pendientes_prov <- read.csv(
+  file.path(
+    "resultados", "tablas", "modelo_multinivel_pendientes_provinciales.csv"
+  ),
+  check.names = FALSE
+)
+nombres_prov <- c(
+  "01" = "Azuay", "02" = "Bolívar", "03" = "Cañar", "04" = "Carchi",
+  "05" = "Cotopaxi", "06" = "Chimborazo", "07" = "El Oro",
+  "08" = "Esmeraldas", "09" = "Guayas", "10" = "Imbabura",
+  "11" = "Loja", "12" = "Los Ríos", "13" = "Manabí",
+  "14" = "Morona Santiago", "15" = "Napo", "16" = "Pastaza",
+  "17" = "Pichincha", "18" = "Tungurahua",
+  "19" = "Zamora Chinchipe", "20" = "Galápagos", "21" = "Sucumbíos",
+  "22" = "Orellana", "23" = "Santo Domingo de los Tsáchilas",
+  "24" = "Santa Elena", "90" = "Zona No Delimitada"
+)
+codigo_prov <- ifelse(
+  as.integer(pendientes_prov$dpa_prov) == 90,
+  "90", sprintf("%02d", as.integer(pendientes_prov$dpa_prov))
+)
+pendientes_prov$provincia <- unname(nombres_prov[codigo_prov])
+pendientes_prov$exposicion <- c(
+  anom_tmax_lectivo = "Anomalía Tmax (°C)",
+  dias_p90_10_lectivo = "Días sobre p90 (por 10 días)"
+)[pendientes_prov$exposicion]
+pendientes_prov <- pendientes_prov[order(
+  pendientes_prov$exposicion, pendientes_prov$dpa_prov
+), ]
+knitr::kable(
+  pendientes_prov[, c(
+    "provincia", "exposicion", "desviacion_pendiente",
+    "pendiente_condicional", "sd_pendiente_aleatoria"
+  )],
+  digits = 3,
+  col.names = c(
+    "Provincia", "Exposición", "Desviación aleatoria", "Pendiente condicional",
+    "DE de la pendiente provincial"
+  ),
+  caption = "Desviaciones de pendiente provincial estimadas en ML2"
+)
+```
+
+El coeficiente `_within` de días sobre p90 es negativo y significativo en ML1
+(`p = 0,0113`), bajo una pendiente homogénea. En ML2 el promedio `_within` es
+−0,0362 (EE = 0,0131; `p = 0,0099`), y el LRT favorece pendientes provinciales
+heterogéneas (χ² = 139,20; 2 gl; `p = 5,94 × 10⁻³¹`). Por tanto, la asociación
+promedio persiste en este modelo multinivel, pero su magnitud y distribución
+territorial cambian al permitir heterogeneidad. La inferencia multinivel no
+agrupa por celda climática y no sustituye los errores agrupados ni el wild
+cluster bootstrap de la especificación principal. Los efectos `_between`
+negativos describen diferencias transversales entre medias cantonales; no
+deben leerse como efecto causal de trasladar una exposición entre cantones. El
+LRT de componentes de varianza usa una aproximación asintótica y requiere
+cautela porque la hipótesis nula está en la frontera paramétrica.
+
 ## Figuras
 
 El pipeline genera las figuras a partir de la base analítica y de las
-estimaciones.
-Las imágenes presentes en el checkout proceden de una ejecución anterior y no
-se actualizaron con los cambios temporales y econométricos recientes.
+estimaciones. Las imágenes existentes se conservan como productos del pipeline;
+no se regeneraron ejecutando 03/04/05 en esta actualización.
 
 ![Medias descriptivas del puntaje global estandarizado y de la anomalía de temperatura máxima por ciclo y régimen; no representan efectos causales.](../resultados/figuras/figura_resumen_ciclo_regimen.png)
 
 ![Coeficientes de M4 y M5 con intervalos de confianza del 95%; errores estándar agrupados por celda climática.](../resultados/figuras/figura_modelos_principales.png)
+
+**Descripción de las figuras.** La primera figura muestra las medias
+descriptivas del puntaje global y de la anomalía por ciclo y régimen; la segunda
+presenta los coeficientes de M4 y M5 con intervalos de confianza del 95 %. Las
+figuras sirven como referencia gráfica de los artefactos presentes.
+
+**Discusión de las figuras.** Los intervalos de la segunda figura cruzan el
+cero, lo que es coherente con la falta de significancia de los coeficientes
+principales. La primera figura ayuda a ver la heterogeneidad de exposición entre
+regímenes, pero no identifica un efecto: las diferencias de puntaje pueden
+reflejar composición, escuela o territorio. Por eso las figuras se usan como
+apoyo descriptivo y no como validación causal.
+
+## Discusión de los resultados
+
+Los resultados principales son pequeños, imprecisos y sensibles a la
+ponderación. La anomalía no significativa en M4 y el coeficiente positivo no
+significativo en M5 sugieren que la asociación no tiene una dirección estable en
+la muestra. Para días sobre p90, ambos coeficientes son cercanos a cero. La
+comparación con la literatura debe ser cautelosa: Park et al. documentan
+penalizaciones del calor en escuelas de Estados Unidos [@park2020heat], Cho
+encuentra efectos del calor estival en cohortes [@cho2017effects] y Hoffmann et
+al. reportan efectos desiguales en Colombia [@hoffmann2023unequal]. Las
+diferencias pueden provenir de la medición —celda climática y fecha
+institucional, no temperatura del aula ni fecha individual—, de la composición
+de la muestra, de la ponderación y del número limitado de celdas para la
+inferencia. También pueden reflejar adaptación institucional o infraestructura
+escolar no observada.
+
+El aporte del trabajo es contextual y metodológico: ofrece una estimación
+auditable para Ecuador con dos indicadores de exposición y un pipeline
+reproducible. La discusión no convierte la ausencia de significancia en prueba
+de ausencia de efecto; la interpretación correcta es que la evidencia disponible
+no permite sostener una penalización general del calor sobre el puntaje. Las
+figuras y tablas deben leerse como descripciones de asociaciones condicionales,
+no como estimaciones causales.
 
 ## Batería complementaria
 
@@ -702,7 +1099,10 @@ knitr::kable(
 como resultado y difieren en outcome bruto, ubicación geográfica, efectos
 fijos, agrupación administrativa o muestra disponible. Las unidades son °C
 para anomalía y diez días para p90. Se reportan con su N y nivel de clúster;
-los resultados son exploratorios y no se interpretan causalmente.
+los resultados son exploratorios y no se interpretan causalmente. La
+sensibilidad R9 excluye la Zona No Delimitada (código 90) y reestima M4/M5 con
+las 24 provincias administrativas; su archivo específico es
+[`modelos_sensibilidad_sin_zona_no_delimitada.csv`](../resultados/tablas/modelos_sensibilidad_sin_zona_no_delimitada.csv).
 
 Los archivos completos están disponibles en
 [`tabla3_bins_ventanas_placebo.csv`](../resultados/tablas/tabla3_bins_ventanas_placebo.csv),

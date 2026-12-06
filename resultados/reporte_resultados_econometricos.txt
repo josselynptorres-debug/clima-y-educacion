@@ -302,7 +302,7 @@ Diagnóstico curricular y decisión analítica por puntaje:
 ========================================================================================
 1. PREPARACIÓN ANALÍTICA Y DIAGNÓSTICO DE IDENTIFICACIÓN
 ========================================================================================
-Observaciones analíticas: 37028 | ciclos: 4 | regímenes: 2 | celdas: 64 | cantones: 160 | provincias: 25 | escuelas: 878
+Observaciones analíticas: 37028 | ciclos: 4 | regímenes: 2 | celdas: 64 | cantones: 160 | grupos territoriales: 25 (24 provincias + código 90) | escuelas: 878
 Escuelas que aparecen en 2 o más ciclos: 226
 
 Verificación de z-scores por ciclo:
@@ -396,7 +396,7 @@ Interpretación M4/M5:
 - M5 minimiza la suma de residuos cuadrados ponderada por fex_inev; bajo la validez del diseño y de los factores de expansión, apunta a la proyección lineal condicional de la población representada por INEVAL.
 - M4 y M5 conservan muestra, outcome, controles y efectos fijos; difieren en la contribución relativa de cada observación. Ninguno es un efecto causal ni se selecciona por significancia estadística.
 - Se reportan lado a lado magnitud, dirección e incertidumbre. Diferencias reflejan sensibilidad a composición y ponderación.
-- Dependencia agrupada principal: 64 celdas climáticas. El archivo contiene además 160 cantones y 25 provincias; la robustez reagrupa alternativamente por cantón y provincia.
+- Dependencia agrupada principal: 64 celdas climáticas. El archivo contiene además 160 cantones y 25 grupos territoriales (24 provincias y el código 90, Zona No Delimitada); la robustez reagrupa alternativamente por cantón y provincia.
   A_anom_tmax_M1: N=37028, R2 within=4.8671e-05, clústeres=64
   A_anom_tmax_M2: N=37028, R2 within=0.12972, clústeres=64
   A_anom_tmax_M3: N=37028, R2 within=0.11891, clústeres=64
@@ -571,6 +571,10 @@ Interpretación M4/M5:
   E_R6_cluster_cell_id_dias_p90: N=37028, R2 within=0.12, clústeres=64
   E_R6_cluster_dpa_cant_dias_p90: N=37028, R2 within=0.12, clústeres=160
   E_R6_cluster_dpa_prov_dias_p90: N=37028, R2 within=0.12, clústeres=25
+  E_R9_sin_zona_no_delimitada_anom_tmax_M4: N=36895, R2 within=0.11999, clústeres=64
+  E_R9_sin_zona_no_delimitada_anom_tmax_M5_ponderado: N=36895, R2 within=0.12104, clústeres=64
+  E_R9_sin_zona_no_delimitada_dias_p90_M4: N=36895, R2 within=0.12003, clústeres=64
+  E_R9_sin_zona_no_delimitada_dias_p90_M5_ponderado: N=36895, R2 within=0.12069, clústeres=64
   E_R7_anom_tmean: N=37028, R2 within=0.12, clústeres=64
 
 ========================================================================================
@@ -578,6 +582,8 @@ Interpretación M4/M5:
 ========================================================================================
 
 Sensibilidad de umbrales p95 y 30 C: C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/resultados/tablas/modelos_sensibilidad_umbrales.csv (misma fórmula M4/M5, sin cambiar la especificación principal).
+
+Sensibilidad sin código 90 (24 provincias): C:/Users/ASUS/OneDrive/Escritorio/Scritp 1/clima-y-educacion/resultados/tablas/modelos_sensibilidad_sin_zona_no_delimitada.csv (misma fórmula M4/M5, sin cambiar la especificación principal).
 
 Diagnóstico nacional por modelo y régimen:
             regimen     N n_celdas n_ciclos sd_exposicion celdas_evaluadas
@@ -873,7 +879,7 @@ Resúmenes tidy — Bloque D:
 218:  0.189819241 0.128586278 1.448709e-01 18077 0.1060855         64
 219: -0.023550958 0.013109265 7.720737e-02 18077 0.1060855         64
 220: -0.015495322 0.012314708 2.129348e-01 18077 0.1060855         64
-Tabla E: resultados/tablas/tabla5_robustez.csv (261 filas tidy)
+Tabla E: resultados/tablas/tabla5_robustez.csv (305 filas tidy)
 
 Resúmenes tidy — Bloque E:
                       model_id                               escenario
@@ -884,11 +890,11 @@ Resúmenes tidy — Bloque E:
   4: E_R1_inev_bruto_anom_tmax              R1 puntaje bruto anom_tmax
   5: E_R1_inev_bruto_anom_tmax              R1 puntaje bruto anom_tmax
  ---                                                                  
-257:           E_R7_anom_tmean R7 anomalía de temperatura media diaria
-258:           E_R7_anom_tmean R7 anomalía de temperatura media diaria
-259:           E_R7_anom_tmean R7 anomalía de temperatura media diaria
-260:           E_R7_anom_tmean R7 anomalía de temperatura media diaria
-261:           E_R7_anom_tmean R7 anomalía de temperatura media diaria
+301:           E_R7_anom_tmean R7 anomalía de temperatura media diaria
+302:           E_R7_anom_tmean R7 anomalía de temperatura media diaria
+303:           E_R7_anom_tmean R7 anomalía de temperatura media diaria
+304:           E_R7_anom_tmean R7 anomalía de temperatura media diaria
+305:           E_R7_anom_tmean R7 anomalía de temperatura media diaria
                            term    estimate   std.error      p.value     N
                          <char>       <num>       <num>        <num> <int>
   1:          anom_tmax_lectivo  0.05275165 1.222179093 9.657089e-01 37028
@@ -897,11 +903,11 @@ Resúmenes tidy — Bloque E:
   4:               I(I(edad^2)) -0.34822763 0.147037698 2.095125e-02 37028
   5:              tp_areaUrbana  1.45929211 0.918372380 1.170672e-01 37028
  ---                                                                      
-257: sostenimientoFiscomisional -0.42309822 0.060183658 1.770951e-09 37028
-258:        sostenimientoFiscal -0.76298906 0.045160738 4.411564e-25 37028
-259:         prec_media_lectivo  0.18696551 0.112642187 1.019213e-01 37028
-260: I(I(prec_media_lectivo^2)) -0.02159624 0.009348456 2.416861e-02 37028
-261:           rh_media_lectivo -0.01416456 0.012222122 2.508597e-01 37028
+301: sostenimientoFiscomisional -0.42309822 0.060183658 1.770951e-09 37028
+302:        sostenimientoFiscal -0.76298906 0.045160738 4.411564e-25 37028
+303:         prec_media_lectivo  0.18696551 0.112642187 1.019213e-01 37028
+304: I(I(prec_media_lectivo^2)) -0.02159624 0.009348456 2.416861e-02 37028
+305:           rh_media_lectivo -0.01416456 0.012222122 2.508597e-01 37028
      r2_within n_clusters
          <num>      <int>
   1: 0.1138326         64
@@ -910,13 +916,13 @@ Resúmenes tidy — Bloque E:
   4: 0.1138326         64
   5: 0.1138326         64
  ---                     
-257: 0.1199953         64
-258: 0.1199953         64
-259: 0.1199953         64
-260: 0.1199953         64
-261: 0.1199953         64
+301: 0.1199953         64
+302: 0.1199953         64
+303: 0.1199953         64
+304: 0.1199953         64
+305: 0.1199953         64
 
-Inferencia provincial de pocos clústeres: wild cluster restricted-t con pesos Rademacher y 9.999 repeticiones, 25 provincias:
+Inferencia provincial de pocos clústeres: wild cluster restricted-t con pesos Rademacher y 9.999 repeticiones, 25 grupos territoriales (24 provincias y el código 90, Zona No Delimitada):
                   term     estimate   std.error  statistic df_clusters p.value
                 <char>        <num>       <num>      <num>       <int>   <num>
 1:   anom_tmax_lectivo  0.001351927 0.043403332  0.0311480          24  0.9738
@@ -4942,6 +4948,108 @@ Within R2                              0.12000
 ---
 Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1 
 
+--- Bloque E — R9 excluye zona no delimitada ---
+
+Modelo: E_R9_sin_zona_no_delimitada_anom_tmax_M4
+                                 modelos[[id]]
+Dependent Var.:                   z_inev_ciclo
+                                              
+anom_tmax_lectivo              0.0004 (0.0476)
+tp_sexoHombre              -0.1086*** (0.0095)
+edad                          0.6172* (0.2371)
+I(I(edad^2))                -0.0192** (0.0067)
+tp_areaUrbana                 0.0973* (0.0466)
+sostenimientoMunicipal     -0.7813*** (0.0872)
+sostenimientoFiscomisional -0.4241*** (0.0605)
+sostenimientoFiscal        -0.7631*** (0.0451)
+prec_media_lectivo             0.1845 (0.1127)
+I(I(prec_media_lectivo^2))   -0.0215* (0.0093)
+rh_media_lectivo              -0.0122 (0.0149)
+Fixed-Effects:             -------------------
+cell_id                                    Yes
+ciclo_regimen                              Yes
+__________________________ ___________________
+S.E.: Clustered                    by: cell_id
+Observations                            36,895
+Within R2                              0.11999
+---
+Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1 
+
+Modelo: E_R9_sin_zona_no_delimitada_anom_tmax_M5_ponderado
+                                 modelos[[id]]
+Dependent Var.:                   z_inev_ciclo
+                                              
+anom_tmax_lectivo              0.0780 (0.0521)
+tp_sexoHombre              -0.0837*** (0.0146)
+edad                          0.3998. (0.2135)
+I(I(edad^2))                 -0.0132* (0.0058)
+tp_areaUrbana                  0.0664 (0.0416)
+sostenimientoMunicipal     -0.7189*** (0.0836)
+sostenimientoFiscomisional -0.3552*** (0.0559)
+sostenimientoFiscal        -0.7527*** (0.0336)
+prec_media_lectivo             0.1606 (0.1086)
+I(I(prec_media_lectivo^2))   -0.0140. (0.0077)
+rh_media_lectivo              -0.0088 (0.0149)
+Fixed-Effects:             -------------------
+cell_id                                    Yes
+ciclo_regimen                              Yes
+__________________________ ___________________
+S.E.: Clustered                    by: cell_id
+Observations                            36,895
+Within R2                              0.12104
+---
+Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1 
+
+Modelo: E_R9_sin_zona_no_delimitada_dias_p90_M4
+                                 modelos[[id]]
+Dependent Var.:                   z_inev_ciclo
+                                              
+dias_p90_10_lectivo           -0.0044 (0.0092)
+tp_sexoHombre              -0.1087*** (0.0095)
+edad                          0.6165* (0.2370)
+I(I(edad^2))                -0.0192** (0.0067)
+tp_areaUrbana                 0.0970* (0.0466)
+sostenimientoMunicipal     -0.7813*** (0.0872)
+sostenimientoFiscomisional -0.4236*** (0.0603)
+sostenimientoFiscal        -0.7630*** (0.0451)
+prec_media_lectivo             0.1874 (0.1150)
+I(I(prec_media_lectivo^2))   -0.0215* (0.0094)
+rh_media_lectivo              -0.0138 (0.0120)
+Fixed-Effects:             -------------------
+cell_id                                    Yes
+ciclo_regimen                              Yes
+__________________________ ___________________
+S.E.: Clustered                    by: cell_id
+Observations                            36,895
+Within R2                              0.12003
+---
+Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1 
+
+Modelo: E_R9_sin_zona_no_delimitada_dias_p90_M5_ponderado
+                                 modelos[[id]]
+Dependent Var.:                   z_inev_ciclo
+                                              
+dias_p90_10_lectivo            0.0032 (0.0082)
+tp_sexoHombre              -0.0843*** (0.0146)
+edad                          0.4064. (0.2125)
+I(I(edad^2))                 -0.0134* (0.0058)
+tp_areaUrbana                  0.0665 (0.0418)
+sostenimientoMunicipal     -0.7187*** (0.0838)
+sostenimientoFiscomisional -0.3518*** (0.0555)
+sostenimientoFiscal        -0.7518*** (0.0333)
+prec_media_lectivo             0.1689 (0.1142)
+I(I(prec_media_lectivo^2))   -0.0143. (0.0079)
+rh_media_lectivo              -0.0174 (0.0141)
+Fixed-Effects:             -------------------
+cell_id                                    Yes
+ciclo_regimen                              Yes
+__________________________ ___________________
+S.E.: Clustered                    by: cell_id
+Observations                            36,895
+Within R2                              0.12069
+---
+Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1 
+
 --- Bloque E — R7 temperatura media ---
 
 Modelo: E_R7_anom_tmean
@@ -4981,11 +5089,11 @@ Matrix products: default
   LAPACK version 3.12.1
 
 locale:
-[1] LC_COLLATE=Spanish_Spain.utf8  LC_CTYPE=Spanish_Spain.utf8   
-[3] LC_MONETARY=Spanish_Spain.utf8 LC_NUMERIC=C                  
-[5] LC_TIME=Spanish_Spain.utf8    
+[1] LC_COLLATE=Spanish_Mexico.utf8  LC_CTYPE=Spanish_Mexico.utf8   
+[3] LC_MONETARY=Spanish_Mexico.utf8 LC_NUMERIC=C                   
+[5] LC_TIME=Spanish_Mexico.utf8    
 
-time zone: America/Bogota
+time zone: America/Guayaquil
 tzcode source: internal
 
 attached base packages:

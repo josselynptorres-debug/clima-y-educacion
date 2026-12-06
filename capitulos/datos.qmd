@@ -1,0 +1,524 @@
+---
+title: "Datos"
+---
+
+```{r setup-datos, include=FALSE}
+archivo_resumen <- file.path("resultados", "resumen_manuscrito.rds")
+if (!file.exists(archivo_resumen)) {
+  stop(
+    "No se encontró el resumen del manuscrito. Ejecute ",
+    "scripts/05_resultados_manuscrito.R.",
+    call. = FALSE
+  )
+}
+resumen_manuscrito <- readRDS(archivo_resumen)
+metadatos <- resumen_manuscrito$metadatos
+muestra_regimen <- as.data.frame(resumen_manuscrito$muestra_ciclo_regimen)
+muestra_por_regimen <- aggregate(N ~ regimen, muestra_regimen, sum)
+n_costa <- muestra_por_regimen$N[
+  muestra_por_regimen$regimen == "Costa-Galapagos"
+]
+n_sierra <- muestra_por_regimen$N[
+  muestra_por_regimen$regimen == "Sierra-Amazonia"
+]
+if (length(n_costa) != 1L || length(n_sierra) != 1L) {
+  stop("El resumen no contiene una muestra completa para ambos regímenes.")
+}
+
+archivo_base <- file.path("bases", "base_maestra_bachillerato.rds")
+if (!file.exists(archivo_base)) {
+  stop(
+    "No se encontró la base maestra. Ejecute bases/03_preparacion_base_maestra.R.",
+    call. = FALSE
+  )
+}
+base_datos <- as.data.frame(readRDS(archivo_base))
+base_datos$dias_p90_10 <- base_datos$dias_gt_p90_lectivo / 10
+base_datos$ciclo_regimen <- interaction(
+  base_datos$ciclo,
+  base_datos$regimen,
+  drop = TRUE
+)
+formatear_recuento <- function(x) {
+  format(x, big.mark = ".", decimal.mark = ",", scientific = FALSE)
+}
+```
+
+## Fuentes y unidad de análisis
+
+La base analítica combina dos fuentes. Los microdatos de Ser Estudiante de
+INEVAL aportan los puntajes y las características individuales e
+institucionales de estudiantes de tercero de Bachillerato en
+`r metadatos$n_ciclos` ciclos (`r paste(metadatos$ciclos, collapse = ", ")`).
+Las series diarias de NASA POWER aportan temperatura máxima, media y mínima,
+precipitación y humedad relativa, asignadas a la celda de grilla del
+establecimiento. La unidad de observación es el estudiante y la muestra
+analítica contiene
+`r formatear_recuento(metadatos$n_observaciones)` observaciones. La base cubre
+`r metadatos$n_celdas` celdas climáticas, `r metadatos$n_cantones` cantones y
+`r metadatos$n_provincias` grupos territoriales (`r metadatos$n_provincias - 1L`
+provincias y el código 90, Zona No Delimitada).
+
+## Tabla de variables
+
+| Dimensión | Variable | Descripción | Escala o unidad |
+|---|---|---|---|
+| Resultados educativos | `inev_z_ciclo` | Puntaje global estandarizado dentro del ciclo | Desviaciones estándar |
+| Resultados educativos | `imat_z_ciclo` | Puntaje de Matemáticas estandarizado | Desviaciones estándar |
+| Resultados educativos | `ilyl_z_ciclo` | Puntaje de Lengua y Literatura estandarizado | Desviaciones estándar |
+| Exposición climática | `anom_tmax_lectivo` | Media de Tmax de la ventana lectiva menos la media histórica local de los mismos meses | Grados Celsius |
+| Exposición climática | `dias_gt_p90_lectivo` | Días de la ventana lectiva con Tmax superior al percentil 90 local | Conteo de días |
+| Exposición climática | `dias_p90_10` | Días sobre el percentil 90 escalados por diez | Diez días |
+| Controles climáticos | `prec_media_lectivo` | Precipitación media diaria de la ventana lectiva | Milímetros por día |
+| Controles climáticos | `rh_media_lectivo` | Humedad relativa media de la ventana lectiva | Porcentaje |
+| Controles individuales | `tp_sexo` | Sexo del estudiante | Hombre / Mujer |
+| Controles individuales | `edad` | Edad del estudiante | Años |
+| Controles individuales | `tp_area` | Área de ubicación del establecimiento | Rural / Urbana |
+| Controles institucionales | `sostenimiento` | Tipo de sostenimiento del establecimiento | Categorías 1 a 4 |
+| Identificadores geográficos | `regimen`, `ciclo`, `cell_id`, `dpa_prov` | Régimen, ciclo, celda climática y provincia | Categóricas |
+
+: Tabla de variables agrupadas por dimensión analítica.
+
+## Estadísticos descriptivos
+
+```{r descriptivos, echo=FALSE}
+vars_descriptivas <- c(
+  "inev_z_ciclo", "imat_z_ciclo", "ilyl_z_ciclo", "anom_tmax_lectivo",
+  "dias_p90_10", "dias_gt_p90_lectivo", "prec_media_lectivo",
+  "rh_media_lectivo", "edad"
+)
+etiquetas_descriptivas <- c(
+  inev_z_ciclo = "Puntaje global (z)",
+  imat_z_ciclo = "Matemáticas (z)",
+  ilyl_z_ciclo = "Lengua y Literatura (z)",
+  anom_tmax_lectivo = "Anomalía de Tmax (°C)",
+  dias_p90_10 = "Días sobre p90 (por 10 días)",
+  dias_gt_p90_lectivo = "Días sobre p90 (conteo)",
+  prec_media_lectivo = "Precipitación media (mm/día)",
+  rh_media_lectivo = "Humedad relativa (%)",
+  edad = "Edad (años)"
+)
+estadistico_descriptivo <- function(v) {
+  v <- v[is.finite(v)]
+  c(
+    N = length(v),
+    Media = mean(v),
+    DE = sd(v),
+    Min = min(v),
+    Mediana = median(v),
+    Max = max(v)
+  )
+}
+tabla_descriptiva <- t(sapply(base_datos[vars_descriptivas], estadistico_descriptivo))
+tabla_descriptiva <- data.frame(
+  Variable = etiquetas_descriptivas[rownames(tabla_descriptiva)],
+  tabla_descriptiva,
+  check.names = FALSE
+)
+knitr::kable(
+  tabla_descriptiva,
+  digits = 2,
+  col.names = c("Variable", "N", "Media", "DE", "Mín.", "Mediana", "Máx."),
+  caption = "Estadísticos descriptivos de las variables del análisis",
+  row.names = FALSE
+)
+```
+
+**Lectura de la tabla.** Los puntajes estandarizados tienen media cercana a cero
+y desviación estándar cercana a uno por construcción. La anomalía media es
+ligeramente positiva (0,18 °C) y la exposición a días sobre el percentil 90 es
+intensa: en promedio, 35,4 días de la ventana lectiva superan el umbral local.
+La dispersión de la exposición es amplia, con un mínimo de cero días y un
+máximo de 170 días, lo que confirma que la muestra combina territorios con
+regímenes térmicos distintos. Las variables se presentan con dos decimales,
+dentro del rango de dos a tres decimales solicitado.
+
+## Matriz de correlación parcial
+
+```{r correlacion, echo=FALSE}
+vars_correlacion <- c(
+  "inev_z_ciclo", "imat_z_ciclo", "ilyl_z_ciclo", "anom_tmax_lectivo",
+  "dias_p90_10", "prec_media_lectivo", "rh_media_lectivo", "edad"
+)
+etiquetas_correlacion <- c(
+  inev_z_ciclo = "Puntaje global",
+  imat_z_ciclo = "Matemáticas",
+  ilyl_z_ciclo = "Lengua",
+  anom_tmax_lectivo = "Anomalía Tmax",
+  dias_p90_10 = "Días p90 (10 d)",
+  prec_media_lectivo = "Precipitación",
+  rh_media_lectivo = "Humedad",
+  edad = "Edad"
+)
+residuo_ciclo_regimen <- function(v) {
+  datos_residuo <- data.frame(valor = v, grupo = base_datos$ciclo_regimen)
+  residuals(lm(valor ~ grupo, data = datos_residuo))
+}
+matriz_residuos <- sapply(base_datos[vars_correlacion], residuo_ciclo_regimen)
+cor_parcial <- cor(matriz_residuos, use = "pairwise.complete.obs")
+rownames(cor_parcial) <- etiquetas_correlacion[rownames(cor_parcial)]
+colnames(cor_parcial) <- etiquetas_correlacion[colnames(cor_parcial)]
+knitr::kable(
+  round(cor_parcial, 2),
+  caption = "Matriz de correlación parcial controlando por ciclo-régimen",
+  align = "c"
+)
+```
+
+**Lectura de la tabla.** Las correlaciones se calculan sobre los residuos de
+cada variable después de retirar efectos fijos de ciclo-régimen, por lo que
+describen la asociación dentro de cada combinación de ciclo y régimen. La
+correlación entre el puntaje global y la anomalía térmica es prácticamente nula
+(-0,01) y la de días sobre p90 es -0,02; ambas son coherentes con los
+coeficientes pequeños de los modelos. En cambio, la anomalía y los días sobre
+p90 comparten una correlación alta (0,73), por lo que no se incluyen
+simultáneamente como exposiciones en un mismo modelo. La precipitación y la
+humedad también están correlacionadas (0,41), lo que se considera en el
+diagnóstico de colinealidad.
+
+```{r mapa-correlacion, echo=FALSE, fig.cap="Mapa de calor de la matriz de correlación parcial controlando por ciclo-régimen."}
+par(mar = c(8, 8, 3, 1))
+n_var <- ncol(cor_parcial)
+paleta <- colorRampPalette(c("#B2182B", "#F7F7F7", "#2166AC"))(101)
+image(
+  1:n_var, 1:n_var, cor_parcial[, n_var:1],
+  col = paleta, zlim = c(-1, 1), axes = FALSE,
+  xlab = "", ylab = "", main = "Correlación parcial"
+)
+axis(1, at = 1:n_var, labels = rownames(cor_parcial), las = 2, cex.axis = 0.7)
+axis(2, at = 1:n_var, labels = rev(colnames(cor_parcial)), las = 2, cex.axis = 0.7)
+text(
+  rep(1:n_var, times = n_var),
+  rep(1:n_var, each = n_var),
+  labels = as.vector(format(round(cor_parcial[, n_var:1], 2), nsmall = 2)),
+  cex = 0.7
+)
+box()
+```
+
+## Matriz de colinealidad
+
+```{r colinealidad, echo=FALSE}
+base_datos$edad_c <- base_datos$edad - mean(base_datos$edad, na.rm = TRUE)
+base_datos$prec_c <- base_datos$prec_media_lectivo -
+  mean(base_datos$prec_media_lectivo, na.rm = TRUE)
+formula_vif <- ~ anom_tmax_lectivo + tp_sexo + edad_c + I(edad_c^2) +
+  tp_area + factor(sostenimiento) + prec_c + I(prec_c^2) + rh_media_lectivo
+matriz_vif <- model.matrix(formula_vif, data = base_datos)
+matriz_vif <- matriz_vif[, colSums(is.na(matriz_vif)) == 0, drop = FALSE]
+vif_columna <- function(j) {
+  y <- matriz_vif[, j]
+  z <- matriz_vif[, -j, drop = FALSE]
+  ajuste <- lm.fit(z, y)
+  r2 <- 1 - sum(ajuste$residuals^2) / sum((y - mean(y))^2)
+  1 / (1 - r2)
+}
+columnas_vif <- which(colnames(matriz_vif) != "(Intercept)")
+valores_vif <- sapply(columnas_vif, vif_columna)
+etiquetas_vif <- c(
+  anom_tmax_lectivo = "Anomalía de Tmax (°C)",
+  tp_sexoMujer = "Sexo: mujer (ref. hombre)",
+  edad_c = "Edad (centrada)",
+  `I(edad_c^2)` = "Edad al cuadrado (centrada)",
+  tp_areaUrbana = "Área: urbana (ref. rural)",
+  `factor(sostenimiento)2` = "Sostenimiento: categoría 2",
+  `factor(sostenimiento)3` = "Sostenimiento: categoría 3",
+  `factor(sostenimiento)4` = "Sostenimiento: categoría 4",
+  prec_c = "Precipitación (centrada)",
+  `I(prec_c^2)` = "Precipitación al cuadrado (centrada)",
+  rh_media_lectivo = "Humedad relativa (%)"
+)
+tabla_vif <- data.frame(
+  Variable = etiquetas_vif[colnames(matriz_vif)[columnas_vif]],
+  VIF = valores_vif,
+  Tolerancia = 1 / valores_vif
+)
+knitr::kable(
+  tabla_vif,
+  digits = 2,
+  caption = "Factores de inflación de varianza (VIF) de la especificación M4",
+  row.names = FALSE
+)
+```
+
+**Lectura de la tabla.** El VIF se calcula sobre los regresores sustantivos de
+la especificación M4, con la edad y la precipitación centradas antes de
+construir sus términos cuadráticos. Todos los valores son inferiores a 5; el
+máximo corresponde a la precipitación (4,16) y a la humedad relativa (4,00),
+que comparten información climática. No se detecta colinealidad severa. Los
+efectos fijos de celda y de ciclo-régimen se absorben en la estimación y no se
+incluyen en esta tabla porque no son parámetros de interés sustantivo.
+
+## Prueba de normalidad
+
+```{r normalidad, echo=FALSE}
+prueba_jarque_bera <- function(v) {
+  v <- v[is.finite(v)]
+  n <- length(v)
+  media <- mean(v)
+  desv <- sd(v)
+  asimetria <- mean((v - media)^3) / desv^3
+  curtosis <- mean((v - media)^4) / desv^4
+  estadistico <- n / 6 * (asimetria^2 + (curtosis - 3)^2 / 4)
+  data.frame(
+    N = n,
+    Asimetría = asimetria,
+    Curtosis = curtosis,
+    JB = estadistico,
+    p = pchisq(estadistico, df = 2, lower.tail = FALSE)
+  )
+}
+variables_normalidad <- c(
+  "inev_z_ciclo", "anom_tmax_lectivo", "dias_p90_10",
+  "prec_media_lectivo", "rh_media_lectivo"
+)
+etiquetas_normalidad <- c(
+  inev_z_ciclo = "Puntaje global (z)",
+  anom_tmax_lectivo = "Anomalía de Tmax (°C)",
+  dias_p90_10 = "Días sobre p90 (por 10 días)",
+  prec_media_lectivo = "Precipitación media (mm/día)",
+  rh_media_lectivo = "Humedad relativa (%)"
+)
+tabla_normalidad <- do.call(
+  rbind,
+  lapply(variables_normalidad, function(v) prueba_jarque_bera(base_datos[[v]]))
+)
+tabla_normalidad <- data.frame(
+  Variable = etiquetas_normalidad[variables_normalidad],
+  tabla_normalidad
+)
+tabla_normalidad$Decisión <- ifelse(
+  tabla_normalidad$p < 0.05,
+  "Se rechaza la normalidad",
+  "No se rechaza la normalidad"
+)
+knitr::kable(
+  tabla_normalidad,
+  digits = 3,
+  col.names = c("Variable", "N", "Asimetría", "Curtosis", "JB", "p", "Decisión"),
+  caption = "Prueba de normalidad de Jarque-Bera",
+  row.names = FALSE
+)
+```
+
+**Lectura de la tabla.** Con 37.028 observaciones, la prueba de Jarque-Bera
+rechaza la normalidad de las variables analizadas; la curtosis superior a tres
+indica colas más pesadas que las de una normal. El rechazo es esperable en
+muestras grandes y no invalida por sí mismo la estimación por mínimos
+cuadrados: la inferencia se apoya en errores estándar agrupados y en
+propiedades asintóticas, no en el supuesto de normalidad exacta. La prueba se
+reporta como diagnóstico descriptivo de la distribución de los datos.
+
+## Distribución del puntaje y de la exposición
+
+```{r distribuciones, echo=FALSE, fig.cap="Distribución del puntaje global estandarizado y de la anomalía de temperatura máxima por régimen."}
+par(mfrow = c(1, 2), mar = c(6, 4, 3, 1))
+boxplot(
+  inev_z_ciclo ~ regimen, data = base_datos,
+  col = c("#F4A582", "#92C5DE"), las = 2,
+  ylab = "Puntaje global (z)", xlab = "",
+  main = "Puntaje por régimen"
+)
+boxplot(
+  anom_tmax_lectivo ~ regimen, data = base_datos,
+  col = c("#FDDBC7", "#D1E5F0"), las = 2,
+  ylab = "Anomalía de Tmax (°C)", xlab = "",
+  main = "Exposición por régimen"
+)
+```
+
+La figura muestra que el puntaje global se distribuye de forma similar en ambos
+regímenes, mientras que la exposición térmica presenta diferencias visibles.
+Costa-Galápagos concentra valores más altos y dispersos de anomalía, en línea
+con su clima más cálido. Esta heterogeneidad es la que permite comparar
+estudiantes dentro de un mismo sistema educativo, aunque la exposición siga
+siendo territorial y no una medición dentro del aula.
+
+## Muestra analítica
+
+La base analítica reúne `r resumen_manuscrito$metadatos$n_ciclos` ciclos de Ser
+Estudiante (`r paste(resumen_manuscrito$metadatos$ciclos, collapse = ", ")`)
+y limita la muestra a estudiantes de tercero de Bachillerato con puntaje global
+disponible. Las cifras de esta sección proceden de los objetos generados por
+`scripts/05_resultados_manuscrito.R` a partir de la base maestra.
+
+```{r muestra, echo=FALSE}
+resumen <- resumen_manuscrito$muestra_ciclo_regimen
+
+knitr::kable(
+  resumen,
+  digits = 2,
+  caption = "Muestra y exposición climática por ciclo y régimen"
+)
+```
+
+**Nota estadística uniforme:** descriptivos no ponderados de la muestra
+analítica; la unidad es el estudiante válido con
+`r format(metadatos$n_observaciones, big.mark = ".", decimal.mark = ",", scientific = FALSE)`
+observaciones totales,
+`r format(n_costa, big.mark = ".", decimal.mark = ",", scientific = FALSE)` en
+Costa-Galápagos y
+`r format(n_sierra, big.mark = ".", decimal.mark = ",", scientific = FALSE)` en
+Sierra-Amazonía. No aplica especificación de efectos fijos ni ponderador a esta tabla.
+
+El resumen de esta tabla proviene de `resultados/resumen_manuscrito.rds`, un
+producto existente del pipeline. La base maestra se regeneró en la ejecución
+del paso 03 del 6 de diciembre de 2026, pero 05 no se volvió a ejecutar con esa
+base en esta actualización; por ello, el resumen y las figuras no se certifican
+como productos de una cadena sincronizada 03–05.
+
+## Cobertura geográfica y climática
+
+Las variables climáticas se asignan por celda NASA POWER. La tabla siguiente
+documenta la proporción de observaciones con valores disponibles en las
+variables principales y la cobertura de la llave geográfica.
+
+```{r cobertura, echo=FALSE}
+cobertura <- resumen_manuscrito$cobertura
+
+knitr::kable(
+  cobertura,
+  digits = 2,
+  col.names = c("Variable", "Disponible (%)"),
+  caption = "Cobertura de ubicación y clima"
+)
+```
+
+**Nota estadística uniforme:** cobertura descriptiva de la base maestra
+completa (`r format(metadatos$n_observaciones, big.mark = ".", decimal.mark = ",", scientific = FALSE)` estudiantes),
+`r metadatos$n_celdas` celdas climáticas, `r metadatos$n_cantones` cantones y
+`r metadatos$n_provincias` grupos territoriales (`r metadatos$n_provincias - 1L`
+provincias y el código 90, Zona No Delimitada); sin ponderadores ni especificación econométrica.
+
+La exposición representa el clima de una celda de grilla cercana a la
+ubicación geográfica del establecimiento; no mide la temperatura dentro del
+aula ni la experiencia térmica individual. La construcción de indicadores,
+ventanas y controles se describe en el capítulo de metodología.
+
+## Correlaciones bivariadas y variación territorial
+
+Las correlaciones de Pearson y Spearman resumen asociaciones bivariadas entre
+el puntaje estandarizado, las dos exposiciones principales, precipitación,
+humedad y controles clave. Son descripciones no ajustadas; no sustituyen la
+especificación con efectos fijos ni la interpretación condicional de los
+modelos.
+
+```{r correlaciones-bivariadas-territoriales, echo=FALSE}
+matriz_pearson <- read.csv(
+  file.path("resultados", "tablas", "matriz_correlaciones_pearson.csv"),
+  check.names = FALSE
+)
+matriz_spearman <- read.csv(
+  file.path("resultados", "tablas", "matriz_correlaciones_spearman.csv"),
+  check.names = FALSE
+)
+matriz_pearson[-1] <- lapply(matriz_pearson[-1], round, digits = 3)
+matriz_spearman[-1] <- lapply(matriz_spearman[-1], round, digits = 3)
+knitr::kable(
+  matriz_pearson,
+  caption = "Correlaciones bivariadas de Pearson"
+)
+knitr::kable(
+  matriz_spearman,
+  caption = "Correlaciones bivariadas de Spearman"
+)
+```
+
+Los estadísticos provinciales describen el puntaje y las exposiciones para las
+24 provincias y la Zona No Delimitada (código 90). El resumen cantonal informa
+la distribución entre las medias de los 160 cantones, dando el mismo peso a
+cada cantón en ese resumen agregado.
+
+```{r estadisticos-territoriales, echo=FALSE}
+estadisticos_prov <- read.csv(
+  file.path("resultados", "tablas", "estadisticos_provinciales.csv"),
+  check.names = FALSE
+)
+resumen_cantones <- read.csv(
+  file.path("resultados", "tablas", "resumen_cantonales.csv"),
+  check.names = FALSE
+)
+estadisticos_prov$variable <- c(
+  z_inev_ciclo = "Puntaje INEV estandarizado",
+  anom_tmax_lectivo = "Anomalía Tmax (°C)",
+  dias_p90_10_lectivo = "Días sobre p90 (por 10 días)"
+)[estadisticos_prov$variable]
+estadisticos_prov <- estadisticos_prov[, c(
+  "unidad", "unidad_nombre", "variable", "n", "mean", "median", "sd", "iqr"
+)]
+knitr::kable(
+  estadisticos_prov,
+  digits = 3,
+  col.names = c(
+    "Código", "Provincia", "Variable", "N", "Media", "Mediana", "DE", "IQR"
+  ),
+  caption = "Tendencia central y dispersión por provincia"
+)
+resumen_cantones$variable <- c(
+  z_inev_ciclo = "Puntaje INEV estandarizado",
+  anom_tmax_lectivo = "Anomalía Tmax (°C)",
+  dias_p90_10_lectivo = "Días sobre p90 (por 10 días)"
+)[resumen_cantones$variable]
+knitr::kable(
+  resumen_cantones[, c(
+    "variable", "n_cantones", "media_de_medias", "mediana_de_medias",
+    "sd_de_medias", "iqr_de_medias"
+  )],
+  digits = 3,
+  col.names = c(
+    "Variable", "Cantones", "Media de medias", "Mediana de medias",
+    "DE de medias", "IQR de medias"
+  ),
+  caption = "Resumen de medias cantonales"
+)
+```
+
+Las pruebas de una vía contrastan diferencias territoriales en el puntaje
+estandarizado. Los contrastes por área y régimen son pruebas t de Welch; para
+sostenimiento se presentan todas las comparaciones por pares con ajuste de
+Bonferroni.
+
+```{r pruebas-territoriales-descriptivas, echo=FALSE}
+pruebas_territorio <- read.csv(
+  file.path("resultados", "tablas", "pruebas_territoriales.csv"),
+  check.names = FALSE
+)
+knitr::kable(
+  pruebas_territorio[, c(
+    "bloque", "prueba", "estadistico", "df1", "df2", "p.value", "n"
+  )],
+  digits = 3,
+  col.names = c("Territorio", "Prueba", "Estadístico", "gl1", "gl2", "p", "N"),
+  caption = "ANOVA, Welch-ANOVA y Kruskal-Wallis por territorio"
+)
+pruebas_diferencias <- read.csv(
+  file.path("resultados", "tablas", "pruebas_diferencias_medias.csv"),
+  check.names = FALSE
+)
+formatear_p_tabla <- function(x) {
+  ifelse(
+    is.na(x), NA_character_,
+    ifelse(x == 0, "<2,2 × 10⁻¹⁶", formatC(x, format = "e", digits = 2))
+  )
+}
+pruebas_diferencias$p <- formatear_p_tabla(pruebas_diferencias$p.value)
+pruebas_diferencias$p_bonferroni <- formatear_p_tabla(
+  pruebas_diferencias$p_adj_bonferroni
+)
+knitr::kable(
+  pruebas_diferencias[, c(
+    "bloque", "grupo_1", "grupo_2", "n_1", "n_2", "diferencia",
+    "estadistico", "df", "p", "p_bonferroni"
+  )],
+  digits = 3,
+  col.names = c(
+    "Dimensión", "Grupo 1", "Grupo 2", "N1", "N2", "Diferencia de medias",
+    "t de Welch", "gl", "p", "p ajustado"
+  ),
+  caption = "Diferencias de medias de INEV estandarizado"
+)
+```
+
+Los contrastes territoriales rechazan la igualdad de medias o distribuciones,
+pero no ajustan por composición individual, régimen ni efectos fijos. Las
+diferencias descriptivas entre grupos no se interpretan como efectos causales.

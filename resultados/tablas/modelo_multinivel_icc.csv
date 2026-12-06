@@ -1,0 +1,2 @@
+modelo,N,n_provincias,n_cantones,var_provincia,var_canton,var_residuo_estudiante,var_total,ICC_provincial,ICC_cantonal,ICC_territorial_acumulado,is_singular,avisos
+M0,37028,25,160,0.0186882947603696,0.207519646903904,0.854847500331038,1.08105544199531,0.0172870826364618,0.191960225944456,0.209247308580918,FALSE,""

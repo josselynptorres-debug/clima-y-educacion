@@ -1,6 +1,39 @@
 # Informe de cierre de Issues
 
-**Fecha:** 4 de diciembre de 2026
+## Actualización de estado al 6 de diciembre de 2026, 15:25 (UTC−05:00)
+
+Esta actualización registra el estado observado en el checkout actual y
+prevalece sobre el dictamen histórico del 4 de diciembre que sigue abajo.
+Este informe no cambia los Issues en GitHub.
+
+| Issue | Estado actualizado | Evidencia y alcance |
+|---|---|---|
+| Issue #1 — Metodología e identificación | **PARCIAL** | La prueba temporal volvió a pasar; 03 generó N = 37.028 con exposición completa y, sobre esa base, 04 y 05 se ejecutaron en orden el 6 de diciembre. Se documentan las fechas aproximadas 2021–2022. |
+| Issue #2 — Datos INEVAL y NASA POWER | **PARCIAL** | Se volvió a ejecutar 06 sobre la base actualizada de N = 37.028; las tablas geográficas se escribieron a las 15:21:23. La base conserva 24 provincias y código 90, incluye robustez R9 sin ese código, y las salidas 07 (14:11) y 08 (14:38) también son posteriores a la base (13:59). |
+| Issue #3 — Reproducibilidad y manuscrito | **PARCIAL** | La sincronización 03→04→05 quedó comprobada por fechas: 04 se ejecutó el 6 de diciembre y 05 después; tablas, resumen y reporte son posteriores a la base de 37.028 observaciones. `renv::status()` quedó consistente, la autora verificó manualmente las seis referencias y el render produjo ocho páginas. |
+
+La secuencia adicional 06→08 queda sincronizada con la base: 06 terminó a las
+15:21:23; 07 había producido diagnósticos a las 14:11 y 08 había producido
+ICC, coeficientes, LRT y desviaciones provinciales a las 14:38, todos después
+de la base maestra generada a las 13:59. El modelo multinivel 08 se ejecutó con
+`lme4` y `lmerTest`; sus CSV incluyen
+descomposición ICC, efectos within/between de ML1 y ML2, LRT y desviaciones
+provinciales. Ningún ajuste fue singular ni produjo avisos de convergencia. El
+render final muestra esas tablas y las nuevas referencias metodológicas.
+
+La ejecución de 04 terminó correctamente sobre N = 37.028; 05 terminó
+correctamente después y regeneró modelos principales, resumen, reporte y
+figuras. Las salidas clave de 04 (`modelos_sensibilidad_sin_zona_no_delimitada`,
+`modelos_sensibilidad_umbrales` y `tabla5_robustez`) tienen mtime 15:09 del 6
+de diciembre; las salidas principales de 05 (`modelos_principales_manuscrito`,
+`resumen_manuscrito.rds` y `reporte_resultados_manuscrito.txt`) tienen mtime
+15:18. La prueba temporal terminó con `OK`. No se halló un log persistente que
+respaldara la afirmación anterior de que 04 había quedado interrumpido; esa
+afirmación queda reemplazada por la evidencia de esta ejecución. La sincronía
+03→04→05 ya no es un pendiente de este checkout, aunque el estado global de los
+Issues conserva otros criterios parciales descritos abajo.
+
+**Fecha de revisión del antecedente:** 4 de diciembre de 2026
 **Alcance:** cambios y evidencia del checkout raíz hasta la Fase 5. Este
 informe no modifica el estado de Issues en GitHub.
 

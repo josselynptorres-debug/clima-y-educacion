@@ -3,28 +3,56 @@ title: "Revisión de la literatura"
 format: html
 ---
 
-## Temperatura, cognición y resultados escolares
+## Antecedentes teóricos
+
+### Identificación de la teoría y criterio de selección
+
+La literatura sobre temperatura y aprendizaje se organiza aquí en tres cuerpos
+teóricos: el estrés térmico y el desempeño cognitivo, la función de producción
+educativa y el capital humano. El primer cuerpo explica el mecanismo
+psicológico y fisiológico inmediato; el segundo sitúa la temperatura como un
+insumo del proceso escolar; el tercero conecta la exposición temprana con
+resultados de largo plazo. Este estudio utiliza la función de producción
+educativa complementada con el enfoque de estrés térmico porque permite separar
+la exposición territorial de las características individuales e institucionales
+y porque se adapta a datos observacionales de una evaluación nacional. No se
+adopta una teoría de capital humano en sentido estricto, ya que el diseño no
+observa trayectorias laborales ni ingresos futuros.
+
+## Evidencia empírica
+
+### Mecanismos cognitivos y experimentales
 
 La revisión de Hancock y Vasmatzidis sintetiza la investigación sobre estrés
 térmico y desempeño cognitivo [@hancock2003effects]. En condiciones
 experimentales específicas, Lan et al. reportan una reducción del desempeño
-cognitivo cuando aumentaba la temperatura del aire, incluso dentro del rango
-de confort térmico que estudiaron [@lan2022cognitive]. Estos resultados ayudan
-a motivar mecanismos posibles, pero no miden directamente puntajes escolares.
+cognitivo cuando aumentaba la temperatura del aire, incluso dentro del rango de
+confort térmico que estudiaron [@lan2022cognitive]. Estos resultados ayudan a
+motivar mecanismos posibles, pero no miden directamente puntajes escolares ni
+identifican el efecto de la temperatura sobre una evaluación nacional.
+
+### Resultados escolares y pruebas de alto impacto
 
 En el ámbito escolar, Park et al. relacionan días escolares calurosos con
 resultados de pruebas y reportan que el aire acondicionado puede mitigar ese
 patrón [@park2020heat]. Park también estudia temperatura y desempeño en pruebas
 de alto impacto [@park2022hot]. Para resultados académicos, Cho analiza calor
-estival y logro mediante un análisis de cohortes [@cho2017effects]. La evidencia
-de temperatura y capital humano incluye estudios en otros contextos, como el
-análisis de India de Garg et al. [@garg2020temperature] y el trabajo de Graff
-Zivin et al. sobre efectos en el corto y largo plazo [@graff2018temperature].
-En conjunto, estos trabajos
-confirman que la pregunta tiene antecedentes internacionales, pero difieren en
-resultados, poblaciones y medición de exposición.
+estival y logro mediante un análisis de cohortes [@cho2017effects]. Estos
+trabajos comparten la pregunta por el rendimiento, pero difieren en la medición
+de la exposición, en la población y en el grado de control institucional.
 
-## Evidencia latinoamericana y brecha
+### Capital humano y contextos en desarrollo
+
+La evidencia de temperatura y capital humano incluye estudios en otros
+contextos, como el análisis de India de Garg et al. [@garg2020temperature] y el
+trabajo de Graff Zivin et al. sobre efectos en el corto y largo plazo
+[@graff2018temperature]. En conjunto, estos trabajos confirman que la pregunta
+tiene antecedentes internacionales, pero difieren en resultados, poblaciones y
+medición de exposición. La comparación entre países debe considerar la
+institucionalidad educativa, la infraestructura de las escuelas y la capacidad
+de adaptación.
+
+### Evidencia latinoamericana
 
 La referencia latinoamericana incluida aquí estudia la relación desigual entre
 temperatura y puntajes de pruebas en Colombia [@hoffmann2023unequal]. En el
@@ -35,14 +63,25 @@ vacío se formula de manera acotada al corpus revisado: no constituye una
 afirmación de que no existan otros estudios sobre clima y educación en la
 región.
 
-## Aporte al debate
+## Brecha en la literatura
 
-Este estudio contribuye con evidencia contextual para Ecuador al asociar
-puntajes de Ser Estudiante en tercero de Bachillerato con exposiciones
-construidas desde temperaturas máximas diarias de NASA POWER. La medición
-respeta las ventanas escolares de Costa-Galápagos y Sierra-Amazonía y distingue
-la anomalía estacional local de los días por encima de un umbral percentil
-local. El análisis incorpora efectos fijos de celda y de ciclo-régimen, además
-de controles individuales e institucionales y climáticos. Dado su diseño
-observacional y la variación temporal disponible, estos elementos no bastan
-para interpretar las asociaciones como efectos causales.
+La brecha que aborda este trabajo es contextual y de medición. Contextual,
+porque la evidencia latinoamericana se concentra en otros países y no permite
+trasladar magnitudes al sistema ecuatoriano. De medición, porque los estudios
+disponibles usan temperaturas locales, promedios mensuales o registros de
+estaciones, mientras que este trabajo construye indicadores diarios asignados a
+la celda climática del establecimiento y agregados a las ventanas del calendario
+lectivo de dos regímenes. La literatura tampoco resuelve completamente la
+diferencia entre exposición territorial y temperatura dentro del aula, que es
+una limitación compartida por los diseños observacionales con datos
+administrativos.
+
+## Nota de completitud de la revisión
+
+El corpus actual del proyecto contiene nueve referencias verificables. El
+estándar de la asignatura solicita al menos 25 estudios recientes de revistas
+Q1/Q2, contrastados por criterios como nivel de desarrollo, resultado medido o
+tipo de exposición. Esta sección debe ampliarse con nuevas fuentes antes de la
+entrega final; la estructura y el criterio de organización ya quedan definidos
+en las subsecciones anteriores. Mientras no se incorporen esas fuentes, la
+brecha se interpreta de forma acotada al corpus efectivamente revisado.

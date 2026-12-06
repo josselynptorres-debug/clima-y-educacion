@@ -45,7 +45,10 @@ generan insumos del libro.
 | 2. Base analítica e indicadores climáticos | `bases/03_preparacion_base_maestra.R`; microdatos, diccionarios, catálogo, clima diario del paso 1 y `data/fechas_aplicacion_sest.csv` | Auditorías `bases/auditoria_series_diarias.csv` (por celda) y `bases/auditoria_ventanas_climaticas.csv` (por celda, ciclo, régimen y ventana); indicadores en `bases/clima_ventanas_nodos.rds`; base individual protegida en `bases/base_maestra_bachillerato.rds`/`.csv` |
 | 3. Modelos econométricos | `scripts/04_modelos_econometricos.R`; base maestra del paso 2, cuatro CSV de microdatos SEST22–SEST25 y sus diccionarios para auditar el diseño muestral | `resultados/modelos_econometricos.rds`, `resultados/tablas/tabla1_principal.csv`–`tabla5_robustez.csv`, sensibilidades de umbrales, referencia 2015–2020 y diagnósticos de muestra, variación, colinealidad, diseño muestral e inferencia provincial; reporte econométrico |
 | 4. Insumos del manuscrito | `scripts/05_resultados_manuscrito.R`; base maestra, clima diario y las salidas requeridas del paso 3: tablas 1–2, diagnósticos de muestra/variación/colinealidad, auditoría de diseño e inferencia wild-cluster | `resultados/resumen_manuscrito.rds`, tablas descriptivas/de cobertura y figuras en `resultados/figuras/` |
-| 5. Render del libro | `quarto render`; insumos de los pasos anteriores | Libro HTML en `_book/` |
+| 5. Sensibilidad geográfica (Issue #2) | `scripts/06_sensibilidad_geografica.R`; base maestra, clima diario y por ventanas, catálogo geográfico, fechas, establecimientos y `resultados/tablas/modelos_principales_manuscrito.csv` | `resultados/tablas/sensibilidad_geografica_issue2.csv`, `sensibilidad_geografica_issue2_diagnostico.csv` y `resultados/sensibilidad_geografica_issue2.rds` |
+| 6. Diagnósticos territoriales | `scripts/07_diagnosticos_territoriales.R`; base maestra y tablas de sensibilidad geográfica del paso 5 | Correlaciones Pearson/Spearman; estadísticos provinciales/cantonales; ANOVA, Welch-ANOVA, Kruskal-Wallis y pruebas t de Welch; Breusch–Pagan M4; `resultados/tablas/modelos_fe_cantonal.csv` |
+| 7. Modelo multinivel Mundlak | `scripts/08_modelo_multinivel.R`; base maestra; `lme4` requerido y `lmerTest` opcional, incluidos en `renv.lock` | `modelo_multinivel_icc.csv`, `modelo_multinivel_coeficientes.csv`, `modelo_multinivel_lrt.csv` y `modelo_multinivel_pendientes_provinciales.csv` en `resultados/tablas/` |
+| 8. Render del libro | `quarto render`; resumen, tablas, figuras, diagnósticos y referencias de los pasos anteriores | Libro HTML de ocho páginas en `_book/` |
 
 **Los indicadores climáticos diarios derivados se construyen en el paso 2**,
 no en el render de Quarto: `bases/03_preparacion_base_maestra.R` lee la serie
@@ -78,6 +81,9 @@ Rscript bases/02_descarga_clima_nasa.R
 Rscript bases/03_preparacion_base_maestra.R
 Rscript scripts/04_modelos_econometricos.R
 Rscript scripts/05_resultados_manuscrito.R
+Rscript scripts/06_sensibilidad_geografica.R
+Rscript scripts/07_diagnosticos_territoriales.R
+Rscript scripts/08_modelo_multinivel.R
 quarto render
 ```
 
@@ -86,6 +92,12 @@ descarga únicamente los faltantes. El render no vuelve a descargar datos ni a
 estimar modelos: consume los objetos generados por el pipeline. Las tablas de
 sensibilidad a p95 y 30 °C se generan en el paso 3; no se deben interpretar
 hasta que ese paso haya terminado correctamente.
+
+Los pasos 6 y 7 son análisis de sensibilidad y diagnósticos complementarios:
+no reemplazan M4/M5 ni se seleccionan por significancia. `lme4` es necesario
+para el modelo jerárquico; `lmerTest` agrega grados de libertad Satterthwaite
+para sus pruebas de coeficientes. Ambos paquetes y sus dependencias están
+registrados en `renv.lock`.
 
 ## Fuente, acceso y protección de microdatos INEVAL
 

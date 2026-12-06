@@ -1,11 +1,61 @@
-# Presentación {.unnumbered}
+# Tema, resumen y abstract {.unnumbered}
 
-Este libro documenta el análisis de la relación entre exposición a temperaturas
-extremas y desempeño educativo en Ecuador. Integra microdatos de estudiantes de
-tercero de Bachillerato con información diaria de NASA POWER vinculada a la
-ubicación de los establecimientos.
+## Tema
 
-El análisis es reproducible a partir de los scripts y los insumos descritos en
-la sección de metodología. Las estimaciones se interpretan con cautela: las
-medidas climáticas son exposiciones territoriales aproximadas y no mediciones
-individuales de las condiciones dentro de las aulas.
+**Temperatura extrema y desempeño educativo en el Bachillerato ecuatoriano:
+microdatos de Ser Estudiante y NASA POWER, 2021-2025**
+
+## Resumen
+
+Esta investigación examina la asociación entre la exposición a temperaturas
+extremas durante el ciclo lectivo y el desempeño educativo de estudiantes de
+tercero de Bachillerato en Ecuador, mediante la vinculación de microdatos de
+Ser Estudiante de INEVAL para cuatro ciclos (2021-2022 a 2024-2025) con series
+diarias de NASA POWER asignadas a la ubicación de los establecimientos y
+agregadas a las ventanas del calendario escolar de Costa-Galápagos y
+Sierra-Amazonía; el análisis estima modelos de efectos fijos de celda climática
+y ciclo-régimen, con controles individuales e institucionales y errores
+agrupados por celda, para dos indicadores de exposición: la anomalía de la
+temperatura máxima respecto de una referencia histórica local y el número de
+días con temperatura máxima superior al percentil 90 local. Los resultados
+principales no permiten rechazar la hipótesis de ausencia de asociación: en la
+muestra de 37.028 estudiantes, los coeficientes no se distinguen
+estadísticamente de cero al 5 % (anomalía M4 = 0,001, p = 0,977; días sobre p90
+M4 = -0,004, p = 0,647) y la estimación ponderada de la anomalía es positiva
+pero no significativa (M5 = 0,081, p = 0,128), de modo que la asociación es
+sensible a la ponderación y no admite una lectura causal. Se recomienda
+ampliar la evidencia con mediciones de temperatura dentro de las aulas, más
+ciclos lectivos y mayor variación espacial o temporal, y presentar los
+resultados como asociaciones condicionales orientadas a informar políticas de
+infraestructura escolar y adaptación climática.
+
+**Palabras clave:** temperatura extrema, desempeño educativo, Bachillerato,
+Ecuador, NASA POWER, Ser Estudiante.
+
+**Código JEL:** I21, Q54, I26, C21.
+
+## Abstract
+
+This research examines the association between exposure to extreme temperatures
+during the school year and the educational performance of third-year high
+school students in Ecuador. It links Ser Estudiante microdata from INEVAL for
+four cohorts (2021-2022 to 2024-2025) with daily NASA POWER series assigned to
+school locations and aggregated over the academic calendars of the
+Costa-Galápagos and Sierra-Amazonía regimes. The analysis estimates
+cell-and-cohort fixed-effects models with individual and institutional
+controls and standard errors clustered by climate cell for two exposure
+measures: the maximum-temperature anomaly relative to a local historical
+reference and the number of days with maximum temperature above the local 90th
+percentile. The main results cannot reject the null hypothesis of no
+association: in the sample of 37,028 students, the coefficients are not
+statistically distinguishable from zero at the 5 % level (anomaly M4 = 0.001,
+p = 0.977; days above p90 M4 = -0.004, p = 0.647), and the weighted anomaly
+estimate is positive but not significant (M5 = 0.081, p = 0.128). The
+association is therefore sensitive to weighting and does not support a causal
+interpretation. We recommend expanding the evidence with classroom temperature
+measurements, additional school cycles and greater spatial or temporal
+variation, and presenting the results as conditional associations that inform
+school-infrastructure and climate-adaptation policies.
+
+**Keywords:** extreme temperature, educational performance, high school,
+Ecuador, NASA POWER, Ser Estudiante.

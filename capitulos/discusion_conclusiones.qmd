@@ -1,5 +1,5 @@
 ---
-title: "Discusión y conclusiones"
+title: "Conclusiones e implicaciones de política"
 ---
 
 ```{r setup, include=FALSE}
@@ -63,107 +63,152 @@ n_ciencias <- disponibilidad$n_observado[disponibilidad$variable == "icn"]
 n_sociales <- disponibilidad$n_observado[disponibilidad$variable == "ies"]
 ```
 
-## Discusión
+## Síntesis de hallazgos y ajuste entre datos y teoría
 
-Las cifras de esta sección se leen del resumen guardado antes de corregir las
-ventanas temporales y añadir los diagnósticos de variación. No se pudieron
-reproducir en esta sesión porque no hay `Rscript` ni los microdatos privados
-necesarios; deben actualizarse después de ejecutar de nuevo los pasos 03–05.
-Por ello, se interpretan como estimaciones previamente registradas y no como
-una verificación de la ejecución corregida.
-
-En M4, el coeficiente de la anomalía de temperatura máxima es
+Esta investigación se propuso estimar la asociación entre la exposición a
+temperaturas extremas durante el ciclo lectivo y el puntaje global de los
+estudiantes de tercero de Bachillerato en Ecuador. Para ello combinó microdatos
+de Ser Estudiante de INEVAL con series diarias de NASA POWER, construyó dos
+indicadores de exposición y estimó modelos de efectos fijos de celda y
+ciclo-régimen con controles individuales, institucionales y climáticos. Los
+hallazgos principales son pequeños e imprecisos: en M4, la anomalía de
+temperatura máxima estima
 `r formatear_numero(modelo_anom_m4$estimate)` (EE =
 `r formatear_numero(modelo_anom_m4$std.error)`; p =
-`r formatear_p(modelo_anom_m4$p.value)`), por lo que
-`r if (modelo_anom_m4$p.value < 0.05) "se distingue estadísticamente de cero al nivel del 5%" else "no se distingue estadísticamente de cero al nivel del 5%"`.
-En M5, la estimación es
+`r formatear_p(modelo_anom_m4$p.value)`) y, en M5,
 `r formatear_numero(modelo_anom_m5$estimate)` (EE =
 `r formatear_numero(modelo_anom_m5$std.error)`; p =
-`r formatear_p(modelo_anom_m5$p.value)`), y
-`r if (modelo_anom_m5$p.value < 0.05) "se distingue estadísticamente de cero al nivel del 5%" else "no se distingue estadísticamente de cero al nivel del 5%"`.
-La anomalía se mide en grados Celsius y el resultado en desviaciones estándar
-dentro del ciclo. El patrón es
-`r if (modelo_anom_m4$p.value >= 0.05 && modelo_anom_m5$p.value < 0.05) "sensible a la ponderación: solo la estimación ponderada se distingue estadísticamente de cero" else if (modelo_anom_m4$p.value < 0.05 && modelo_anom_m5$p.value >= 0.05) "sensible a la ponderación: solo la estimación sin ponderar se distingue estadísticamente de cero" else if (modelo_anom_m4$p.value < 0.05 && modelo_anom_m5$p.value < 0.05) "estadísticamente distinguible de cero en ambas estimaciones" else "no distinguible de cero en ninguna de las dos estimaciones"`.
-Por ello, los datos no sustentan una penalización robusta del puntaje por
-temperatura; la diferencia entre estimaciones ponderadas y no ponderadas debe
-tratarse como sensibilidad sustantiva, no como una conclusión estable.
-
-Para los días sobre el percentil 90, M4 estima
-`r formatear_numero(modelo_p90_m4$estimate)` (p =
+`r formatear_p(modelo_anom_m5$p.value)`). Para días sobre el percentil 90, M4
+estima `r formatear_numero(modelo_p90_m4$estimate)` (p =
 `r formatear_p(modelo_p90_m4$p.value)`) y M5 estima
 `r formatear_numero(modelo_p90_m5$estimate)` (p =
-`r formatear_p(modelo_p90_m5$p.value)`). Ambos coeficientes representan una
-diferencia asociada con diez días adicionales sobre el percentil 90 local.
-`r if (modelo_p90_m4$p.value >= 0.05 && modelo_p90_m5$p.value >= 0.05) "Ninguna de las dos estimaciones se distingue estadísticamente de cero al nivel del 5%" else "Al menos una estimación se distingue estadísticamente de cero al nivel del 5%"`.
+`r formatear_p(modelo_p90_m5$p.value)`). Ninguna estimación principal se
+distingue de cero al 5 %.
 
-La exposición se asigna con una grilla climática de resolución limitada a
-partir de coordenadas escolares. Además, los errores se agrupan por celda y
-el análisis incluye `r resumen_manuscrito$metadatos$n_celdas` celdas climáticas
-(`r modelo_anom_m4$n_clusters` clústeres en M4). La cantidad de estudiantes no
-equivale al número de unidades independientes de variación climática. Estas
-características limitan la precisión y el alcance de la inferencia.
+El ajuste entre datos y teoría es parcial. La teoría del estrés térmico y la
+función de producción educativa predecían una asociación negativa, pero la
+dirección esperada no se sostiene de forma estable en la muestra. Esto no
+refuta la teoría: indica que, con esta medición territorial, estas fechas
+institucionales y estos cuatro ciclos, no se detecta la penalización que la
+literatura internacional documenta en otros contextos. La diferencia entre M4 y
+M5 confirma que el resultado es sensible a la ponderación y que no debe
+elegirse una especificación por su valor p.
 
-La referencia climatológica de
-`r substr(resumen_manuscrito$metadatos$fecha_clima_inicio, 1, 4)` a
-`r substr(resumen_manuscrito$metadatos$fecha_clima_fin, 1, 4)` incluye años del
-periodo escolar analizado. Por ello, las anomalías y percentiles son
-comparaciones con una distribución histórica local que se solapa parcialmente
-con la muestra, y no una medida construida solo con años previos. Una tabla
-guardada contiene la comprobación con una línea base estrictamente anterior
-(2015–2020), pero sus resultados también deben reproducirse con la versión
-corregida antes de afirmar que son similares a los principales. El
-complemento leave-one-cycle-out puede seguir usándose en futuras
-reproducciones.
+La lectura conjunta de las sensibilidades también aconseja prudencia. El
+Breusch–Pagan rechaza homocedasticidad, aunque no diagnostica por sí mismo
+dependencia intraclúster. En la robustez cantonal, los coeficientes M4/M5 para
+ambas exposiciones siguen siendo imprecisos y no significativos; la
+especificación principal TWFE con errores agrupados por celda y wild cluster,
+junto con los efectos fijos cantonales, no respalda una penalización nacional
+homogénea.
 
-La muestra almacenada incluye ambos regímenes: Costa-Galápagos aporta
-`r format(n_costa, big.mark = ".", decimal.mark = ",", scientific = FALSE)`
-estudiantes y Sierra-Amazonía
-`r format(n_sierra, big.mark = ".", decimal.mark = ",", scientific = FALSE)`.
-Estos recuentos no demuestran variación residual útil; esta debe evaluarse con los diagnósticos por FE y celda que se
-generarán al reproducir el pipeline. En la inferencia provincial de pocos
-clústeres, el wild cluster restricted-t arroja
-p=`r formatear_p(wild_anom$p.value)` para la anomalía y
-p=`r formatear_p(wild_p90$p.value)` para días sobre p90. Ambos valores
-son coherentes con los intervalos principales y no aportan evidencia de una
-penalización estadísticamente distinguible.
+El modelo multinivel aporta una lectura distinta de la variación territorial.
+En M0, el ICC acumulado es 20,92 % (19,20 % cantonal y 1,73 % provincial). En
+ML1, el coeficiente `_within` de días sobre p90 es −0,0089 por cada diez días
+(EE = 0,0035; `p = 0,0113`), pero presupone una pendiente común y no agrupa por
+celda climática. En ML2, el promedio `_within` de la anomalía de Tmax es nulo
+(−0,00856; EE = 0,04980; `p = 0,8645`), mientras que el de días sobre p90 es
+−0,03624 (EE = 0,01311; `p = 0,0099`). El LRT favorece pendientes provinciales
+heterogéneas para días p90 (χ² = 139,20; 2 gl; `p = 5,94 × 10⁻³¹`). Por tanto,
+aunque TWFE/bootstrap no muestran un efecto agregado significativo, el modelo
+multinivel sugiere una asociación condicional negativa modesta para los días
+extremos, acompañada de heterogeneidad provincial. Esta inferencia depende de
+la estructura multinivel y no sustituye la inferencia principal agrupada por
+celda y el wild cluster bootstrap. El LRT requiere cautela porque la hipótesis
+de varianza de pendiente nula está en la frontera paramétrica.
 
-La base contiene `r n_ciencias` puntajes observados de Ciencias Naturales y
-`r n_sociales` de Estudios Sociales. La interpretación por dominio se limita a
-las áreas con resultados disponibles y a la población y ciclos analizados.
+Los términos `_between` negativos reflejan diferencias transversales entre
+cantones con distintas exposiciones medias, ajustadas por controles y efectos
+aleatorios. No identifican el efecto de cambiar la exposición de un mismo
+cantón y no deben confundirse con el coeficiente `_within` ni con un efecto
+causal.
 
 ## Conclusiones
 
-Este estudio integra microdatos educativos con series diarias de NASA POWER y
-construye indicadores de exposición térmica por escuela, ciclo y régimen. La
-batería estimada ofrece comparaciones por ventana, régimen, materia y
-ponderación. Los productos previamente guardados, aún pendientes de
-reproducción tras los cambios, no muestran asociaciones de la anomalía máxima
-estadísticamente distinguibles de cero al 5 % (M4 =
-`r formatear_numero(modelo_anom_m4$estimate)`; M5 =
-`r formatear_numero(modelo_anom_m5$estimate)`); los resultados tampoco son
-significativos para días sobre p90 (M4 =
-`r formatear_numero(modelo_p90_m4$estimate)`; M5 =
-`r formatear_numero(modelo_p90_m5$estimate)`). La inferencia provincial
-guardada produce p=`r formatear_p(wild_anom$p.value)` para la anomalía y
-p=`r formatear_p(wild_p90$p.value)` para p90 en
-`r inferencia_wild$n_clusters[match("anom_tmax_lectivo", inferencia_wild$term)]`
-provincias.
-En conjunto, la sensibilidad a la ponderación y el diseño observacional no
-sustentan una conclusión causal ni una penalización general del calor sobre el
-aprendizaje.
+La pregunta central fue si existe una asociación entre la exposición a
+temperaturas extremas durante el ciclo lectivo y el puntaje global de los
+estudiantes de tercero de Bachillerato en Ecuador. La respuesta es que no se
+encuentra una asociación negativa robusta: H1 no se verifica en la muestra
+analizada. Los coeficientes son cercanos a cero o positivos y ninguno se
+distingue estadísticamente de cero al 5 %, de modo que los datos no permiten
+rechazar la hipótesis nula de ausencia de asociación. La conclusión debe
+enunciarse con precisión: no se encontró evidencia de una penalización general
+del calor sobre el puntaje, no que el calor carezca de importancia.
 
-Una extensión prioritaria es validar la cobertura de puntajes por asignatura,
-incorporar mediciones de condiciones térmicas dentro de las aulas y ampliar la
-variación espacial o temporal disponible para la inferencia. Las estimaciones
-deben actualizarse cuando se disponga de esos datos y reportarse junto con sus
-incertidumbres y limitaciones.
+La conclusión metodológica es igualmente relevante. El estudio muestra que es
+posible vincular microdatos educativos con series climáticas diarias y construir
+indicadores auditables para Ecuador, pero también que la exposición territorial
+y las fechas agregadas imponen límites a la inferencia. Con
+`r resumen_manuscrito$metadatos$n_ciclos` ciclos,
+`r resumen_manuscrito$metadatos$n_celdas` celdas climáticas y fechas que no
+identifican el día individual de aplicación, la variación residual no basta
+para establecer exogeneidad. Por eso el estudio se presenta como descriptivo de
+asociaciones condicionales, no como evidencia causal.
 
-Con `r resumen_manuscrito$metadatos$n_ciclos` ciclos,
-`r resumen_manuscrito$metadatos$n_celdas` celdas climáticas compartidas y
-fechas institucionales que no identifican el día individual de aplicación, la variación residual no
-basta por sí sola para establecer exogeneidad. Hasta que se reproduzcan los
-diagnósticos y exista un diseño que justifique identificación causal, se
-recomienda presentar el estudio como descriptivo de asociaciones
-condicionales, no como evidencia de que el calor cause cambios en el
-rendimiento.
+## Implicaciones de política
+
+- **Infraestructura y confort térmico.** Aunque la asociación no sea
+  estadísticamente robusta, la exposición observada es intensa: en promedio,
+  35,4 días del ciclo lectivo superan el percentil 90 local. Priorizar
+  ventilación, sombra, aislamiento y aire acondicionado en las escuelas de las
+  celdas más expuestas es una medida de adaptación con beneficios plausibles
+  para el bienestar y el aprendizaje, independientemente de la significancia de
+  este coeficiente.
+- **Calendario y adaptación institucional.** La heterogeneidad entre
+  Costa-Galápagos y Sierra-Amazonía sugiere que las decisiones de calendario y
+  de horarios pueden considerar los períodos de mayor calor, en coordinación
+  con los regímenes escolares.
+- **Monitoreo y datos.** Se recomienda incorporar mediciones de temperatura
+  dentro de las aulas y registrar la fecha individual de evaluación, de modo que
+  las próximas estimaciones reduzcan el error de medición de la exposición.
+- **Comunicación de resultados.** La política debe evitar conclusiones
+  categóricas a partir de coeficientes no significativos; conviene presentar la
+  evidencia como una señal débil que justifica monitoreo y medidas de
+  adaptación, no como una prueba de que el calor no afecta el aprendizaje.
+
+## Limitaciones
+
+La exposición se asigna con una celda de grilla NASA POWER a partir de las
+coordenadas del establecimiento; no mide la temperatura dentro del aula ni la
+experiencia térmica individual. La asignación territorial también es aproximada:
+la exposición cantonal usa medianas de coordenadas de establecimientos, no
+centroides oficiales, y se asigna al nodo NASA POWER disponible más cercano
+(21,0 km en promedio; 91,1% conserva la celda base; el cantón 2302 requirió
+respaldo). La sensibilidad Base/Cantonal/IDW-4 mantiene coeficientes pequeños y
+no significativos, pero no corrige el error de medición espacial. Las fechas de
+aplicación son institucionales y
+agregadas por ciclo y régimen: no existen fechas individuales de aplicación
+para todos los estudiantes. Para 2021-2022 se conserva una fecha nacional
+aproximada, sin desglose por régimen, y la sensibilidad correspondiente excluye
+ese ciclo. La referencia climatológica de
+`r substr(resumen_manuscrito$metadatos$fecha_clima_inicio, 1, 4)` a
+`r substr(resumen_manuscrito$metadatos$fecha_clima_fin, 1, 4)` se solapa
+parcialmente con el periodo analizado, por lo que las anomalías son
+comparaciones con una distribución histórica local y no una línea base
+estrictamente anterior. La inferencia agrupa errores por
+`r resumen_manuscrito$metadatos$n_celdas` celdas, un número modesto de
+unidades independientes; la sensibilidad wild cluster por
+`r resumen_manuscrito$metadatos$n_provincias` grupos territoriales
+(`r resumen_manuscrito$metadatos$n_provincias - 1L` provincias y el código 90,
+Zona No Delimitada) arroja p =
+`r formatear_p(wild_anom$p.value)` para la anomalía y p =
+`r formatear_p(wild_p90$p.value)` para días sobre p90, coherentes con la
+imprecisión principal. El diseño es observacional y no tiene asignación
+aleatoria ni una fuente exógena de exposición. La cobertura de resultados se
+limita a las áreas con puntajes disponibles; Ciencias Naturales y Estudios
+Sociales no tienen agregados válidos en tercero de Bachillerato
+(`r n_ciencias` y `r n_sociales` observaciones, respectivamente), por lo que la
+interpretación por dominio es acotada.
+
+## Futuras líneas de investigación
+
+Una extensión prioritaria es medir temperatura y humedad dentro de las aulas y
+vincularlas con la fecha individual de evaluación. También conviene ampliar el
+número de ciclos y de celdas con variación residual suficiente para mejorar la
+inferencia, y explorar diseños cuasi-experimentales que aprovechen shocks
+térmicos locales o cambios de infraestructura. Otra línea es analizar
+heterogeneidad por sostenimiento, área y nivel socioeconómico, y comparar los
+resultados con Perú, Colombia y otros países de la región. Finalmente, la
+revisión de la literatura debe ampliarse a los 25 estudios recientes Q1/Q2 que
+solicita la asignatura, manteniendo el criterio de organización por mecanismo,
+resultado y contexto.

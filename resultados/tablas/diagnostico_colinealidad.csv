@@ -157,4 +157,8 @@ model_id,exposicion_requerida,exposicion_estimable,terminos_colineales
 "E_R6_cluster_cell_id_dias_p90",NA,NA,""
 "E_R6_cluster_dpa_cant_dias_p90",NA,NA,""
 "E_R6_cluster_dpa_prov_dias_p90",NA,NA,""
+"E_R9_sin_zona_no_delimitada_anom_tmax_M4","anom_tmax_lectivo",TRUE,""
+"E_R9_sin_zona_no_delimitada_anom_tmax_M5_ponderado","anom_tmax_lectivo",TRUE,""
+"E_R9_sin_zona_no_delimitada_dias_p90_M4","dias_p90_10_lectivo",TRUE,""
+"E_R9_sin_zona_no_delimitada_dias_p90_M5_ponderado","dias_p90_10_lectivo",TRUE,""
 "E_R7_anom_tmean",NA,NA,""

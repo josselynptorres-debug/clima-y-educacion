@@ -197,6 +197,12 @@ main <- function() {
     n_escuelas = data.table::uniqueN(base$amie_norm, na.rm = TRUE),
     n_cantones = data.table::uniqueN(base$dpa_cant, na.rm = TRUE),
     n_provincias = data.table::uniqueN(base$dpa_prov, na.rm = TRUE),
+    n_provincias_administrativas = data.table::uniqueN(
+      base$dpa_prov[
+        !is.na(base$dpa_prov) & as.character(base$dpa_prov) != "90"
+      ],
+      na.rm = TRUE
+    ),
     fecha_clima_inicio = format(min(fechas_validas), "%Y-%m-%d"),
     fecha_clima_fin = format(max(fechas_validas), "%Y-%m-%d"),
     n_nodos_clima = data.table::uniqueN(clima$cell_id, na.rm = TRUE),
@@ -419,7 +425,9 @@ main <- function() {
   ) {
     stop(
       "El wild cluster bootstrap provincial no contiene dos resultados válidos ",
-      "para la muestra nacional y los 25 clústeres provinciales.",
+      "para la muestra nacional y los ", metadatos$n_provincias,
+      " grupos territoriales (", metadatos$n_provincias_administrativas,
+      " provincias y el código 90, Zona No Delimitada).",
       call. = FALSE
     )
   }
@@ -1071,7 +1079,9 @@ main <- function() {
     paste0(
       "Dependencia: errores agrupados por ", metadatos$n_celdas,
       " celdas climáticas; sensibilidad con ", metadatos$n_cantones,
-      " cantones y ", metadatos$n_provincias, " provincias."
+      " cantones y ", metadatos$n_provincias, " grupos territoriales (",
+      metadatos$n_provincias_administrativas,
+      " provincias y el código 90, Zona No Delimitada)."
     ),
     paste0(
       "Diseño público: los cuatro microdatos y diccionarios contienen ",
@@ -1081,8 +1091,11 @@ main <- function() {
     paste0(
       "Sensibilidad de pocos clústeres: wild cluster restricted-t con ",
       "pesos Rademacher y 9.999 repeticiones para M4, agrupado en ",
-      metadatos$n_provincias, " provincias; los coeficientes coinciden con ",
-      "M4 y la prueba bootstrap complementa la inferencia agrupada usual."
+      metadatos$n_provincias, " grupos territoriales (",
+      metadatos$n_provincias_administrativas,
+      " provincias y el código 90, Zona No Delimitada); los coeficientes ",
+      "coinciden con M4 y la prueba bootstrap complementa la inferencia ",
+      "agrupada usual."
     ),
     paste0(
       "Valores p wild-bootstrap: anomalía de temperatura máxima=",
@@ -1093,7 +1106,8 @@ main <- function() {
       format(inferencia_wildcluster[
         term == "dias_p90_10_lectivo", p.value
       ], digits = 4),
-      "; 24 grados de libertad de referencia."
+      "; ", metadatos$n_provincias - 1L,
+      " grados de libertad de referencia."
     ),
     paste0(
       "Puntajes agregados icn e ies: ",

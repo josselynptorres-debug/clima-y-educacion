@@ -1,0 +1,3 @@
+comparacion,modelo_restringido,modelo_ampliado,metodo,logLik_ML1,logLik_ML2,chisq,df,p_value,ML1_singular,ML2_singular,ML1_avisos,ML2_avisos,N_ML1,N_ML2
+ML1 vs ML2 anom_tmax_lectivo,ML1_anom_tmax_lectivo,ML2_anom_tmax_lectivo,LRT de máxima verosimilitud (REML = FALSE),-47735.2469446825,-47682.3263665432,105.841156278606,2,1.03964467857562e-23,FALSE,FALSE,"","",37028,37028
+ML1 vs ML2 dias_p90_10_lectivo,ML1_dias_p90_10_lectivo,ML2_dias_p90_10_lectivo,LRT de máxima verosimilitud (REML = FALSE),-47732.9128983043,-47663.314154089,139.197488430582,2,5.93812642839004e-31,FALSE,FALSE,"","",37028,37028

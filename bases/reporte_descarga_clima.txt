@@ -1,5 +1,5 @@
 REPORTE DE DESCARGA NASA POWER
-Fecha de ejecución: 2026-12-04 22:14:20 UTC
+Fecha de ejecución: 2026-12-06 18:57:16 UTC
 Rango solicitado: 2015-01-01 a 2025-12-31 (diario)
 API: NASA POWER Daily, comunidad AG, tiempo LST
 Paquete nasapower: 4.3.0

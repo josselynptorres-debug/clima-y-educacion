@@ -1,6 +1,33 @@
 # Auditoría de cierre del proyecto
 
-**Fecha de revisión:** 4 de diciembre de 2026
+## Actualización verificada al 6 de diciembre de 2026, 15:25 (UTC−05:00)
+
+Esta actualización sustituye los estados operativos de la revisión del 4 de
+diciembre que se conservan más abajo como antecedente. Se verificó lo
+siguiente en el checkout:
+
+| Componente | Estado comprobado |
+|---|---|
+| Prueba temporal | `Rscript tests/test_ventanas_temporales.R` terminó con **OK**. |
+| Paso 03 | Terminó con 37.028 estudiantes, cobertura de `cell_id` y exposición climática completa. Las fechas de 2021–2022 siguen identificadas como aproximadas. |
+| Pasos 03–05 | Sincronización comprobada: script 03 (2026-12-04 18:57:36 −05:00) precede a la base maestra `.rds` (2026-12-06 13:59:12.7278 −05:00) y `.csv` (13:59:13.1373); script 04 (2026-12-05 19:26:47) precede a las tablas de sensibilidad/robustez regeneradas el 2026-12-06 15:09; script 05 (2026-12-05 19:29:02) precede a `modelos_principales_manuscrito.csv` (15:18:58.2793), `resumen_manuscrito.rds` (15:18:58.1034) y `reporte_resultados_manuscrito.txt` (15:18:58.6108). Las ejecuciones 04 y 05 terminaron en ese orden sobre N = 37.028. |
+| Territorio / paso 06 | La base conserva 24 provincias y el código 90; la robustez R9 excluye el código 90. 06 se volvió a ejecutar sobre la base actualizada: tablas de sensibilidad geográfica y diagnóstico regeneradas el 2026-12-06 15:21:23 −05:00, con N común = 37.028 y distancia media al centroide de 20,955 km para asignación cantonal. |
+| Diagnósticos 07 | Salidas del 2026-12-06 14:11 (posteriores a la base de 13:59): correlaciones Pearson/Spearman, descriptivos provinciales y cantonales, pruebas territoriales, Breusch–Pagan y FE cantonales en `resultados/tablas/`. |
+| Modelo multinivel 08 | Salidas del 2026-12-06 14:38 (posteriores a la base de 13:59), con `lme4` 2.1-0 y `lmerTest` 3.2-1. Se guardaron ICC, coeficientes ML1/ML2, LRT y desviaciones de pendiente provincial. Ningún ajuste activó `isSingular()` ni registró advertencias de convergencia. |
+| Entorno | `renv::status()` informó estado consistente tras añadir paquetes a `renv.lock`. El caché local de instalación está excluido por `renv/.gitignore`. |
+| Referencias | La autora confirmó la verificación manual por DOI de las seis referencias pendientes. Se añadieron cuatro entradas metodológicas, incluidas las citas oficiales de `lme4` y `lmerTest`. |
+| Render | `quarto render` terminó y `_book/` contiene las ocho páginas HTML; se comprobaron las tablas multinivel y las nuevas referencias en la salida. |
+
+**Dictamen actualizado:** la secuencia 03→04→05 queda sincronizada y verificada
+en este checkout. La prueba `tests/test_ventanas_temporales.R` volvió a terminar
+con `OK`; 04 y 05 se ejecutaron en orden el 6 de diciembre, y las tablas,
+resumen, reporte y figuras resultantes se generaron después de la base maestra.
+La fecha más reciente de salida registrada fue 15:18:58 (UTC−05:00). No se
+encontró un log persistente que documente una interrupción anterior de 04; la
+referencia a esa interrupción en la actualización anterior no estaba respaldada
+por un archivo de log y queda sustituida por esta verificación.
+
+**Fecha de revisión del antecedente:** 4 de diciembre de 2026
 **Alcance:** checkout raíz del repositorio, archivos rastreados y archivos
 locales visibles. La carpeta no rastreada `issue-3-reproducibilidad/` se
 identifica por separado; no se considera parte del pipeline raíz.

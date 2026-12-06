@@ -1,5 +1,17 @@
 # Auditoría bibliográfica
 
+## Actualización del 6 de diciembre de 2026
+
+La autora informó que verificó manualmente contra sus DOI las seis referencias
+que estaban pendientes (`graff2018temperature`, `garg2020temperature`,
+`hancock2003effects`, `lan2022cognitive`, `park2022hot` y
+`cameron2008bootstrap`) y que todas coinciden. Esta confirmación se registra
+como revisión manual de la autora; no se repitió desde la terminal porque no
+hubo conexión con Crossref. Se añadieron además las referencias metodológicas
+de `lme4`, `lmerTest`, Mundlak (1978) y Bell et al. (2019), con citas oficiales
+de R para los dos paquetes. El `.bib` contiene ahora 13 entradas; el cotejo de
+claves tras renderizar se documenta en la auditoría de cierre.
+
 ## Actualización del cotejo de metadatos
 
 La marca global `[VERIFICAR MANUALMENTE]` de la revisión inicial quedó

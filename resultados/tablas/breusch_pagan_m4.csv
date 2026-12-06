@@ -1,0 +1,3 @@
+modelo,exposicion,n,bp_statistic,bp_df,bp_p_value,bp_log10_p_value,bp_p_label,r2_auxiliar,metodo
+M4 anomalia Tmax,anom_tmax_lectivo,37028,1079.28343708792,81,3.00907877143893e-174,-173.521566443183,3.009e-174,0.0291477648559987,Breusch-Pagan clasico (1979)
+M4 dias p90,dias_p90_10_lectivo,37028,1081.70675093053,81,9.78622588556095e-175,-174.00938476408,9.786e-175,0.0292132102984372,Breusch-Pagan clasico (1979)
