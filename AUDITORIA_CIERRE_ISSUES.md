@@ -14,6 +14,29 @@ Esta seccion prevalece sobre cronologias anteriores del informe. La fecha del ar
 
 # Auditoría de cierre del proyecto
 
+## Corrida final verificable — 6 de diciembre de 2026 (UTC−05:00)
+
+Esta actualización sustituye como estado operativo las cronologías anteriores
+de este archivo. Sobre el commit padre `7770beae9a62e9b4344530e9a1c29be0135a23e0`
+se ejecutó en orden la cadena sincronizada 03→04→05→06→07→08 y la prueba
+temporal. Los siete procesos terminaron con código 0; la cronología exacta,
+versiones, hashes SHA-256 y archivos generados constan en
+[`resultados/manifiesto_ejecucion.md`](resultados/manifiesto_ejecucion.md).
+03 reconstruyó 37.028 observaciones con cobertura completa de `cell_id` y sin
+faltantes en las variables climáticas principales. 08 volvió a estimar los
+modelos multinivel, incluido `ML1_cell_id`; no se registraron singularidades ni
+avisos en esa especificación. La prueba terminó con `OK`.
+
+`quarto render` se ejecutó después de esta cadena y terminó con código 0; se
+generaron las ocho páginas HTML configuradas. La comprobación de las cifras de
+los capítulos contra los productos regenerados se describe en el manifiesto.
+El árbol sigue siendo local y modificado; este informe no cambia Issues en
+GitHub ni crea un commit.
+
+La evidencia anterior que afirma que faltaban R/Quarto, microdatos o una
+ejecución completa corresponde a revisiones previas y queda como antecedente
+histórico, no como descripción del estado actual.
+
 ## Actualización verificada al 6 de diciembre de 2026, 15:25 (UTC−05:00)
 
 Esta actualización sustituye los estados operativos de la revisión del 4 de

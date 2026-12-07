@@ -47,6 +47,18 @@ main <- function() {
   }
   source(file.path(bases_dir, "funciones_ventanas.R"), local = TRUE)
 
+  raiz_proyecto <- dirname(bases_dir)
+  ruta_visible <- function(ruta) {
+    ruta_norm <- normalizePath(ruta, winslash = "/", mustWork = FALSE)
+    raiz_norm <- normalizePath(raiz_proyecto, winslash = "/", mustWork = FALSE)
+    prefijo <- paste0(raiz_norm, "/")
+    if (startsWith(ruta_norm, prefijo)) {
+      substring(ruta_norm, nchar(prefijo) + 1L)
+    } else {
+      basename(ruta_norm)
+    }
+  }
+
   reporte_path <- file.path(bases_dir, "reporte_base_maestra.txt")
   sink(reporte_path, split = TRUE)
   on.exit(sink(), add = TRUE)
@@ -171,7 +183,7 @@ main <- function() {
 
   cat("PREPARACIÓN DE BASE MAESTRA: TERCERO DE BACHILLERATO\n")
   cat("Fecha de ejecución: ", format(Sys.time(), "%Y-%m-%d %H:%M:%S"), "\n", sep = "")
-  cat("Carpeta de datos: ", bases_dir, "\n", sep = "")
+  cat("Carpeta de datos: ", ruta_visible(bases_dir), "\n", sep = "")
 
   periodos <- c("SEST22", "SEST23", "SEST24", "SEST25")
   variables_auditoria <- c(
@@ -601,8 +613,8 @@ main <- function() {
   data.table::fwrite(precision, archivo_precision, na = "NA")
   data.table::fwrite(tabla_distancias, archivo_distancias, na = "NA")
   cat("\nTablas espaciales guardadas:\n")
-  cat("  ", archivo_precision, "\n", sep = "")
-  cat("  ", archivo_distancias, "\n", sep = "")
+  cat("  ", ruta_visible(archivo_precision), "\n", sep = "")
+  cat("  ", ruta_visible(archivo_distancias), "\n", sep = "")
 
   seccion("4. HISTORIA CLIMÁTICA Y VENTANAS DE EXPOSICIÓN")
   archivo_clima <- file.path(bases_dir, "clima_nasa_diario_nodos.rds")
@@ -666,7 +678,7 @@ main <- function() {
     "sin imputación.\n",
     sep = ""
   )
-  cat("Detalle por celda: ", archivo_auditoria_diaria, "\n", sep = "")
+  cat("Detalle por celda: ", ruta_visible(archivo_auditoria_diaria), "\n", sep = "")
   if (any(problemas_diarios)) {
     stop(
       "La serie diaria incumple el calendario, unicidad, coordenadas o ",
@@ -979,7 +991,7 @@ main <- function() {
   )
   cat(
     "Auditoría por ventana/celda guardada en: ",
-    archivo_auditoria_ventanas,
+    ruta_visible(archivo_auditoria_ventanas),
     "\n",
     sep = ""
   )
@@ -1343,7 +1355,7 @@ main <- function() {
   cat(
     "Tabla de clima por nodo/ciclo/régimen: ",
     nrow(clima_ventanas), " filas; guardada en ",
-    archivo_ventanas, "\n",
+    ruta_visible(archivo_ventanas), "\n",
     sep = ""
   )
 
@@ -1496,10 +1508,10 @@ main <- function() {
   saveRDS(base_maestra, archivo_base_rds)
   data.table::fwrite(base_maestra, archivo_base_csv, na = "NA")
   cat("\nArchivos finales guardados:\n")
-  cat("  ", archivo_base_rds, "\n", sep = "")
-  cat("  ", archivo_base_csv, "\n", sep = "")
-  cat("  ", archivo_ventanas, "\n", sep = "")
-  cat("  ", reporte_path, "\n", sep = "")
+  cat("  ", ruta_visible(archivo_base_rds), "\n", sep = "")
+  cat("  ", ruta_visible(archivo_base_csv), "\n", sep = "")
+  cat("  ", ruta_visible(archivo_ventanas), "\n", sep = "")
+  cat("  ", ruta_visible(reporte_path), "\n", sep = "")
   invisible(base_maestra)
 }
 

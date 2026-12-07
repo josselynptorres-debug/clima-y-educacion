@@ -1,5 +1,5 @@
 PREPARACIÓN DE BASE MAESTRA: TERCERO DE BACHILLERATO
-Fecha de ejecución: 2026-12-06 13:58:09
+Fecha de ejecución: 2026-12-06 20:18:41
 Carpeta de datos: bases
 
 ==============================================================================

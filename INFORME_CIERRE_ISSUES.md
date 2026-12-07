@@ -14,6 +14,25 @@ Esta seccion prevalece sobre cronologias anteriores del informe. La fecha del ar
 
 # Informe de cierre de Issues
 
+## Estado final de la corrida — 6 de diciembre de 2026 (UTC−05:00)
+
+Esta sección reemplaza los estados operativos de las revisiones anteriores. En
+el commit padre `7770beae9a62e9b4344530e9a1c29be0135a23e0` se ejecutaron, en
+orden, 03, 04, 05, 06, 07, 08 y `tests/test_ventanas_temporales.R`; cada proceso
+terminó con código 0. Después se ejecutó `quarto render`, también con código 0,
+y se comprobaron las ocho páginas. Las horas, hashes, versiones y archivos
+quedan en [`resultados/manifiesto_ejecucion.md`](resultados/manifiesto_ejecucion.md).
+
+| Issue | Estado local al terminar esta corrida | Evidencia |
+|---|---|---|
+| #1 — Metodología e identificación | **Corrida reproducida** | 03 reconstruyó N = 37.028; 04 generó modelos e inferencia con bootstrap; 05 sincronizó resultados del manuscrito; la prueba temporal terminó con `OK`. Véase el manifiesto para códigos y archivos. |
+| #3 — Reproducibilidad y manuscrito | **Corrida reproducida** | 03–08 y prueba terminaron con código 0; `renv::status()` indicó estado consistente; el render generó ocho páginas. Las fuentes y límites de verificación bibliográfica se detallan en `references_auditoria.md`. |
+
+El estado local documentado no modifica los Issues en GitHub ni implica que se
+haya publicado o confirmado su cierre remoto. Las secciones históricas debajo
+conservan los hallazgos de revisiones previas; cualquier afirmación allí sobre
+falta de insumos, herramientas o ejecución ya no describe esta corrida.
+
 ## Actualización de estado al 6 de diciembre de 2026, 15:25 (UTC−05:00)
 
 Esta actualización registra el estado observado en el checkout actual y

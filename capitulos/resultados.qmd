@@ -967,11 +967,19 @@ knitr::kable(
 )
 ```
 
-La especificacion de chequeo cruzada `ML1_cell_id` incorpora `(1 | cell_id) + (1 | dpa_prov/dpa_cant)`. Convergio sin singularidad ni advertencias. Para la anomalia, `_within` = 0,0073 (EE = 0,0211; p = 0,7302); para dias p90, `_within` = -0,0089 (EE = 0,0036; p = 0,0137). Estimaciones y estados se guardan en `modelo_multinivel_coeficientes.csv`. ML1/ML2 son analisis exploratorios y no sustituyen M4/M5 agrupados por `cell_id` con Wild Cluster Bootstrap; sus valores p no son evidencia confirmatoria independiente.
+Como análisis exploratorios, ML1, ML2 y el chequeo cruzado `ML1_cell_id` no
+constituyen evidencia confirmatoria ni sustituyen M4/M5 con errores agrupados
+por `cell_id` y Wild Cluster Bootstrap. ML1 y ML2 no incorporan intercepto
+aleatorio por celda climática; `ML1_cell_id` añade
+`(1 | cell_id) + (1 | dpa_prov/dpa_cant)`. En `ML1_cell_id`, para la anomalía
+`_within` = 0,0073 (EE = 0,0211; `p = 0,7302`) y para días p90 `_within` =
+−0,0089 (EE = 0,0036; `p = 0,0137`). Estos resultados y estados se guardan en
+`modelo_multinivel_coeficientes.csv`.
 
 El coeficiente `_within` de días sobre p90 es negativo y significativo en ML1
-(`p = 0,0113`), bajo una pendiente homogénea. En ML2 el promedio `_within` es
-−0,0362 (EE = 0,0131; `p = 0,0099`), y el LRT favorece pendientes provinciales
+(análisis exploratorio; `p = 0,0113`), bajo una pendiente homogénea. En ML2 el
+promedio `_within` es −0,0362 (EE = 0,0131; análisis exploratorio;
+`p = 0,0099`), y el LRT favorece pendientes provinciales
 heterogéneas (χ² = 139,20; 2 gl; `p = 5,94 × 10⁻³¹`). Por tanto, la asociación
 promedio persiste en este modelo multinivel, pero su magnitud y distribución
 territorial cambian al permitir heterogeneidad. La inferencia multinivel no
@@ -985,8 +993,9 @@ cautela porque la hipótesis nula está en la frontera paramétrica.
 ## Figuras
 
 El pipeline genera las figuras a partir de la base analítica y de las
-estimaciones. Las imágenes existentes se conservan como productos del pipeline;
-no se regeneraron ejecutando 03/04/05 en esta actualización.
+estimaciones. En la corrida sincronizada del 6 de diciembre de 2026 se
+regeneraron ejecutando los pasos 03–05, por lo que las imágenes mostradas
+corresponden a la base maestra y a los modelos de esa corrida.
 
 ![Medias descriptivas del puntaje global estandarizado y de la anomalía de temperatura máxima por ciclo y régimen; no representan efectos causales.](../resultados/figuras/figura_resumen_ciclo_regimen.png)
 

@@ -362,10 +362,10 @@ Costa-Galápagos y
 Sierra-Amazonía. No aplica especificación de efectos fijos ni ponderador a esta tabla.
 
 El resumen de esta tabla proviene de `resultados/resumen_manuscrito.rds`, un
-producto existente del pipeline. La base maestra se regeneró en la ejecución
-del paso 03 del 6 de diciembre de 2026, pero 05 no se volvió a ejecutar con esa
-base en esta actualización; por ello, el resumen y las figuras no se certifican
-como productos de una cadena sincronizada 03–05.
+producto del pipeline. En la corrida sincronizada del 6 de diciembre de 2026 se
+regeneró la base maestra en el paso 03 y se volvieron a ejecutar los pasos 04 y
+05 sobre ella, de modo que el resumen y las figuras corresponden a una cadena
+sincronizada 03–05 dentro de la corrida completa 03–08.
 
 ## Cobertura geográfica y climática
 

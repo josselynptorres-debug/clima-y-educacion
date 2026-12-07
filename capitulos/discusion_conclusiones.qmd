@@ -103,19 +103,25 @@ junto con los efectos fijos cantonales, no respalda una penalización nacional
 homogénea.
 
 El modelo multinivel aporta una lectura distinta de la variación territorial.
-En M0, el ICC acumulado es 20,92 % (19,20 % cantonal y 1,73 % de unidad provincial). En
-ML1, el coeficiente `_within` de días sobre p90 es −0,0089 por cada diez días
-(EE = 0,0035; `p = 0,0113`), pero presupone una pendiente común y no agrupa por
-celda climática. En ML2, el promedio `_within` de la anomalía de Tmax es nulo
-(−0,00856; EE = 0,04980; `p = 0,8645`), mientras que el de días sobre p90 es
-−0,03624 (EE = 0,01311; `p = 0,0099`). El LRT favorece pendientes provinciales
-heterogéneas para días p90 (χ² = 139,20; 2 gl; `p = 5,94 × 10⁻³¹`). Por tanto,
-aunque TWFE/bootstrap no muestran un efecto agregado significativo, el modelo
-multinivel sugiere una asociación condicional negativa modesta para los días
-extremos, acompañada de heterogeneidad provincial. Esta inferencia depende de
-la estructura multinivel y no sustituye la inferencia principal agrupada por
-celda y el wild cluster bootstrap. El LRT requiere cautela porque la hipótesis
-de varianza de pendiente nula está en la frontera paramétrica.
+En M0, el ICC acumulado es 20,92 % (19,20 % cantonal y 1,73 % de unidad provincial).
+Estos modelos multinivel (ML1, ML2 y la especificación de chequeo ML1_cell_id) se
+tratan explícitamente como análisis exploratorios y no como evidencia
+confirmatoria; no sustituyen a M4/M5 con errores agrupados por celda y Wild
+Cluster Bootstrap. En ML1, el coeficiente `_within` de días sobre p90 es −0,0089
+por cada diez días (EE = 0,0035; `p = 0,0113`), pero presupone una pendiente común
+y no agrupa por celda climática. En ML2, el promedio `_within` de la anomalía de
+Tmax es nulo (−0,00856; EE = 0,04980; `p = 0,8645`), mientras que el de días sobre
+p90 es −0,03624 (EE = 0,01311; `p = 0,0099`). La especificación de chequeo
+`ML1_cell_id`, que añade `(1 | cell_id) + (1 | dpa_prov/dpa_cant)`, arroja para
+la anomalía `_within` = 0,0073 (EE = 0,0211; `p = 0,7302`) y para días p90
+`_within` = −0,0089 (EE = 0,0036; `p = 0,0137`). El LRT favorece pendientes
+provinciales heterogéneas para días p90 (χ² = 139,20; 2 gl; `p = 5,94 × 10⁻³¹`).
+Por tanto, aunque TWFE/bootstrap no muestran un efecto agregado significativo, el
+modelo multinivel sugiere una asociación condicional negativa modesta para los
+días extremos, acompañada de heterogeneidad provincial. Esta lectura depende de la
+estructura multinivel, es exploratoria y no sustituye la inferencia principal
+agrupada por celda y el wild cluster bootstrap. El LRT requiere cautela porque la
+hipótesis de varianza de pendiente nula está en la frontera paramétrica.
 
 Los términos `_between` negativos reflejan diferencias transversales entre
 cantones con distintas exposiciones medias, ajustadas por controles y efectos

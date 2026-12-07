@@ -498,6 +498,20 @@ ML1 y ML2 usan grados de libertad Satterthwaite de `lmerTest`
 aleatorios condicionales contraídos hacia la media, no estimaciones
 independientes por provincia.
 
+Como chequeo cruzado de la dependencia espacial compartida por celda climática,
+se estima la especificación `ML1_cell_id`, que añade a ML1 un intercepto
+aleatorio por `cell_id` además del intercepto cantón-anidado-en-provincia:
+`(1 | cell_id) + (1 | dpa_prov/dpa_cant)`. Ese término captura la dependencia
+residual entre estudiantes y cantones que comparten la misma celda NASA POWER
+(es decir, la misma exposición climática asignada), dependencia que ML1 y ML2 no
+modelan de forma explícita. ML1 solo descompone la exposición en `_within` y
+`_between` con interceptos provincial y cantonal; ML2 añade, además, una
+pendiente aleatoria provincial para `_within`. `ML1_cell_id` no incorpora esa
+pendiente aleatoria: su objetivo es aislar la variación atribuible a la celda
+climática compartida y comprobar si los coeficientes fijos cambian al
+reconocerla. Por ello se reporta como especificación de chequeo y análisis
+exploratorio, no como modelo confirmatorio.
+
 ```{r auditoria-diseno-muestral, echo=FALSE}
 auditoria_diseno <- as.data.frame(
   resumen_manuscrito$auditoria_diseno_muestral
@@ -625,7 +639,7 @@ cuentan con factores de expansión específicos (`fex_inev`, `fex_imat` y
 permite presentar M4 y M5 para los tres resultados.
 
 
-ML1 y ML2 son análisis exploratorios y no sustituyen M4/M5 agrupados por `cell_id` con Wild Cluster Bootstrap; sus valores p no son evidencia confirmatoria independiente.
+ML1, ML2 y la especificación de chequeo `ML1_cell_id` son análisis exploratorios y no sustituyen M4/M5 agrupados por `cell_id` con Wild Cluster Bootstrap; sus valores p no son evidencia confirmatoria independiente.
 
 
-ANOVA, Welch y Kruskal-Wallis calculados a nivel de estudiante son diagnosticos descriptivos; sus valores p no constituyen inferencia confirmatoria independiente del agrupamiento territorial. ML1/ML2 son exploratorios y no sustituyen M4/M5 agrupados por `cell_id` con Wild Cluster Bootstrap; sus valores p tampoco constituyen evidencia confirmatoria independiente.
+ANOVA, Welch y Kruskal-Wallis calculados a nivel de estudiante son diagnosticos descriptivos; sus valores p no constituyen inferencia confirmatoria independiente del agrupamiento territorial. ML1, ML2 y `ML1_cell_id` son exploratorios y no sustituyen M4/M5 agrupados por `cell_id` con Wild Cluster Bootstrap; sus valores p tampoco constituyen evidencia confirmatoria independiente.
