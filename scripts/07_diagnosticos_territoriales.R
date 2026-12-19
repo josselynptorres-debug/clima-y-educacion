@@ -425,7 +425,7 @@ data.table::fwrite(
 )
 
 linea_base <- data.table::fread(file.path(
-  tablas_dir, "sensibilidad_geografica_issue2.csv"
+  tablas_dir, "sensibilidad_geografica_base.csv"
 ))
 
 ajustar_fe_cantonal <- function(exposicion, especificacion, cluster) {

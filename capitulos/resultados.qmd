@@ -268,13 +268,13 @@ centroide oficial. No se elige una asignación por su valor p.
 
 ```{r sensibilidad-geografica, echo=FALSE}
 archivo_geo <- file.path(
-  "resultados", "tablas", "sensibilidad_geografica_issue2.csv"
+  "resultados", "tablas", "sensibilidad_geografica_base.csv"
 )
 archivo_geo_diag <- file.path(
-  "resultados", "tablas", "sensibilidad_geografica_issue2_diagnostico.csv"
+  "resultados", "tablas", "sensibilidad_geografica_base_diagnostico.csv"
 )
 if (!file.exists(archivo_geo) || !file.exists(archivo_geo_diag)) {
-  stop("Faltan las tablas de sensibilidad geográfica del Issue #2.")
+  stop("Faltan las tablas del análisis de sensibilidad geográfica.")
 }
 geo <- read.csv(archivo_geo, check.names = FALSE)
 geo_diag <- read.csv(archivo_geo_diag, check.names = FALSE)
@@ -813,8 +813,7 @@ knitr::kable(
 
 La sensibilidad con efectos fijos cantonales conserva N, controles y
 ciclo-régimen y reemplaza los efectos fijos de celda por `dpa_cant`. Se muestra
-la inferencia agrupada por celda y cantón junto a la estimación base del Issue
-#2.
+la inferencia agrupada por celda y cantón junto a la estimación de referencia.
 
 ```{r robustez-fe-cantonal, echo=FALSE}
 fe_cantonal <- read.csv(
@@ -997,21 +996,18 @@ estimaciones. En la corrida sincronizada del 6 de diciembre de 2026 se
 regeneraron ejecutando los pasos 03–05, por lo que las imágenes mostradas
 corresponden a la base maestra y a los modelos de esa corrida.
 
-![Medias descriptivas del puntaje global estandarizado y de la anomalía de temperatura máxima por ciclo y régimen; no representan efectos causales.](../resultados/figuras/figura_resumen_ciclo_regimen.png)
+![Mapa monocromático de los días lectivos sobre el percentil 90 local por celda climática NASA POWER. Cada cuadro corresponde a una celda de la grilla; los tonos más oscuros indican mayor exposición media entre las ventanas lectivas disponibles.](../resultados/figuras/mapa_exposicion_calor.png)
 
-![Coeficientes de M4 y M5 con intervalos de confianza del 95%; errores estándar agrupados por celda climática.](../resultados/figuras/figura_modelos_principales.png)
+![Mapa monocromático de la media cantonal del puntaje global estandarizado. Cada punto se ubica en la mediana de las coordenadas de los establecimientos del cantón; los tonos más oscuros indican medias más altas.](../resultados/figuras/mapa_puntaje_cantonal.png)
 
-**Descripción de las figuras.** La primera figura muestra las medias
-descriptivas del puntaje global y de la anomalía por ciclo y régimen; la segunda
-presenta los coeficientes de M4 y M5 con intervalos de confianza del 95 %. Las
-figuras sirven como referencia gráfica de los artefactos presentes.
-
-**Discusión de las figuras.** Los intervalos de la segunda figura cruzan el
-cero, lo que es coherente con la falta de significancia de los coeficientes
-principales. La primera figura ayuda a ver la heterogeneidad de exposición entre
-regímenes, pero no identifica un efecto: las diferencias de puntaje pueden
-reflejar composición, escuela o territorio. Por eso las figuras se usan como
-apoyo descriptivo y no como validación causal.
+**Lectura de los mapas.** El mapa climático resume la exposición de las celdas
+NASA POWER y permite localizar visualmente las áreas con más días de calor
+extremo durante las ventanas lectivas. El segundo mapa muestra medias
+cantonales del puntaje estandarizado por ciclo; no presenta calificaciones
+brutas ni límites poligonales cantonales. En ambos mapas los tonos más oscuros
+representan valores mayores. Son resúmenes descriptivos: las diferencias
+territoriales no estiman el efecto del calor sobre el aprendizaje ni controlan
+por composición, escuela u otras características.
 
 ## Discusión de los resultados
 

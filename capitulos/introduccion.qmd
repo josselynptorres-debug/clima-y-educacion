@@ -79,23 +79,18 @@ temporales alternativas y especificaciones de robustez. Las herramientas
 principales son R, los paquetes `fixest`, `data.table` y `knitr`, y el pipeline
 reproducible documentado en el proyecto.
 
-## Síntesis de resultados
+## Resultados esperados y contribución
 
-Los resultados muestran que la asociación estimada no es robusta. En la
-especificación no ponderada (M4), el coeficiente de la anomalía de temperatura
-máxima es 0,001 (error estándar 0,047; p = 0,977) y el de días sobre el
-percentil 90 es -0,004 (error estándar 0,009; p = 0,647). En la especificación
-ponderada (M5), la anomalía presenta un coeficiente positivo de 0,081 (p =
-0,128) y los días sobre p90 un coeficiente de 0,004 (p = 0,643). Ninguna de las
-estimaciones principales se distingue estadísticamente de cero al 5 %, de modo
-que la dirección negativa planteada por H1 no se sostiene de forma estable.
-Estos hallazgos difieren de la penalización documentada en Estados Unidos
-[@park2020heat] y en Colombia [@hoffmann2023unequal], aunque la comparación debe
-considerar diferencias de medición, composición y contexto: este estudio usa
-exposición territorial en celdas de grilla y fechas institucionales de
-aplicación, no temperatura medida dentro del aula ni la fecha individual del
-examen. La diferencia también puede reflejar la sensibilidad a los ponderadores
-y el número limitado de celdas climáticas disponibles para la inferencia.
+La hipótesis plantea una asociación negativa entre la exposición al calor y el
+puntaje global estandarizado. El análisis contrastará esta expectativa con dos
+medidas de exposición, y examinará si la magnitud y la dirección cambian al
+ponderar por los factores de expansión de INEVAL o al modificar las ventanas
+temporales y la asignación geográfica. Estas son preguntas empíricas, no
+resultados anticipados. El aporte esperado es documentar asociaciones
+condicionales para Ecuador y evaluar cuánto dependen de la medición territorial,
+la composición observada y las decisiones de especificación. Los resultados se
+presentan en los capítulos correspondientes y no se interpretan como efectos
+causales.
 
 ## Aporte de la investigación
 

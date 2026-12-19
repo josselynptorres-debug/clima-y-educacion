@@ -13,9 +13,11 @@ tercero de Bachillerato en Ecuador, mediante la vinculación de microdatos de
 Ser Estudiante de INEVAL para cuatro ciclos (2021-2022 a 2024-2025) con series
 diarias de NASA POWER asignadas a la ubicación de los establecimientos y
 agregadas a las ventanas del calendario escolar de Costa-Galápagos y
-Sierra-Amazonía; el análisis estima modelos de efectos fijos de celda climática
-y ciclo-régimen, con controles individuales e institucionales y errores
-agrupados por celda, para dos indicadores de exposición: la anomalía de la
+Sierra-Amazonía. Se estiman modelos lineales de efectos fijos en dos dimensiones
+(TWFE/HDFE) mediante mínimos cuadrados ordinarios (M4) y mínimos cuadrados
+ponderados por el factor de expansión de INEVAL (M5); se incluyen controles
+individuales, institucionales y climáticos, y los errores estándar se agrupan
+por celda climática. Se estudian dos indicadores de exposición: la anomalía de la
 temperatura máxima respecto de una referencia histórica local y el número de
 días con temperatura máxima superior al percentil 90 local. Los resultados
 principales no permiten rechazar la hipótesis de ausencia de asociación: en la
@@ -29,10 +31,10 @@ ciclos lectivos y mayor variación espacial o temporal, y presentar los
 resultados como asociaciones condicionales orientadas a informar políticas de
 infraestructura escolar y adaptación climática.
 
+**Código JEL:** I21, Q54, I26, C21.
+
 **Palabras clave:** temperatura extrema, desempeño educativo, Bachillerato,
 Ecuador, NASA POWER, Ser Estudiante.
-
-**Código JEL:** I21, Q54, I26, C21.
 
 ## Abstract
 

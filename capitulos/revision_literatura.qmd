@@ -5,83 +5,147 @@ format: html
 
 ## Antecedentes teóricos
 
-### Identificación de la teoría y criterio de selección
+### Función de producción educativa y capital humano
 
 La literatura sobre temperatura y aprendizaje se organiza aquí en tres cuerpos
 teóricos: el estrés térmico y el desempeño cognitivo, la función de producción
-educativa y el capital humano. El primer cuerpo explica el mecanismo
-psicológico y fisiológico inmediato; el segundo sitúa la temperatura como un
-insumo del proceso escolar; el tercero conecta la exposición temprana con
-resultados de largo plazo. Este estudio utiliza la función de producción
-educativa complementada con el enfoque de estrés térmico porque permite separar
-la exposición territorial de las características individuales e institucionales
-y porque se adapta a datos observacionales de una evaluación nacional. No se
-adopta una teoría de capital humano en sentido estricto, ya que el diseño no
-observa trayectorias laborales ni ingresos futuros.
+educativa y el capital humano. El primer cuerpo explica mecanismos psicológicos
+y fisiológicos inmediatos; el segundo sitúa la temperatura como una condición
+del proceso escolar; el tercero conecta la exposición temprana con resultados
+educativos de largo plazo. La función de producción educativa representa los
+puntajes como resultado de insumos escolares, familiares e individuales
+acumulados durante el desarrollo. Su estimación requiere explicitar qué insumos
+se observan y qué supuestos permiten interpretar sus coeficientes
+[@hanushek1979educationproduction; @todd2003educationproduction].
+
+En el marco más amplio de economía del clima, los cambios térmicos pueden
+afectar la productividad del tiempo, la salud y la formación de capital humano
+[@dell2014climate; @carleton2016climateimpacts;
+@graffzivin2014timeallocation]. Este estudio combina el enfoque de producción
+educativa con el de estrés térmico para organizar asociaciones observacionales
+entre exposición territorial y puntajes. No adopta una teoría de capital humano
+en sentido estricto, ya que el diseño no observa trayectorias laborales ni
+ingresos futuros.
 
 ## Evidencia empírica
 
-### Mecanismos cognitivos y experimentales
+### Mecanismos cognitivos y condiciones del aula
 
 La revisión de Hancock y Vasmatzidis sintetiza la investigación sobre estrés
 térmico y desempeño cognitivo [@hancock2003effects]. En condiciones
-experimentales específicas, Lan et al. reportan una reducción del desempeño
-cognitivo cuando aumentaba la temperatura del aire, incluso dentro del rango de
-confort térmico que estudiaron [@lan2022cognitive]. Estos resultados ayudan a
-motivar mecanismos posibles, pero no miden directamente puntajes escolares ni
-identifican el efecto de la temperatura sobre una evaluación nacional.
+experimentales, Lan et al. reportan una reducción del desempeño cognitivo
+cuando aumenta la temperatura del aire, incluso dentro del rango de confort
+térmico estudiado [@lan2022cognitive]. Una síntesis de experimentos sobre calor
+y frío también encuentra cambios en tareas cognitivas, con diferencias según
+duración de la exposición y tipo de tarea
+[@pilcher2002temperatureperformance].
 
-### Resultados escolares y pruebas de alto impacto
+En escuelas, los estudios de intervención encuentran mejoras en tareas
+numéricas y lingüísticas al reducir temperaturas elevadas o aumentar la
+ventilación [@wargocki2007moderately]. Estudios posteriores sintetizan la
+relación entre temperatura del aula y tareas escolares, y documentan
+experimentos con estudiantes de primaria en China
+[@wargocki2019children; @wargocki2018pupils]. En una muestra de escuelas de Estados
+Unidos, temperatura y ventilación se asocian con puntajes estandarizados
+[@haverinen2015classroom]. Una síntesis de estudios de aula advierte que la
+magnitud de la relación y la temperatura de mejor desempeño no son
+necesariamente transportables entre climas: gran parte de la evidencia procede
+de contextos templados [@wargocki2019classroomtemperature]. En pruebas
+cognitivas de bajo riesgo en China, la exposición el día de la prueba a
+temperaturas superiores a 32 °C se asocia con menores puntajes de matemáticas
+[@zhang2024lowstakes]. Estos resultados experimentales y de aula motivan
+mecanismos posibles, pero no estiman directamente la asociación entre el calor
+acumulado en un ciclo lectivo y los puntajes de una evaluación nacional.
+
+### Aprendizaje, pruebas y asistencia
 
 En el ámbito escolar, Park et al. relacionan días escolares calurosos con
 resultados de pruebas y reportan que el aire acondicionado puede mitigar ese
 patrón [@park2020heat]. Park también estudia temperatura y desempeño en pruebas
 de alto impacto [@park2022hot]. Para resultados académicos, Cho analiza calor
-estival y logro mediante un análisis de cohortes [@cho2017effects]. Estos
-trabajos comparten la pregunta por el rendimiento, pero difieren en la medición
-de la exposición, en la población y en el grado de control institucional.
+estival y logro mediante un análisis de cohortes [@cho2017effects]. Con datos
+internacionales de PISA y de distritos escolares de Estados Unidos, Park,
+Behrer y Goodman encuentran menores tasas de aprendizaje en presencia de más
+días escolares calurosos [@park2021learninginhibited]. Roach y Whitney
+documentan reducciones en pruebas de matemáticas y lengua en estudiantes de
+primaria y secundaria [@roach2022heat]. En un examen de ingreso de China, la
+temperatura durante la prueba se relaciona con el puntaje, con diferencias por
+nivel de desempeño [@graffzivin2020highstakes].
 
-### Capital humano y contextos en desarrollo
+La evidencia no es uniforme en todos los lugares ni para todas las medidas. Un
+estudio australiano no encuentra una penalización por calor acumulado y sí
+reporta menores resultados asociados al frío [@johnston2021coldlearning]. Una
+revisión de estudios sobre eventos extremos documenta diferencias de diseño y
+resultado entre países [@venegas2024extremeweathereducation]. Otra revisión,
+centrada en exposición acumulada al calor, destaca heterogeneidad por
+asignatura, ingreso y capacidad de adaptación
+[@vasilakopoulou2025cumulative]. La asistencia es una vía complementaria: con
+registros de escuelas de Inglaterra, Keivabu encuentra más ausencias en días
+calurosos y una relación con ausencias por enfermedad
+[@keivabu2024schoolabsences]. Una revisión sistemática reciente focalizada en
+países de ingresos bajos y medios resume evidencia de efectos en puntajes,
+asistencia y finalización escolar, y destaca la heterogeneidad entre contextos
+[@nyamukondiwa2026heatreview]. La revisión de Umerani et al. reúne estudios
+escolares de temperatura y rendimiento y subraya la escasez de estudios en
+contextos vulnerables [@park2026classroomsreview].
+
+En España, un análisis regional de PISA también encuentra una relación no
+lineal y diferencias entre asignaturas
+[@shah2025heataffectslearning].
+
+### Capital humano y exposición en países en desarrollo
 
 La evidencia de temperatura y capital humano incluye estudios en otros
 contextos, como el análisis de India de Garg et al. [@garg2020temperature] y el
-trabajo de Graff Zivin et al. sobre efectos en el corto y largo plazo
-[@graff2018temperature]. En conjunto, estos trabajos confirman que la pregunta
-tiene antecedentes internacionales, pero difieren en resultados, poblaciones y
-medición de exposición. La comparación entre países debe considerar la
-institucionalidad educativa, la infraestructura de las escuelas y la capacidad
-de adaptación.
+trabajo de Graff Zivin et al. sobre resultados de corto y largo plazo
+[@graff2018temperature]. La literatura sobre exposición temprana también
+encuentra asociaciones entre temperatura, lluvia y años de escolaridad en
+regiones tropicales [@randell2019globaltropics]. Un análisis de temperaturas y
+resultados de aprendizaje en Etiopía aporta evidencia reciente para un contexto
+africano [@srivastava2026ethiopia]. La exposición a choques de
+lluvia puede afectar asistencia y resultados por vías de ingreso y salud,
+como documentan estudios de India y municipios colombianos
+[@maccini2009rainfall; @shah2017drought;
+@colombia2023weathershocks]. Una revisión internacional organiza estos efectos
+en vías directas e indirectas que se acumulan a lo largo del curso de vida
+[@prentice2024educationclimate].
 
-### Evidencia latinoamericana
+Los estudios latinoamericanos miden resultados distintos. Para México,
+Arceo-Gómez y López-Feldman estiman asociaciones entre temperatura anual y
+desempeño escolar [@arceo2024extremetemperatures]. En Brasil, la exposición
+acumulada al calor se asocia con mayor abandono en escuelas públicas, mientras
+que un estudio del examen ENEM no detecta efectos materiales consistentes de la
+temperatura del día de la prueba [@costa2025toohottolearn;
+@li2021weatherbrazil]. En Vietnam, Vu analiza la temperatura durante pruebas
+nacionales [@vu2022effects]. Para Colombia, Hoffmann et al. estudian diferencias
+en la asociación entre temperatura y puntajes, y un trabajo municipal examina
+choques meteorológicos, cobertura, deserción y desempeño
+[@hoffmann2023unequal; @colombia2023weathershocks]. Un estudio sobre pruebas de
+salida de secundaria en Colombia incorpora incentivos académicos y exposición
+térmica [@sweatingbullets2025]. Estos diseños aportan referencias regionales,
+pero difieren en exposición, calendario, población y resultado, por lo que sus
+magnitudes no se trasladan directamente al caso ecuatoriano.
 
-La referencia latinoamericana incluida aquí estudia la relación desigual entre
-temperatura y puntajes de pruebas en Colombia [@hoffmann2023unequal]. En el
-conjunto de fuentes revisado no se encuentra una estimación equivalente para
-Ecuador que vincule microdatos individuales de una evaluación nacional con
-series meteorológicas diarias y el calendario lectivo de cada régimen. Este
-vacío se formula de manera acotada al corpus revisado: no constituye una
-afirmación de que no existan otros estudios sobre clima y educación en la
-región.
+La evidencia sobre impactos de sequía también considera resultados de
+asistencia y aprendizaje, en particular para niñas [@nordstrom2025drought]. En
+Uganda, los choques negativos de lluvia se relacionan con menor asistencia
+escolar [@agamile2022rainfall].
 
-## Brecha en la literatura
+## Brecha y alcance de la revisión
 
-La brecha que aborda este trabajo es contextual y de medición. Contextual,
-porque la evidencia latinoamericana se concentra en otros países y no permite
-trasladar magnitudes al sistema ecuatoriano. De medición, porque los estudios
-disponibles usan temperaturas locales, promedios mensuales o registros de
-estaciones, mientras que este trabajo construye indicadores diarios asignados a
-la celda climática del establecimiento y agregados a las ventanas del calendario
-lectivo de dos regímenes. La literatura tampoco resuelve completamente la
-diferencia entre exposición territorial y temperatura dentro del aula, que es
-una limitación compartida por los diseños observacionales con datos
-administrativos.
+La brecha que aborda este trabajo es contextual y de medición. La evidencia
+latinoamericana disponible no permite trasladar magnitudes al sistema
+ecuatoriano. Además, los estudios utilizan temperaturas interiores, datos de
+estaciones, promedios anuales o exposición el día del examen, mientras que este
+trabajo construye indicadores diarios asignados a la celda climática del
+establecimiento y agregados a las ventanas del calendario lectivo de dos
+regímenes. La literatura tampoco elimina la diferencia entre exposición
+territorial y temperatura dentro del aula, una limitación relevante para los
+diseños observacionales con datos administrativos.
 
-## Nota de completitud de la revisión
-
-El corpus actual del proyecto contiene nueve referencias verificables. El
-estándar de la asignatura solicita al menos 25 estudios recientes de revistas
-Q1/Q2, contrastados por criterios como nivel de desarrollo, resultado medido o
-tipo de exposición. Esta sección debe ampliarse con nuevas fuentes antes de la
-entrega final; la estructura y el criterio de organización ya quedan definidos
-en las subsecciones anteriores. Mientras no se incorporen esas fuentes, la
-brecha se interpreta de forma acotada al corpus efectivamente revisado.
+La bibliografía reúne más de 50 artículos de revistas ubicadas en Q1 o Q2 en
+SCImago Journal Rank (SJR), junto con las fuentes primarias de datos y las
+referencias técnicas necesarias para describir y reproducir el análisis. El
+cuartil corresponde a la categoría temática de la revista y al año de
+publicación consultados en SJR; no se presenta como requisito de una revista
+objetivo, que aún no ha sido seleccionada.

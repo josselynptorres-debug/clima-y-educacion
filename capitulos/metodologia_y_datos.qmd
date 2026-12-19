@@ -122,15 +122,6 @@ regenerada en esa ejecución. El resumen de manuscrito cargado desde
 `r formatear_recuento(metadatos$n_observaciones)` observaciones: `r muestra_por_ciclo_texto`.
 Los registros disponibles documentan que 03 se ejecutó el 6 de diciembre y que las salidas de 04 y 05 se regeneraron ese día en secuencia. La fecha del archivo de script 03 (4 de diciembre) es distinta de la fecha de su ejecución registrada; el manifiesto separa ambas.
 
-Los 10.818 registros mencionados en el [Issue #2](https://github.com/josselynptorres-debug/clima-y-educacion/issues/2)
-corresponden a una selección anterior de un solo ciclo (2024-2025). La
-selección anterior exigía además régimen conocido y puntajes válidos de
-`inev` y `imat`, ambos no mayores que 1.000; aplicada al archivo de ese ciclo
-produce 10.818 filas. La base vigente incorpora cuatro ciclos y no exige
-puntaje válido de Matemáticas para incluir una observación. Por ello, 10.818 y
-`r formatear_recuento(metadatos$n_observaciones)` no son denominadores
-directamente comparables.
-
 ## Ubicación de los establecimientos
 
 Las coordenadas cartográficas de los establecimientos se convierten de
@@ -148,7 +139,7 @@ la referencia escolar o administrativa y el nodo asignado, expresadas en
 kilómetros. Las proporciones por nivel de ubicación se reportan para
 estudiantes y establecimientos, por ciclo y en total.
 
-La sensibilidad geográfica del Issue #2 compara la celda del establecimiento con
+El análisis de sensibilidad geográfica compara la celda del establecimiento con
 una asignación cantonal y con IDW-4. La asignación cantonal usa la mediana de las
 coordenadas de los establecimientos de cada cantón, no un centroide oficial, y
 la asigna al nodo NASA POWER disponible más cercano; la distancia media es 21,0
@@ -340,7 +331,11 @@ $$
 La ecuación de efectos fijos con errores agrupados sigue la práctica
 econométrica estándar [@wooldridge2010econometric], y la inferencia con
 pocos clústeres se apoya en el bootstrap wild cluster restricted-t
-[@cameron2008bootstrap]. Aplicaciones cercanas al problema son el estudio de
+[@cameron2008bootstrap; @mackinnon2017wildbootstrap]. La elección del nivel de
+agrupamiento se justifica por la exposición climática compartida y la
+dependencia potencial dentro de cada celda; la literatura metodológica
+recomienda hacer explícita esa decisión y sus supuestos
+[@cameron2015clusterrobust; @abadie2023clustering]. Aplicaciones cercanas al problema son el estudio de
 calor y aprendizaje en escuelas de Estados Unidos [@park2020heat], el análisis
 de temperatura y puntajes en Colombia [@hoffmann2023unequal] y el estudio de
 cohortes sobre calor estival [@cho2017effects].
@@ -459,6 +454,27 @@ exposición; esas condiciones no quedan demostradas por los efectos fijos. Por
 ello M4/M5 se interpretan aquí como asociaciones condicionales y no como
 efectos causales identificados.
 
+En términos de estimación, `fixest::feols()` absorbe los efectos fijos de alta
+dimensión y obtiene los coeficientes de M4 por mínimos cuadrados ordinarios
+sobre la variación residual que queda después de controlar por celda y
+ciclo-régimen. M5 aplica la misma proyección por mínimos cuadrados ponderados
+con `fex_inev`. Los errores estándar son robustos a heterocedasticidad y se
+agrupan por celda climática, de modo que permiten dependencia entre estudiantes
+que comparten la exposición de una celda. El wild cluster restricted-t por
+provincia se calcula como sensibilidad de inferencia para M4. La fórmula
+TWFE/HDFE describe la estructura de controles y efectos fijos; por sí sola no
+constituye una estrategia causal ni una diferencia en diferencias identificada,
+pues el estudio no demuestra tendencias paralelas ni una fuente exógena de
+variación térmica.
+
+La literatura sobre diferencias en diferencias también muestra que la
+interpretación de modelos con efectos fijos requiere definir con cuidado el
+tratamiento, la fuente de variación y el estimando
+[@bertrand2004did; @callaway2021did; @goodmanbacon2021did]. Este trabajo no usa
+un tratamiento binario ni una adopción escalonada: estima una asociación con
+exposición térmica continua y, por ello, esas referencias sirven para delimitar
+el alcance de la interpretación y no como descripción del estimador aplicado.
+
 El diagnóstico clásico de Breusch–Pagan se calcula con los residuos M4 antes de
 agrupar errores. Para la anomalía Tmax se obtuvo LM = 1.079,3 (81 gl,
 `p = 3,01 × 10⁻¹⁷⁴`); para días sobre p90, LM = 1.081,7 (81 gl,
@@ -466,7 +482,13 @@ agrupar errores. Para la anomalía Tmax se obtuvo LM = 1.079,3 (81 gl,
 heterocedasticidad, pero no prueba dependencia intraclúster. La agrupación por
 celda responde a la exposición compartida y a la dependencia potencial entre
 estudiantes de una celda; el wild cluster bootstrap aborda la inferencia con
-pocos grupos territoriales [@cameron2008bootstrap].
+pocos grupos territoriales [@cameron2008bootstrap]. La sensibilidad con
+bootstrap de clústeres desiguales también se relaciona con la evidencia sobre
+el comportamiento del wild bootstrap cuando el número y el tamaño de los
+grupos son limitados [@mackinnon2017wildbootstrap]. La dependencia espacial
+residual puede extenderse más allá de una misma celda, por lo que las
+alternativas de agrupamiento territorial deben leerse como análisis de
+sensibilidad [@conley1999spatial].
 
 Como sensibilidad territorial, se sustituyen los efectos fijos de celda por
 efectos fijos cantonales `dpa_cant`, conservando ciclo-régimen, controles y la
@@ -559,7 +581,7 @@ flowchart TD
 ```
 
 Las estimaciones se implementaron en R [@r_core_team2026] con los paquetes
-`fixest` [@berge2026fixest], `data.table` [@barrett2026datatable] y `knitr`
+`fixest` [@fixest_package], `data.table` [@barrett2026datatable] y `knitr`
 [@xie2026knitr]. Los datos climáticos provienen de NASA POWER [@nasa_power] y
 los microdatos de INEVAL [@ineval]. La documentación de versiones y rutas de
 ejecución se mantiene en el repositorio del proyecto.

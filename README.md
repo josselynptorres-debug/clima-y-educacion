@@ -45,10 +45,11 @@ generan insumos del libro.
 | 2. Base analítica e indicadores climáticos | `bases/03_preparacion_base_maestra.R`; microdatos, diccionarios, catálogo, clima diario del paso 1 y `data/fechas_aplicacion_sest.csv` | Auditorías `bases/auditoria_series_diarias.csv` (por celda) y `bases/auditoria_ventanas_climaticas.csv` (por celda, ciclo, régimen y ventana); indicadores en `bases/clima_ventanas_nodos.rds`; base individual protegida en `bases/base_maestra_bachillerato.rds`/`.csv` |
 | 3. Modelos econométricos | `scripts/04_modelos_econometricos.R`; base maestra del paso 2, cuatro CSV de microdatos SEST22–SEST25 y sus diccionarios para auditar el diseño muestral | `resultados/modelos_econometricos.rds`, `resultados/tablas/tabla1_principal.csv`–`tabla5_robustez.csv`, sensibilidades de umbrales, referencia 2015–2020 y diagnósticos de muestra, variación, colinealidad, diseño muestral e inferencia provincial; reporte econométrico |
 | 4. Insumos del manuscrito | `scripts/05_resultados_manuscrito.R`; base maestra, clima diario y las salidas requeridas del paso 3: tablas 1–2, diagnósticos de muestra/variación/colinealidad, auditoría de diseño e inferencia wild-cluster | `resultados/resumen_manuscrito.rds`, tablas descriptivas/de cobertura y figuras en `resultados/figuras/` |
-| 5. Sensibilidad geográfica (Issue #2) | `scripts/06_sensibilidad_geografica.R`; base maestra, clima diario y por ventanas, catálogo geográfico, fechas, establecimientos y `resultados/tablas/modelos_principales_manuscrito.csv` | `resultados/tablas/sensibilidad_geografica_issue2.csv`, `sensibilidad_geografica_issue2_diagnostico.csv` y `resultados/sensibilidad_geografica_issue2.rds` |
+| 5. Sensibilidad geográfica | `scripts/06_sensibilidad_geografica.R`; base maestra, clima diario y por ventanas, catálogo geográfico, fechas, establecimientos y `resultados/tablas/modelos_principales_manuscrito.csv` | `resultados/tablas/sensibilidad_geografica_base.csv`, `sensibilidad_geografica_base_diagnostico.csv` y `resultados/sensibilidad_geografica_base.rds` |
 | 6. Diagnósticos territoriales | `scripts/07_diagnosticos_territoriales.R`; base maestra y tablas de sensibilidad geográfica del paso 5 | Correlaciones Pearson/Spearman; estadísticos provinciales/cantonales; ANOVA, Welch-ANOVA, Kruskal-Wallis y pruebas t de Welch; Breusch–Pagan M4; `resultados/tablas/modelos_fe_cantonal.csv` |
 | 7. Modelo multinivel Mundlak | `scripts/08_modelo_multinivel.R`; base maestra; `lme4` requerido y `lmerTest` opcional, incluidos en `renv.lock` | `modelo_multinivel_icc.csv`, `modelo_multinivel_coeficientes.csv`, `modelo_multinivel_lrt.csv` y `modelo_multinivel_pendientes_provinciales.csv` en `resultados/tablas/` |
 | 8. Render del libro | `quarto render`; resumen, tablas, figuras, diagnósticos y referencias de los pasos anteriores | Libro HTML de ocho páginas en `_book/` |
+| 9. Mapas monocromáticos | `scripts/09_graficas_mapa_monocromaticas.R`; exposición climática por celda, puntaje medio por cantón y coordenadas del catálogo escolar | `resultados/figuras/mapa_exposicion_calor.png` y `mapa_puntaje_cantonal.png` |
 
 **Los indicadores climáticos diarios derivados se construyen en el paso 2**,
 no en el render de Quarto: `bases/03_preparacion_base_maestra.R` lee la serie
@@ -151,11 +152,7 @@ especiales de puntaje a faltantes y conserva solo los registros con
 no evaluados o sin etiqueta de evaluación y 2.222 evaluados con `inev` faltante
 o no válido: `40.259 - 1.009 - 2.222 = 37.028`.
 
-La cifra preliminar de 10.818 del [Issue #2](https://github.com/josselynptorres-debug/clima-y-educacion/issues/2)
-corresponde a una selección anterior de un solo ciclo (2024-2025), no al mismo
-universo de cuatro ciclos. La versión anterior exigía además régimen conocido
-y puntajes `inev` e `imat` válidos y no mayores que 1.000; esas reglas producen
-10.818 filas en el archivo de ese ciclo. La muestra vigente usa cuatro ciclos,
-exige evaluación y `inev` válido, pero no requiere puntaje válido de Matemáticas
-para conservar una observación. Por tanto, ambas cifras usan periodos y reglas
-de inclusión diferentes.
+La muestra analítica vigente comprende cuatro ciclos y conserva los registros
+con evaluación y puntaje `inev` válido; no exige puntaje válido de Matemáticas
+para incluir una observación. Los conteos y las reglas de inclusión se detallan
+en `capitulos/metodologia_y_datos.qmd`.

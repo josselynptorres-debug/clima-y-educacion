@@ -214,7 +214,6 @@ número de ciclos y de celdas con variación residual suficiente para mejorar la
 inferencia, y explorar diseños cuasi-experimentales que aprovechen shocks
 térmicos locales o cambios de infraestructura. Otra línea es analizar
 heterogeneidad por sostenimiento, área y nivel socioeconómico, y comparar los
-resultados con Perú, Colombia y otros países de la región. Finalmente, la
-revisión de la literatura debe ampliarse a los 25 estudios recientes Q1/Q2 que
-solicita la asignatura, manteniendo el criterio de organización por mecanismo,
-resultado y contexto.
+resultados con Perú, Colombia y otros países de la región. La revisión de la
+literatura puede actualizarse con estudios comparables y organizarse por
+mecanismo, resultado medido y contexto institucional.

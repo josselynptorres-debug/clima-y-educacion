@@ -711,12 +711,12 @@ data.table::setorder(diagnostico, exposicion, asignacion)
 
 data.table::fwrite(
   resultados,
-  file.path(tablas_dir, "sensibilidad_geografica_issue2.csv"),
+  file.path(tablas_dir, "sensibilidad_geografica_base.csv"),
   na = "NA"
 )
 data.table::fwrite(
   diagnostico,
-  file.path(tablas_dir, "sensibilidad_geografica_issue2_diagnostico.csv"),
+  file.path(tablas_dir, "sensibilidad_geografica_base_diagnostico.csv"),
   na = "NA"
 )
 saveRDS(
@@ -728,7 +728,7 @@ saveRDS(
     comparaciones_base = comparaciones_base,
     modelos = modelos
   ),
-  file.path(root, "resultados", "sensibilidad_geografica_issue2.rds")
+  file.path(root, "resultados", "sensibilidad_geografica_base.rds")
 )
 
 cat("\nResultados de sensibilidad geografica:\n")
@@ -736,7 +736,7 @@ print(resultados)
 cat("\nDiagnostico de variacion residual:\n")
 print(diagnostico)
 cat("\nArchivos guardados:\n")
-cat(file.path(tablas_dir, "sensibilidad_geografica_issue2.csv"), "\n")
-cat(file.path(tablas_dir, "sensibilidad_geografica_issue2_diagnostico.csv"), "\n")
-cat(file.path(root, "resultados", "sensibilidad_geografica_issue2.rds"), "\n")
+cat(file.path(tablas_dir, "sensibilidad_geografica_base.csv"), "\n")
+cat(file.path(tablas_dir, "sensibilidad_geografica_base_diagnostico.csv"), "\n")
+cat(file.path(root, "resultados", "sensibilidad_geografica_base.rds"), "\n")
 cat("\n== FIN ==\n")
